@@ -1,0 +1,174 @@
+{
+  "verification_version": "1.0.0",
+  "topic_id": "us_paycheck_margin_001",
+  "draft_id": "20261120_162717",
+  "created_at": "2026-11-29T15:02:49.845019+05:30",
+  "status": "POST_VOICEOVER_VERIFICATION_PASS_RENDER_PENDING",
+  "checks_passed": 26,
+  "checks_total": 26,
+  "errors": [],
+  "audio": {
+    "long": {
+      "file": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\long_voiceover.mp3",
+      "sha256": "d31bb3c5e51c83aa584df0437b3b5c998b18aeb738cf8c1670dae00892ba3e75",
+      "duration_seconds": 435.12,
+      "manifest_duration_seconds": 435.12,
+      "word_count": 1198,
+      "chunk_count": 4
+    },
+    "short": {
+      "file": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\short_voiceover.mp3",
+      "sha256": "2aacf6672f1b4b46441b33808a64f2609ed866a5dbe3d63e2ca89922fa615321",
+      "duration_seconds": 33.888,
+      "manifest_duration_seconds": 33.89,
+      "word_count": 93,
+      "chunk_count": 1
+    }
+  },
+  "visual_asset_counts": {
+    "long_scene:AUTOMATED_TECHNICAL_PASS": 8,
+    "short_scene:AUTOMATED_TECHNICAL_PASS": 4,
+    "thumbnail:AUTOMATED_TECHNICAL_PASS": 2
+  },
+  "source_manifests": {
+    "voiceover": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\voiceover_manifest.json",
+    "visual": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\asset_manifest.json"
+  },
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorized": false,
+  "render_executed": false,
+  "checks": [
+    {
+      "check": "voiceover_manifest_status",
+      "status": "PASS",
+      "detail": "VOICEOVER_TECHNICAL_PASS"
+    },
+    {
+      "check": "long_audio_exists",
+      "status": "PASS",
+      "detail": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\long_voiceover.mp3"
+    },
+    {
+      "check": "long_audio_sha256",
+      "status": "PASS",
+      "detail": "manifest=d31bb3c5e51c83aa584df0437b3b5c998b18aeb738cf8c1670dae00892ba3e75 actual=d31bb3c5e51c83aa584df0437b3b5c998b18aeb738cf8c1670dae00892ba3e75"
+    },
+    {
+      "check": "long_audio_duration",
+      "status": "PASS",
+      "detail": "manifest=435.120s actual=435.120s"
+    },
+    {
+      "check": "long_source_script_exists",
+      "status": "PASS",
+      "detail": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\long_video_script_draft.md"
+    },
+    {
+      "check": "long_source_script_hash",
+      "status": "PASS",
+      "detail": "78d8dd82a80c2f29ba0db3756e3b11ef05c38fe73ebfe79a5b6b403bf47ca653"
+    },
+    {
+      "check": "long_technical_status",
+      "status": "PASS",
+      "detail": "PASS"
+    },
+    {
+      "check": "long_duration_status",
+      "status": "PASS",
+      "detail": "PASS"
+    },
+    {
+      "check": "short_audio_exists",
+      "status": "PASS",
+      "detail": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\short_voiceover.mp3"
+    },
+    {
+      "check": "short_audio_sha256",
+      "status": "PASS",
+      "detail": "manifest=2aacf6672f1b4b46441b33808a64f2609ed866a5dbe3d63e2ca89922fa615321 actual=2aacf6672f1b4b46441b33808a64f2609ed866a5dbe3d63e2ca89922fa615321"
+    },
+    {
+      "check": "short_audio_duration",
+      "status": "PASS",
+      "detail": "manifest=33.890s actual=33.888s"
+    },
+    {
+      "check": "short_source_script_exists",
+      "status": "PASS",
+      "detail": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\short_video_script_draft.md"
+    },
+    {
+      "check": "short_source_script_hash",
+      "status": "PASS",
+      "detail": "8bcab44f35e130f4b7edb63e7b5cc24f03977fd83e3b7788a0e3952be67323bb"
+    },
+    {
+      "check": "short_technical_status",
+      "status": "PASS",
+      "detail": "PASS"
+    },
+    {
+      "check": "short_duration_status",
+      "status": "PASS",
+      "detail": "PASS"
+    },
+    {
+      "check": "visual_gate_pass",
+      "status": "PASS",
+      "detail": "PASS"
+    },
+    {
+      "check": "visual_long_scene_count",
+      "status": "PASS",
+      "detail": "expected=8, actual=8"
+    },
+    {
+      "check": "visual_long_scene_statuses",
+      "status": "PASS",
+      "detail": "['AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS']"
+    },
+    {
+      "check": "visual_short_scene_count",
+      "status": "PASS",
+      "detail": "expected=4, actual=4"
+    },
+    {
+      "check": "visual_short_scene_statuses",
+      "status": "PASS",
+      "detail": "['AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS']"
+    },
+    {
+      "check": "visual_thumbnail_count",
+      "status": "PASS",
+      "detail": "expected=2, actual=2"
+    },
+    {
+      "check": "visual_thumbnail_statuses",
+      "status": "PASS",
+      "detail": "['AUTOMATED_TECHNICAL_PASS', 'AUTOMATED_TECHNICAL_PASS']"
+    },
+    {
+      "check": "production_approval_lock",
+      "status": "PASS",
+      "detail": "False"
+    },
+    {
+      "check": "render_authorization_lock",
+      "status": "PASS",
+      "detail": "False"
+    },
+    {
+      "check": "upload_authorization_lock",
+      "status": "PASS",
+      "detail": "False"
+    },
+    {
+      "check": "visual_manifest_topic",
+      "status": "PASS",
+      "detail": "us_paycheck_margin_001"
+    }
+  ]
+}

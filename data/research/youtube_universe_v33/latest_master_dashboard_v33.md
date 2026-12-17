@@ -1,6 +1,6 @@
 # YouTube Universe V3.3 - Master Research Dashboard
 
-- Generated: 2026-11-06T12:34:31.498676+05:30
+- Generated: 2026-11-10T15:59:39.338745+05:30
 - Mode: READ ONLY
 - Canonical candidates: 100
 
@@ -10,15 +10,16 @@
 - TOP_CANDIDATE: 14
 
 ## Human review
-- PENDING: 100
+- APPROVE: 1
+- PENDING: 99
 
 ## Topic decisions
 - APPROVE: 1
 - PENDING: 99
 
 ## Research decisions
-- NOT_RECORDED: 99
-- PENDING: 1
+- APPROVE: 5
+- NOT_RECORDED: 95
 
 ## Research gate
 - BLOCKED: 100
@@ -59,7 +60,7 @@
 - Auxiliary duplicate-ID datasets: 0
 - Missing auxiliary files: 0
 - Orphan-ID datasets: 0
-- Incomplete join datasets: 1
+- Incomplete join datasets: 2
 
 Final audit human_decision is diagnostic only. Dedicated human review audit is authoritative.
 Research topic approval, research approval, script approval and production approval are separate gates.

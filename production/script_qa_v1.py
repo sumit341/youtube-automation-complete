@@ -99,6 +99,8 @@ def main():
     parser.add_argument("--topic-id", default="E1irX9cDX8U")
     args = parser.parse_args()
     validate_topic_id(args.topic_id)
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(args.topic_id)
     run_dir = ROOT / "production" / "runs" / args.topic_id
     audit_file = run_dir / "research_consistency_report.json"
 
@@ -144,7 +146,20 @@ def main():
     ]:
         narration = extract_narration(text)
         words = word_count(narration)
-        mapping = extract_mapping_ids(text)
+        mapping_section = manifest.get(
+            "long_script" if label == "LONG" else "short_script", {}
+        )
+        mapping_values = (
+            mapping_section.get("claim_ids", [])
+            if isinstance(mapping_section, dict)
+            else []
+        )
+        mapping = {
+            str(claim_id).strip().upper()
+            for claim_id in mapping_values
+            if isinstance(claim_id, str)
+            and re.fullmatch(r"C\d{2}", claim_id.strip().upper())
+        }
 
         in_target = target["minimum"] <= words <= target["maximum"]
         add_check(

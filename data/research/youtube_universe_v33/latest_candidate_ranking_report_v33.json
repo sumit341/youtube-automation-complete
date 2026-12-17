@@ -1,6 +1,6 @@
 {
   "engine": "V33.1-PROVISIONAL-CANDIDATE-RANKING",
-  "generated_at": "2026-11-06T06:42:08.060997+00:00",
+  "generated_at": "2026-11-10T10:29:36.634024+00:00",
   "total_videos": 100,
   "input_counts": {
     "performance": 100,
@@ -32,12 +32,12 @@
   "database_modified": false,
   "api_calls": 0,
   "files": {
-    "master": "candidate_ranking_master_v33_20261106_121207.csv",
-    "top": "top_candidates_v33_20261106_121207.csv",
-    "review": "ranking_review_candidates_v33_20261106_121207.csv",
-    "low": "low_priority_candidates_v33_20261106_121207.csv",
-    "not_evaluated": "ranking_not_evaluated_v33_20261106_121207.csv",
-    "human_review": "ranking_human_review_v33_20261106_121207.csv"
+    "master": "candidate_ranking_master_v33_20261110_155936.csv",
+    "top": "top_candidates_v33_20261110_155936.csv",
+    "review": "ranking_review_candidates_v33_20261110_155936.csv",
+    "low": "low_priority_candidates_v33_20261110_155936.csv",
+    "not_evaluated": "ranking_not_evaluated_v33_20261110_155936.csv",
+    "human_review": "ranking_human_review_v33_20261110_155936.csv"
   },
   "limitations": [
     "Ranking is provisional until content quality is evaluated.",

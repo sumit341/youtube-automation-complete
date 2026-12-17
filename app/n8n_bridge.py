@@ -1,8 +1,10 @@
-﻿import json
+import json
 import hmac
 import uuid
 import subprocess
 import threading
+import sys
+import re
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime, timezone
@@ -13,7 +15,9 @@ TOKEN_FILE = ROOT / "config" / "n8n_bridge.token"
 LOG_DIR = ROOT / "logs" / "n8n_bridge"
 JOBS_DIR = LOG_DIR / "jobs"
 ORCHESTRATOR = ROOT / "production" / "orchestrator_v1.py"
-PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+PHASE2_PIPELINE = ROOT / "production" / "phase2_pipeline_v1.py"
+VENV_PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
+PYTHON = VENV_PYTHON if VENV_PYTHON.is_file() else Path(sys.executable)
 
 LOCK = threading.RLock()
 JOBS = {}
@@ -124,6 +128,51 @@ def run_research_job(job_id):
                 ACTIVE_JOB = None
 
 
+def run_phase2_job(job_id, topic_id, authorize_render=False):
+    global ACTIVE_JOB
+    log_path = LOG_DIR / f"{job_id}.log"
+    try:
+        update_job(
+            job_id,
+            status="running",
+            started_at=now(),
+            log_file=str(log_path.relative_to(ROOT)),
+        )
+        command = [
+            str(PYTHON), str(PHASE2_PIPELINE),
+            "--topic-id", topic_id,
+            "--execute-gemini",
+        ]
+        if authorize_render:
+            command.append("--authorize-render")
+
+        with log_path.open("w", encoding="utf-8") as output:
+            process = subprocess.Popen(
+                command, cwd=str(ROOT), stdout=output,
+                stderr=subprocess.STDOUT, text=True, shell=False,
+            )
+            update_job(job_id, process_id=process.pid)
+            exit_code = process.wait()
+
+        update_job(
+            job_id,
+            status="completed" if exit_code == 0 else "failed",
+            exit_code=exit_code,
+            finished_at=now(),
+        )
+    except Exception as error:
+        update_job(
+            job_id,
+            status="failed",
+            error=f"{type(error).__name__}: {error}",
+            finished_at=now(),
+        )
+    finally:
+        with LOCK:
+            if ACTIVE_JOB == job_id:
+                ACTIVE_JOB = None
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         return
@@ -205,24 +254,50 @@ class Handler(BaseHTTPRequestHandler):
             })
             return
 
-        if payload.get("action") != "research":
-            self.send_json(400, {
-                "ok": False,
-                "error": "Unsupported action"
-            })
+        action = payload.get("action")
+        if action not in ("research", "phase2"):
+            self.send_json(400, {"ok": False, "error": "Unsupported action"})
             return
 
-        if payload.get("confirm_overwrite") is not True:
-            self.send_json(409, {
-                "ok": False,
-                "error": "Explicit confirm_overwrite=true is required"
-            })
+        topic_id = str(payload.get("topic_id", "E1irX9cDX8U")).strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", topic_id):
+            self.send_json(400, {"ok": False, "error": "Invalid topic_id"})
             return
 
-        if not PYTHON.is_file() or not ORCHESTRATOR.is_file():
+        authorize_render = False
+        if action == "research":
+            if payload.get("confirm_overwrite") is not True:
+                self.send_json(409, {
+                    "ok": False,
+                    "error": "Explicit confirm_overwrite=true is required"
+                })
+                return
+            if not ORCHESTRATOR.is_file():
+                self.send_json(500, {"ok": False, "error": "Research orchestrator is missing"})
+                return
+        else:
+            if payload.get("confirm_paid_generation") is not True:
+                self.send_json(409, {
+                    "ok": False,
+                    "error": "Explicit confirm_paid_generation=true is required for Gemini generation"
+                })
+                return
+            if payload.get("authorize_render") is True:
+                if payload.get("confirm_render") is not True:
+                    self.send_json(409, {
+                        "ok": False,
+                        "error": "confirm_render=true is required with authorize_render=true"
+                    })
+                    return
+                authorize_render = True
+            if not PHASE2_PIPELINE.is_file():
+                self.send_json(500, {"ok": False, "error": "Phase 2 pipeline is missing"})
+                return
+
+        if not PYTHON.is_file():
             self.send_json(500, {
                 "ok": False,
-                "error": "Python environment or orchestrator is missing"
+                "error": "Python interpreter is missing"
             })
             return
 
@@ -238,7 +313,8 @@ class Handler(BaseHTTPRequestHandler):
             job_id = str(uuid.uuid4())
             job = {
                 "job_id": job_id,
-                "action": "research",
+                "action": action,
+                "topic_id": topic_id,
                 "status": "queued",
                 "created_at": now(),
                 "updated_at": now(),
@@ -247,6 +323,8 @@ class Handler(BaseHTTPRequestHandler):
                     "research_backup_created_by_orchestrator": True,
                     "video_render_executed": False,
                     "youtube_upload_executed": False,
+                    "paid_generation_explicitly_confirmed": action == "phase2",
+                    "render_explicitly_authorized": authorize_render,
                 },
             }
 
@@ -254,9 +332,16 @@ class Handler(BaseHTTPRequestHandler):
             ACTIVE_JOB = job_id
             persist_job(job)
 
+        if action == "research":
+            target = run_research_job
+            worker_args = (job_id,)
+        else:
+            target = run_phase2_job
+            worker_args = (job_id, topic_id, authorize_render)
+
         worker = threading.Thread(
-            target=run_research_job,
-            args=(job_id,),
+            target=target,
+            args=worker_args,
             daemon=True
         )
         worker.start()

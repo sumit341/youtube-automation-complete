@@ -1,0 +1,7 @@
+1
+00:00:00,500 --> 00:00:02,500
+Renderer v2 subtitle test
+
+2
+00:00:02,700 --> 00:00:04,800
+Audio and transition test

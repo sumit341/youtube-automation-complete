@@ -1,0 +1,96 @@
+===== PRODUCTION MODULES =====
+G:\youtube automation\production\orchestrator_v1.py
+G:\youtube automation\production\research_to_script_v1.py
+G:\youtube automation\production\draft_generator_v1.py
+G:\youtube automation\production\script_qa_v1.py
+G:\youtube automation\production\draft_generator_v2.py
+G:\youtube automation\production\fact_review_v1.py
+G:\youtube automation\production\creative_package_v1.py
+G:\youtube automation\production\visual_asset_pipeline_v1.py
+G:\youtube automation\production\procedural_visual_generator_v1.py
+G:\youtube automation\production\premium_originality_gate_v1.py
+G:\youtube automation\production\premium_originality_gate_v1_1.py
+G:\youtube automation\production\premium_originality_gate_v1_2.py
+G:\youtube automation\production\premium_visual_provider_adapter_v1.py
+
+===== APP AND PUBLISHING MODULES =====
+G:\youtube automation\app\topic_research.py
+G:\youtube automation\app\youtube_research.py
+G:\youtube automation\app\topic_intelligence.py
+G:\youtube automation\app\youtube_research_v23.py
+G:\youtube automation\app\research_quality_audit_v24.py
+G:\youtube automation\app\research_quality_audit_v241.py
+G:\youtube automation\app\youtube_universe_scanner_v32_backup.py
+G:\youtube automation\app\youtube_universe_performance_v33.py
+G:\youtube automation\app\youtube_universe_format_v33.py
+G:\youtube automation\app\youtube_universe_content_quality_v33.py
+G:\youtube automation\app\youtube_universe_ranking_v33.py
+G:\youtube automation\app\youtube_universe_human_review_v33.py
+G:\youtube automation\app\youtube_universe_final_audit_v33.py
+G:\youtube automation\app\youtube_universe_research_package_v33.py
+G:\youtube automation\app\youtube_universe_apply_pilot_research_v33.py
+G:\youtube automation\app\youtube_universe_correct_pilot_research_v33.py
+G:\youtube automation\app\batch9_preflight.py
+G:\youtube automation\app\batch9_schema_inspection.py
+G:\youtube automation\app\youtube_universe_master_dashboard_v33.py
+G:\youtube automation\app\batch10_save_research_approval.py
+G:\youtube automation\app\batch10_production_preflight.py
+G:\youtube automation\app\batch10_approval_engine_preflight.py
+G:\youtube automation\app\db_schema_readonly.py
+G:\youtube automation\app\phase1_patch.py
+G:\youtube automation\app\youtube_universe_scoring_v33.py
+G:\youtube automation\app\youtube_universe_scanner_v30.py
+G:\youtube automation\app\youtube_universe_scanner_v32.py
+G:\youtube automation\app\youtube_universe_research_workbench_v33.py
+G:\youtube automation\app\approval_engine_v1.py
+G:\youtube automation\app\test_approval_engine_v1.py
+G:\youtube automation\app\n8n_bridge.py
+G:\youtube automation\publishing\__init__.py
+G:\youtube automation\publishing\engine.py
+
+===== ORCHESTRATOR INTERFACE =====
+import argparse
+DATA_DIR = ROOT / "data" / "research" / "youtube_universe_v33"
+# Existing research engines only.
+    ("content_quality", "app/youtube_universe_content_quality_v33.py"),
+    ("research_workbench", "app/youtube_universe_research_workbench_v33.py"),
+    ("research_package", "app/youtube_universe_research_package_v33.py"),
+    print("YOUTUBE AUTOMATION V34 - RESEARCH PIPELINE")
+            f"Research data directory missing: {DATA_DIR}"
+    print(f"Creating research backup: {destination}")
+    script = ROOT / relative_path
+    if not script.is_file():
+        raise FileNotFoundError(script)
+    command = [sys.executable, str(script)]
+        "script": relative_path,
+        "mode": "RESEARCH_ONLY",
+        "safety": {
+def main():
+    parser = argparse.ArgumentParser(
+        description="Safe V34 research pipeline orchestrator"
+    parser.add_argument(
+        "--run-research",
+        help="Execute research engines after backing up research data",
+    parser.add_argument(
+        help="Confirm that existing latest research outputs may be refreshed",
+    if not args.run_research:
+
+===== SCRIPT GENERATION REFERENCES =====
+G:\youtube automation\production\script_qa_v1.py: checks, "SEMANTIC_FACT_REVIEW",
+G:\youtube automation\production\script_qa_v1.py: report_path = draft_dir / "script_qa_report.json"
+G:\youtube automation\production\fact_review_v1.py: "fact_review_approved": False,
+G:\youtube automation\production\fact_review_v1.py: json_path = draft_dir / "fact_review_report.json"
+G:\youtube automation\production\fact_review_v1.py: md_path = draft_dir / "fact_review_checklist.md"
+G:\youtube automation\production\creative_package_v1.py: and (p / "fact_review_report.json").exists()
+G:\youtube automation\production\creative_package_v1.py: (draft_dir / "fact_review_report.json").read_text(encoding="utf-8")
+G:\youtube automation\production\creative_package_v1.py: "fact_review_status": "PENDING",
+G:\youtube automation\production\creative_package_v1.py: "fact_review_status": "PENDING",
+G:\youtube automation\production\creative_package_v1.py: "fact_review_status": "PENDING_HUMAN_REVIEW",
+G:\youtube automation\production\visual_asset_pipeline_v1.py: and (p / "fact_review_report.json").exists()
+G:\youtube automation\production\visual_asset_pipeline_v1.py: (draft / "fact_review_report.json").read_text(encoding="utf-8")
+G:\youtube automation\production\visual_asset_pipeline_v1.py: "fact_review_status": "PENDING_HUMAN_REVIEW",
+G:\youtube automation\production\premium_originality_gate_v1.py: "This gate does not fact-check narration or verify provider terms online.",
+G:\youtube automation\production\premium_originality_gate_v1_1.py: "This gate does not fact-check narration.",
+G:\youtube automation\app\youtube_research.py: "Relevance score is a keyword-based estimate, not AI fact-checking.",
+G:\youtube automation\app\youtube_universe_research_package_v33.py: ## 6. Fact-check checklist
+G:\youtube automation\app\youtube_universe_research_package_v33.py: - Claims fact-checked: NOT_STARTED

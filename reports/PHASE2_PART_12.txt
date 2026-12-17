@@ -1,0 +1,423 @@
+visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Ek doosri study mein 507 undergraduate students ko include kiya gaya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Is tarah ka association apne aap cause prove nahi karta.",
+      "asset_path": "assets/LONG_L10.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ff995c72a62dc9a4c8fcb97b570724be001b3ce621ebae87cabcd15747d5d7aa",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 18231160312262405411
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L11",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L11",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta.",
+      "asset_path": "assets/LONG_L11.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "c07cc85915b937f6107f9decf7ede8d5fd50975c8588876c7504559b19e2cc6f",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 5949597510495714691
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L12",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L12",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai.",
+      "asset_path": "assets/LONG_L12.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "04fdb436bcbbd7a0eab0ba972f5d7198ceb86f4e9301c916178df2da408453b0",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 4448147477823352352
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L13",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L13",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "narration_excerpt": "Ek hypothetical example lete hain. Ye example kisi study ka participant ya documented case nahi hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de.",
+      "asset_path": "assets/LONG_L13.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ee8714bf9f5af25739b4606b70aef0f287a011ddbafd3575adfb68c8059e6fc2",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 18154292281784638742
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L14",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L14",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "narration_excerpt": "Maan lijiye, Riya ko office mein manager ne ek short message bheja: “Kal baat karte hain.” Riya ko exact context nahi pata. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi.",
+      "asset_path": "assets/LONG_L14.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "54beb149e54952943002406b0899a76482fe938b5097bf4ba4190ffb58c44372",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 12059331324907528886
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L15",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L15",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "narration_excerpt": "Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ek useful question ho sakta hai: “Kya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?” Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai.",
+      "asset_path": "assets/LONG_L15.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ed0d2344b83ffd603d7b9cff97674e2684ea53c9a9b7264037ab4bf801cffde7",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 8751857818077582611
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L16",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L16",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "narration_excerpt": "Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Is finding ko sahi boundary mein samajhna important hai. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein.",
+      "asset_path": "assets/LONG_L16.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "7b7de854ff5ad844d940023cd10144e7eea3ccf75cd44aa8903ed8da0d8de1ca",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 10264601490280504874
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L17",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L17",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "narration_excerpt": "Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai.",
+      "asset_path": "assets/LONG_L17.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "c69f45b1449966f907ab166aec8e2918be7e2ff52d776fce7a7161b461d68352",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 18363113056873924670
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L18",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L18",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "narration_excerpt": "Negative affect ke results mixed the. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye.",
+      "asset_path": "assets/LONG_L18.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "f901ff9ed807727b9ccd59a906e7fb16cbe3afa9422af1340917f75435dc0907",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 12500959618908133488
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L19",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L19",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "narration_excerpt": "Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai.",
+      "asset_path": "assets/LONG_L19.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "307c59fdb0acb6df7049693316cd126f9ad3f4d134f9222630bcf858a83f034a",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 16673173875586863694
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L20",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L20",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "narration_excerpt": "American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye.",
+      "asset_path": "assets/LONG_L20.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "6824b106d9865a74ceafa00adfe2f964826b3999f4f5cb0d16f8db94a3021971",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 4440840268774652208
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L21",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L21",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "narration_excerpt": "Guide

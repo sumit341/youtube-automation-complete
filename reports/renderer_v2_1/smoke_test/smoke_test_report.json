@@ -1,0 +1,37 @@
+{
+  "test": "renderer_v2_1_variable_duration_xfade",
+  "status": "PASS",
+  "checks_passed": 11,
+  "checks_total": 11,
+  "checks": {
+    "output_exists": true,
+    "video_stream": true,
+    "audio_stream": true,
+    "h264": true,
+    "aac": true,
+    "resolution_640x360": true,
+    "pixel_format_yuv420p": true,
+    "fps_30": true,
+    "duration_within_0_25s": true,
+    "variable_xfade_offsets": true,
+    "final_input_transition_buffer": true
+  },
+  "target_scene_durations": [
+    2.0,
+    3.0,
+    2.0
+  ],
+  "input_clip_durations": [
+    2.65,
+    3.65,
+    2.65
+  ],
+  "xfade_offsets": [
+    1.35,
+    4.35
+  ],
+  "expected_duration": 7.0,
+  "actual_duration": 7.0,
+  "output": "G:\\youtube automation\\reports\\renderer_v2_1\\smoke_test\\renderer_v2_1_variable_xfade_smoke.mp4",
+  "output_size_bytes": 233708
+}

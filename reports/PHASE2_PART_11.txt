@@ -1,0 +1,453 @@
+b69e9b670616f8222dab4c6fd9efbfcce7cc1f78",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 12439060688886765167
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_02",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH02",
+      "section": "The Science of Sleep",
+      "claim_ids": [],
+      "visual_direction": "Split screen showing data points from clinical studies on one side and a calm nighttime bedroom on the other.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "c70e9865ed5a699678b8b2b8ddd9d58c099b292227bd201978d914ee78a09cc8",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7066890912888628154
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    }
+  ],
+  "automated_visual_gate": "PASS",
+  "limitations": [
+    "These are original procedural graphics, not photorealistic AI images.",
+    "Automated checks validate dimensions, file integrity and exact duplicates.",
+    "Visual semantic relevance is not independently understood by a vision model.",
+    "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+    "Technical visual pass does not authorize rendering, production or publication."
+  ],
+  "approval": {
+    "automated_technical_gate_pass": true,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false,
+    "public_upload_authorized": false
+  }
+}
+
+--- F:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\automated_visual_assets_v1_20261116_113927\asset_manifest.json ---
+{
+  "version": "1.1.0",
+  "topic_id": "E1irX9cDX8U",
+  "created_at": "2026-11-16T11:39:37.102057+05:30",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313",
+  "package_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313\\automated_visual_assets_v1_20261116_113927",
+  "generation_method": "local_procedural_original",
+  "external_media_used": false,
+  "total_assets": 36,
+  "automated_technical_pass": 36,
+  "rejected": 0,
+  "assets": [
+    {
+      "asset_id": "LONG_L01",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "narration_excerpt": "Raat ke 11:30 baj rahe hain. Din mein kisi se hui baat yaad aa rahi hai. Aap khud se kehte hain, bas paanch minute sochunga. Is situation ko hum casually overthinking bol dete hain.",
+      "asset_path": "assets/LONG_L01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "4fb64b049ddbf0b244cd4d9f15a8c3939daa2a20f2f968639b36677bb1f4666d",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 14575199704583124836
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L02",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L02",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "narration_excerpt": "Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Kal ka kaam pending hai. Lekin wahi thought baar-baar laut aata hai. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai.",
+      "asset_path": "assets/LONG_L02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "681a24df43326c6e78b2a744e7b439e381394732310df92d1f31e2ff3151bd56",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6300200457993767283
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L03",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L03",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "narration_excerpt": "Lekin dimaag abhi bhi active hai. Ek purana decision dobara question ban gaya hai. Kabhi aisa experience hua hai? Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai.",
+      "asset_path": "assets/LONG_L03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "80134d25290ded0e68f36bfcfa3830861cb6e72d57178a58d7ed4cf79a746246",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 11947513235683625579
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L04",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L04",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "narration_excerpt": "Sabse pehle do cheezon ko alag samajhna zaroori hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai.",
+      "asset_path": "assets/LONG_L04.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "dd3f04b0e4bbcbcea0da8a2e181fb40c8d1537a2a7f781b37386c72af5489cfe",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6920987674063465039
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L05",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L05",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "narration_excerpt": "Sochna apne aap mein problem nahi hai. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Is video mein hum wahi distinction maintain karenge.",
+      "asset_path": "assets/LONG_L05.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "77398d6cf6762ac7c07c72a67600e979cba809ef89c1bc6488ac248ba4957f7f",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 3060674070908113861
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L06",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L06",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "narration_excerpt": "Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Dono terms related hain, lekin identical nahi.",
+      "asset_path": "assets/LONG_L06.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "8909da84e9401b61144e7651b249c3a4cf0e3328bbe4f51490423ff01513691f",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 2379347219256717609
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L07",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L07",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta.",
+      "asset_path": "assets/LONG_L07.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ad495930ecfe370ee755aaf2ae13c834570e8a579b863de5adf5751397792e46",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7278200487676048091
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L08",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L08",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai.",
+      "asset_path": "assets/LONG_L08.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "05c6bf2776410589fe9cb1cbe1cec71da1faafbcd1a7caf56eec72b23fe5713a",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 4153621832885234090
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L09",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L09",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "narration_excerpt": "Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi.",
+      "asset_path": "assets/LONG_L09.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "4586de4d9a58b3f4234631b735b3a37a2d70771686c5c3475aee2f7fd2353c0c",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7191988566175388718
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L10",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L10",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "visual_direction": "Research-documentary 

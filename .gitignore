@@ -38,3 +38,22 @@ production/runs/
 *.bak
 *.backup*
 *.zip
+
+# Complete private GitHub repository: confirmed local-only exclusions
+/youtube-automation-v34/
+/youtube automation/
+publishing/upload_ledger.json
+/e --show-toplevel
+
+# Accidental zero-byte shell artifacts
+/1
+/26.3
+/args.max_search_calls
+/args.max_detail_calls
+/cls
+/dict
+/str
+/nul
+/limit
+/portable
+/pyyaml

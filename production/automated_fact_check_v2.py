@@ -130,6 +130,8 @@ def main():
     args = parser.parse_args()
 
     topic_id = args.topic_id
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(topic_id)
     run_dir = ROOT / "production" / "runs" / topic_id
     audit_path = run_dir / "research_consistency_report.json"
     if not audit_path.exists():
@@ -475,9 +477,16 @@ def main():
         "blockers": blockers,
         "warnings": warnings,
         "checks": checks,
+        "capabilities": {
+            "claim_evidence_traceability": True,
+            "source_review_metadata_check": True,
+            "independent_source_appraisal": False,
+            "semantic_truth_verification": False,
+            "live_source_fetch": False,
+        },
         "limitations": [
             "This is a deterministic consistency and traceability gate (v2.4) with strict held-claim quarantine.",
-            "It validates independent source appraisal and review status.",
+            "It checks source review-status metadata and evidence linkage; it does not independently fetch or authenticate sources.",
             "Numeric and population checks use configured text matching and may require review when phrasing differs.",
             "A PASS is not proof of scientific truth.",
             "No production, rendering, or upload authorization is granted.",

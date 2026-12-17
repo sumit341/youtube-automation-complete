@@ -1,6 +1,6 @@
 {
   "engine": "V33.1-CONTENT-QUALITY-READINESS",
-  "generated_at": "2026-11-06T06:41:13.253838+00:00",
+  "generated_at": "2026-11-10T10:29:35.804383+00:00",
   "total_videos": 100,
   "database_integrity": "ok",
   "database_read_only": true,
@@ -28,8 +28,8 @@
     "All quality scores remain blank until valid evaluation."
   ],
   "files": {
-    "master": "content_quality_master_v33_20261106_121113.csv",
-    "not_evaluated": "content_quality_not_evaluated_v33_20261106_121113.csv",
-    "transcripts_available": "content_quality_transcripts_available_v33_20261106_121113.csv"
+    "master": "content_quality_master_v33_20261110_155935.csv",
+    "not_evaluated": "content_quality_not_evaluated_v33_20261110_155935.csv",
+    "transcripts_available": "content_quality_transcripts_available_v33_20261110_155935.csv"
   }
 }

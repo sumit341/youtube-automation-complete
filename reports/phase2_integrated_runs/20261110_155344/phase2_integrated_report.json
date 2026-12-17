@@ -1,0 +1,41 @@
+{
+  "pipeline_version": "1.0.0",
+  "topic_id": "E1irX9cDX8U",
+  "started_at": "2026-11-10T15:53:44.294610+05:30",
+  "script_report": "G:\\youtube automation\\reports\\phase2_runs\\20261110_154732\\phase2_pipeline_report.json",
+  "visual_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313\\automated_visual_assets_v1_20261110_155043\\automated_visual_gate_report.json",
+  "status": "INTEGRATED_GATES_PASS_RENDER_PENDING",
+  "script_gate_status": "SCRIPT_GATES_PASS_VISUAL_RENDER_PENDING",
+  "fact_check_status": "PASS",
+  "script_qa_status": "PASS",
+  "visual_gate_status": "PASS",
+  "asset_total": 36,
+  "assets_revalidated": 36,
+  "asset_errors": [],
+  "errors": [],
+  "warnings": [],
+  "capabilities": {
+    "script_fact_traceability_gate": true,
+    "script_quality_gate": true,
+    "visual_file_integrity_gate": true,
+    "visual_dimensions_gate": true,
+    "visual_exact_duplicate_gate": true,
+    "visual_provenance_metadata_gate": true,
+    "semantic_truth_verification": false,
+    "visual_semantic_relevance_verification": false,
+    "automatic_script_regeneration": false,
+    "automatic_visual_regeneration": false
+  },
+  "limitations": [
+    "A deterministic fact-check pass does not independently prove scientific truth.",
+    "Visual file checks do not establish semantic relevance to narration.",
+    "Procedural graphics are not photorealistic AI-generated scenes.",
+    "Provenance metadata is checked for completeness, not independently authenticated.",
+    "This integrated gate does not render, publish, or grant authorization."
+  ],
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorized": false,
+  "finished_at": "2026-11-10T15:53:44.369969+05:30"
+}

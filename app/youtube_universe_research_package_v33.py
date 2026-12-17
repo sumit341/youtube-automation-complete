@@ -91,8 +91,9 @@ def make_package(row, decision):
 
 - Package ID: `RP_{video_id}_{TIMESTAMP}`
 - Video ID: `{video_id}`
-- Approval status: `APPROVE`
-- Research status: `NOT_RESEARCHED`
+- Topic selection decision: `{clean(decision.get("decision", "PENDING")).upper()}`
+- Research approval: `NOT_ESTABLISHED_BY_LEGACY_GENERATOR`
+- Research status: `NOT_ASSESSED_BY_LEGACY_GENERATOR`
 - Fact verification: `NOT_STARTED`
 - Production status: `NOT_APPROVED`
 - Generated at: `{datetime.now().astimezone().isoformat(timespec="seconds")}`

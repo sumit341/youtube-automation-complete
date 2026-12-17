@@ -1,7 +1,8 @@
 {
   "engine": "AUTOMATED_APPROVAL_ENGINE_V1",
-  "ruleset_version": "1.0.0",
-  "generated_at": "2026-11-06T12:47:59+05:30",
+  "ruleset_version": "1.0.1",
+  "generated_at": "2026-11-07T11:37:41+05:30",
+  "decision_id": "AA1_E1irX9cDX8U_20261107_111947_149153",
   "video_id": "E1irX9cDX8U",
   "topic_gate": {
     "status": "PASS",
@@ -9,11 +10,13 @@
     "decision": "APPROVE"
   },
   "research_gate": {
-    "decision": "AUTO_APPROVE",
+    "decision": "HOLD",
     "reason_codes": [
-      "ALL_RESEARCH_RULES_PASSED"
+      "SOURCE_CONTENT_NOT_INDEPENDENTLY_VERIFIED"
     ],
-    "reason_details": [],
+    "reason_details": [
+      "Source URLs and manually entered review statuses do not establish independent verification of source content."
+    ],
     "counts": {
       "source_count": 6,
       "reviewed_source_count": 6,
@@ -23,7 +26,7 @@
       "reviewed_evidence_count": 6,
       "conflict_count": 0
     },
-    "input_fingerprint": "6c780ac1518da06c27b698da1060d2152c446ac1535b40c518484a69984245d3",
+    "input_fingerprint": "fa8d8bec9b5b96777dc30a45ec6b2d3e9c4160039e4dd8cfb42a740ae49c354a",
     "historical_human_decision": "APPROVE"
   },
   "script_gate": {
@@ -42,5 +45,6 @@
   "existing_human_records_modified": false,
   "youtube_api_calls": 0,
   "rendering_started": false,
-  "publishing_authorized": false
+  "publishing_authorized": false,
+  "decision_history_action": "SKIPPED_IDENTICAL_DECISION"
 }

@@ -1,0 +1,43 @@
+{
+  "pipeline_version": "1.2.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881",
+  "started_at": "2026-11-18T18:31:43.141943+05:30",
+  "stages": [
+    {
+      "stage": "research_approval_preflight",
+      "status": "BLOCKED",
+      "exit_code": null,
+      "detail": "RESEARCH_DECISION_NOT_APPROVED:PENDING"
+    }
+  ],
+  "status": "HOLD_RESEARCH_APPROVAL",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini generates a new topic-specific draft from reviewed evidence; failed QA remains on HOLD.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "HOLD",
+  "research_decision_detail": "RESEARCH_DECISION_NOT_APPROVED:PENDING",
+  "failure_queue": [
+    {
+      "stage": "research_approval_preflight",
+      "reason": "RESEARCH_DECISION_NOT_APPROVED:PENDING",
+      "action": "WAIT_FOR_EXPLICIT_HUMAN_RESEARCH_APPROVAL"
+    }
+  ],
+  "finished_at": "2026-11-18T18:31:43.142975+05:30"
+}

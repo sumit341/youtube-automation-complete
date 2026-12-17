@@ -1,0 +1,47 @@
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "pilot",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\pilot\\drafts\\PENDING_GEMINI",
+  "started_at": "2026-11-20T16:25:00.236299+05:30",
+  "stages": [
+    {
+      "stage": "draft_generation",
+      "status": "SKIPPED_NO_GENERATION_MODE_SELECTED",
+      "exit_code": null
+    }
+  ],
+  "status": "HOLD_GENERATION_NOT_AUTHORIZED",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "offline_pilot_template_available": true,
+    "edge_tts_requires_explicit_authorization": true,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness attempts only inside one explicitly authorized API run.",
+    "The offline controlled template is pilot-specific and is not a general-purpose generator for new topics.",
+    "Microsoft Edge TTS is an external network service and is skipped unless --execute-edge-tts is supplied.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "failure_queue": [
+    {
+      "stage": "draft_generation",
+      "reason": "NO_GENERATION_MODE_SELECTED",
+      "action": "USE_OFFLINE_PILOT_TEMPLATE_OR_EXPLICITLY_AUTHORIZE_GEMINI"
+    }
+  ],
+  "finished_at": "2026-11-20T16:25:00.236299+05:30"
+}

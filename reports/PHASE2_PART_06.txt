@@ -1,0 +1,413 @@
+tegory": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Cinematic dark bedroom at night with a glowing digital clock; visual metaphor for a restless mind, no identifiable person.",
+      "narration_excerpt": "It is 11:30 at night. You have put your phone away, turned off the lights, and decided it is time to sleep. But your mind is still running. A conversation from earlier keeps replaying. Tomorrow's work is still unfinished. A decision you made weeks ago suddenly feels uncertain. You tell yourself you will think about it for five more minutes, but the same thought keeps returning. Many people casually call this overthin",
+      "asset_path": "assets/LONG_L01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "6781df4887db07096469009180af544130acf7a8c72cdd98ebc8c80583da353e",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 10909212828351348447,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L02",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L02",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "visual_direction": "Minimal editorial infographic distinguishing useful planning, future-oriented worry and past-focused rumination.",
+      "narration_excerpt": "Thinking is not automatically a problem. Planning tomorrow's meeting, working through a decision, or identifying a practical next step can be useful. Repetitive negative thinking is a different pattern: the same concern returns again and again without necessarily producing new information or a solution. Worry often focuses on possible future problems. Rumination often involves repeatedly revisiting a past event, feel",
+      "asset_path": "assets/LONG_L02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "4c63fdf130cd5e3810c24bbe008af637f81c0de053ba75c70156ee6dc2b5a73e",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 1925968032202122676,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L03",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L03",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Research-led data scene showing two study cohorts of 139 and 64 participants, with a clear association-not-causation label.",
+      "narration_excerpt": "One primary study examined repetitive thinking and sleep impairment among people experiencing sleep problems. The research included two studies: the first had 139 participants, and the second had 64 participants. The researchers reported a consistent association between nighttime sleep-related worry and sleep impairment. There was an important qualification, though. In Study 1, trait rumination and trait worry were n",
+      "asset_path": "assets/LONG_L03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "a2636b02ac8d9d232040e919aa25ea2a6516b0de3bf5ec853667a12d6dfa880c",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 9940881694777894610,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L04",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L04",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "visual_direction": "Clean academic infographic for 507 undergraduate participants and a stress, bedtime thinking and insomnia relationship diagram.",
+      "narration_excerpt": "A separate study included 507 undergraduate students. Researchers examined bedtime repetitive negative thinking, perceived stress, and insomnia severity. They reported that bedtime repetitive negative thinking moderated the association between perceived stress and insomnia severity. The pattern differed depending on whether participants were above or below the study's insomnia threshold. The sample is important: thes",
+      "asset_path": "assets/LONG_L04.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "a1c5aab7023a96a372f5acac9fcaa0bb4e5802a2415274f3b1797ca5561eb198",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6132938243641883180,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L05",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L05",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Illustrative split-screen of an unread work message and a person writing one actionable note; label as a hypothetical example.",
+      "narration_excerpt": "Consider a hypothetical example. A manager sends Riya a short message at work: “Let's talk tomorrow.” She does not know what it means. That night, she starts running through possibilities. Did she make a mistake? Was her presentation weak? Is there an urgent problem? Riya is an illustrative character, not a participant in either study and not a documented case. The example simply shows how one uncertain event can bec",
+      "asset_path": "assets/LONG_L05.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "710a4605eca9187b684bb857db46572703822453d94f3e2e7a0a1956c3648bac",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 4295397883120166928,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L06",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L06",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "visual_direction": "Evidence chart showing 154 studies, 1,338 effect sizes and 5,717 participants; distinguish positive affect, anxiety and mixed negative-affect results.",
+      "narration_excerpt": "A separate systematic review and meta-analysis examined 154 studies, 1,338 effect sizes, and 5,717 participants on sleep and emotion. The researchers reported that experimental sleep loss was associated with reduced positive affect and increased anxiety symptoms. Findings for negative affect were mixed. These results need to stay within their proper boundaries. This research examined emotional effects of sleep loss; ",
+      "asset_path": "assets/LONG_L06.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "642fd8d30e465a551fccf5064d26dd8e9e6eb71cc0e94a07f7c86523137febd9",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 13158693482372978249,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L07",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L07",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Professional clinical information graphic about the AASM recommendation for multicomponent CBT-I in chronic insomnia.",
+      "narration_excerpt": "For adults with chronic insomnia disorder, professional guidance can be important. The American Academy of Sleep Medicine gives a strong recommendation for multicomponent cognitive behavioral therapy for insomnia, commonly called CBT-I. Its guideline also makes a conditional recommendation against using sleep hygiene as a standalone treatment. That does not mean basic sleep habits are useless. It means chronic insomn",
+      "asset_path": "assets/LONG_L07.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "03b41943ef73cedf5d15176ec912ce65ecfebab740b817039388356ae9a385af",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6530112286449036237,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L08",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L08",
+      "section": "WHAT CBT-I EVIDENCE SAYS",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "visual_direction": "Careful comparison chart showing CBT-I worry effect estimates and the smaller, non-reliable rumination estimate.",
+      "narration_excerpt": "A systematic review and meta-analysis of CBT-I examined 15 randomized controlled trials. The review reported moderate-to-large effects for worry, with Hedges' g estimates of approximately minus 0.41 to minus 0.71. The effect for rumination was smaller, approximately minus 0.13, and was not considered reliable. That difference should not be ignored. It would be inaccurate to see the worry result and conclude that CBT-",
+      "asset_path": "assets/LONG_L08.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "29a48ff817698484d930d8f2f9726ea14530c6ff6bced5c3eaf6c9ea5f99ef90",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7152522568835412235,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L09",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L09",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "visual_direction": "Calm sunrise bedroom scene with a short reflection prompt and a non-diagnostic professional-help reminder.",
+      "narration_excerpt": "When thoughts keep returning at night, the first step does not have to be judging yourself. It can be noticing the pattern. Are you identifying a specific problem and a next action, or repeating the same negative possibilities without new information? If there is a practical step, you might write it down and return to it at a suitable time. If sleep problems continue, regularly disrupt your rest, or affect your dayti",
+      "asset_path": "assets/LONG_L09.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "484b2c153d308bec723fc9ef16bf3ce8e1fe9076e3582e84e61aefb7f9b2f8a2",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 10378782498107214939,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S01",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S01",
+      "section": "HOOK",
+      "claim_ids": [],
+      "visual_direction": "Vertical close-up of a digital bedside clock after midnight in a quiet bedroom.",
+      "narration_excerpt": "Do your thoughts get louder the moment you get into bed? An old conversation, tomorrow's deadline, or one uncertain decision suddenly starts playing on repeat.",
+      "asset_path": "assets/SHORT_S01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "3bdad25f5e8b0893ef6364a5ab40a8a26641a29cdcd16ab95dad8031cb84278c",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 16696250626935407024,
+        "generation_run_id": "20261119_160011"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S02",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S02",
+      "section": "EVIDENCE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Vertical research infographic with study sample sizes 139, 64 and 507; keep association wording explicit.",
+      "narration_excerpt": "In two studies of people with sleep problems, nighttime sleep-related worry was consistently associated with sleep impairment. A separate study of 507 undergraduates linked bedtime repetitive negative thinking with the stress–insomnia relationship.",
+      "asset_path": "assets/SHORT_S02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ddba24555ca2fc31a0e19fa31ae78e961c75bd61891c5c7d0959d31124e6bf3f",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual render

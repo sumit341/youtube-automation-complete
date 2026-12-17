@@ -1,0 +1,107 @@
+{
+  "topic_id": "E1irX9cDX8U",
+  "created_at": "2026-11-06T14:56:32.369814+05:30",
+  "generator": "deterministic_template_v1",
+  "input_audit_status": "READY_FOR_CONTROLLED_DRAFT",
+  "eligible_claim_ids": [
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "held_claim_ids": [
+    "C03"
+  ],
+  "used_claim_ids": [
+    "C01",
+    "C02",
+    "C04",
+    "C05",
+    "C06"
+  ],
+  "excluded_claim_ids": [
+    "C03"
+  ],
+  "long_script": {
+    "file": "long_video_script_draft.md",
+    "word_count": 677,
+    "estimated_minutes_at_130_wpm": 5.21,
+    "claim_ids": [
+      "C01",
+      "C02",
+      "C04",
+      "C05",
+      "C06"
+    ]
+  },
+  "short_script": {
+    "file": "short_video_script_draft.md",
+    "word_count": 121,
+    "estimated_seconds_at_130_wpm": 56,
+    "claim_ids": [
+      "C01",
+      "C02",
+      "C05"
+    ]
+  },
+  "references": [
+    {
+      "claim_id": "C01",
+      "evidence_id": "E01",
+      "source_id": "S01",
+      "title": "When Thinking Impairs Sleep: Trait, Daytime and Nighttime Repetitive Thinking in Insomnia",
+      "url": "https://doi.org/10.1080/15402002.2015.1083022",
+      "source_type": "Primary study",
+      "review_note": "PubMed abstract independently checked. Two studies: 139 and 64 participants. Only nighttime sleep-related worry was consistently associated with sleep impairment. Abstract-level verification; not a full-text appraisal.",
+      "limitation": "Abstract reviewed; sample sizes 139 and 64."
+    },
+    {
+      "claim_id": "C02",
+      "evidence_id": "E02",
+      "source_id": "S02",
+      "title": "Bedtime repetitive negative thinking moderates the relationship between psychological stress and insomnia",
+      "url": "https://doi.org/10.1002/smi.3055",
+      "source_type": "Primary study",
+      "review_note": "PubMed and Wiley abstract independently checked. 507 undergraduate participants. Bedtime repetitive negative thinking moderated the association between perceived stress and insomnia severity; subgroup patterns differed above and below the insomnia threshold. Observational; not causal. Abstract-level verification.",
+      "limitation": "Observational study; avoid causal language."
+    },
+    {
+      "claim_id": "C04",
+      "evidence_id": "E04",
+      "source_id": "S04",
+      "title": "Sleep loss and emotion: A systematic review and meta-analysis of over 50 years of experimental research",
+      "url": "https://doi.org/10.1037/bul0000410",
+      "source_type": "Systematic review and meta-analysis",
+      "review_note": "PubMed abstract independently checked. Meta-analysis: 154 studies, 1,338 effect sizes, N=5,717. Sleep loss reduced positive affect and increased anxiety symptoms; negative-affect findings were mixed. Abstract-level verification.",
+      "limitation": "Do not extend findings to claim that sleep loss directly causes nighttime overthinking."
+    },
+    {
+      "claim_id": "C05",
+      "evidence_id": "E05",
+      "source_id": "S06",
+      "title": "Behavioral and psychological treatments for chronic insomnia disorder in adults: An American Academy of Sleep Medicine clinical practice guideline",
+      "url": "https://doi.org/10.5664/jcsm.8986",
+      "source_type": "Clinical practice guideline",
+      "review_note": "American Academy of Sleep Medicine clinical practice guideline checked. Strong recommendation for multicomponent CBT-I for chronic insomnia in adults; conditional recommendation against sleep hygiene as standalone treatment. Guideline-level verification.",
+      "limitation": "Clinical practice guideline."
+    },
+    {
+      "claim_id": "C06",
+      "evidence_id": "E06",
+      "source_id": "S05",
+      "title": "Does cognitive behaviour therapy for insomnia reduce repetitive negative thinking and sleep-related worry beliefs? A systematic review and meta-analysis",
+      "url": "https://doi.org/10.1016/j.smrv.2020.101378",
+      "source_type": "Systematic review and meta-analysis",
+      "review_note": "PubMed abstract independently checked. 15 randomized controlled trials. CBT-I effects on worry Hedges g approximately -0.41 to -0.71; rumination effect g=-0.13 and not reliable. Abstract-level verification.",
+      "limitation": "Use cautious language; evidence base is limited."
+    }
+  ],
+  "safety": {
+    "original_research_files_modified": false,
+    "historical_human_decisions_modified": false,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false
+  }
+}

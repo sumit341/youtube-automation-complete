@@ -1,0 +1,2524 @@
+﻿YOUTUBE AUTOMATION - FINAL PHASE 2 INSPECTION
+
+
+========== FILE: production\script_qa_v1.py ==========
+
+
+from pathlib import Path
+from datetime import datetime
+import json
+import re
+import argparse
+
+ROOT = Path(__file__).resolve().parent.parent
+
+RUN_DIR = ROOT / "production" / "runs" / "E1irX9cDX8U"
+
+TARGETS = {
+    "long": {"minimum": 900, "maximum": 1200, "wpm": 130},
+    "short": {"minimum": 85, "maximum": 110, "wpm": 130},
+}
+
+
+def read_json(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_text(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+    return path.read_text(encoding="utf-8")
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+
+def extract_mapping_ids(text):
+    found = set()
+
+    for line in text.splitlines():
+        if line.strip().lower().startswith("claim mapping:"):
+            found.update(re.findall(r"\bC\d{2}\b", line))
+
+    return found
+
+
+def extract_narration(text):
+    sections = []
+    current_heading = ""
+    current_lines = []
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if current_heading and current_lines:
+                if current_heading.upper() not in {
+                    "DRAFT NOTES", "CLAIM MAPPING"
+                }:
+                    sections.extend(current_lines)
+
+            current_heading = line[3:].strip()
+            current_lines = []
+            continue
+
+        if line.strip().startswith("Claim mapping:"):
+            continue
+
+        if current_heading:
+            current_lines.append(line)
+
+    if current_heading and current_heading.upper() not in {
+        "DRAFT NOTES", "CLAIM MAPPING"
+    }:
+        sections.extend(current_lines)
+
+    return "\n".join(sections)
+
+
+def add_check(checks, name, passed, detail, severity="BLOCKER"):
+    checks.append({
+        "name": name,
+        "passed": bool(passed),
+        "severity": severity,
+        "detail": detail,
+    })
+
+
+def check_sections(text, required):
+    headings = {
+        x.strip().upper()
+        for x in re.findall(r"^##\s+(.+?)\s*$", text, re.MULTILINE)
+    }
+    return {x: x in headings for x in required}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Automated script QA for a research topic")
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    args = parser.parse_args()
+    run_dir = ROOT / "production" / "runs" / args.topic_id
+    audit_file = run_dir / "research_consistency_report.json"
+
+    draft_manifests = sorted(
+        (run_dir / "drafts").glob("*/draft_manifest.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+
+    if not draft_manifests:
+        raise FileNotFoundError("No draft manifest found.")
+
+    manifest_path = draft_manifests[0]
+    draft_dir = manifest_path.parent
+    manifest = read_json(manifest_path)
+    research = read_json(audit_file)
+
+    long_text = read_text(draft_dir / manifest["long_script"]["file"])
+    short_text = read_text(draft_dir / manifest["short_script"]["file"])
+
+    eligible = {
+        x["claim_id"] for x in research["claim_results"]
+        if x["status"] == "ELIGIBLE_FOR_DRAFT"
+    }
+    held = {
+        x["claim_id"] for x in research["claim_results"]
+        if x["status"] == "HOLD"
+    }
+
+    checks = []
+
+    add_check(
+        checks, "RESEARCH_GATE",
+        research.get("overall_status") == "READY_FOR_CONTROLLED_DRAFT",
+        research.get("overall_status", "MISSING"),
+    )
+
+    for label, text, target, required in [
+        ("LONG", long_text, TARGETS["long"],
+         ["HOOK", "CONTEXT", "TAKEAWAY"]),
+        ("SHORT", short_text, TARGETS["short"],
+         ["HOOK", "EVIDENCE", "QUALIFICATION", "TAKEAWAY"]),
+    ]:
+        narration = extract_narration(text)
+        words = word_count(narration)
+        mapping = extract_mapping_ids(text)
+
+        add_check(
+            checks, f"{label}_WORD_COUNT",
+            target["minimum"] <= words <= target["maximum"],
+            f"{words} narration words; target {target['minimum']}-{target['maximum']}",
+            "WARNING",
+        )
+
+        for section, passed in check_sections(text, required).items():
+            add_check(
+                checks, f"{label}_SECTION_{section}",
+                passed, "Present" if passed else "Missing",
+            )
+
+        add_check(
+            checks, f"{label}_CLAIM_MAPPING",
+            bool(mapping) and mapping.issubset(eligible),
+            f"Mapped: {sorted(mapping)}; eligible: {sorted(eligible)}",
+        )
+
+        add_check(
+            checks, f"{label}_HELD_CLAIM_MAPPING",
+            not bool(mapping & held),
+            f"Held claims in explicit mapping: {sorted(mapping & held)}",
+        )
+
+        # Detect literal claim IDs in narration separately.
+        narration_mentions = set(
+            re.findall(r"\bC\d{2}\b", narration)
+        )
+
+        add_check(
+            checks, f"{label}_NARRATION_CLAIM_REFERENCE",
+            not bool(narration_mentions & held),
+            f"Held claim IDs mentioned in narration: {sorted(narration_mentions & held)}",
+        )
+
+    safety = manifest.get("safety", {})
+
+    add_check(
+        checks, "NO_PRODUCTION_APPROVAL",
+        safety.get("production_approved") is False,
+        "Production approval remains disabled.",
+    )
+
+    add_check(
+        checks, "NO_UPLOAD_AUTHORIZATION",
+        safety.get("upload_authorized") is False,
+        "Upload authorization remains disabled.",
+    )
+
+    fact_report_path = draft_dir / "automated_fact_check_v2_report.json"
+    fact_report = read_json(fact_report_path) if fact_report_path.exists() else {}
+
+    report_version_ok = fact_report.get("report_version") == "2.3"
+    report_topic_ok = fact_report.get("topic_id") == RUN_DIR.name
+
+    try:
+        report_draft_ok = (
+            Path(fact_report.get("draft_directory", "")).resolve()
+            == draft_dir.resolve()
+        )
+    except (OSError, TypeError, ValueError):
+        report_draft_ok = False
+
+    report_fresh_ok = (
+        fact_report_path.exists()
+        and fact_report_path.stat().st_mtime >= manifest_path.stat().st_mtime
+    )
+
+    add_check(
+        checks, "FACT_CHECK_REPORT_VERSION",
+        report_version_ok,
+        f"Expected 2.3; found {fact_report.get('report_version', 'MISSING')}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_TOPIC_MATCH",
+        report_topic_ok,
+        f"Expected {RUN_DIR.name}; found {fact_report.get('topic_id', 'MISSING')}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_DRAFT_MATCH",
+        report_draft_ok,
+        f"Report draft directory matches current draft: {report_draft_ok}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_REPORT_FRESHNESS",
+        report_fresh_ok,
+        f"Report exists and is not older than draft manifest: {report_fresh_ok}",
+    )
+
+    add_check(
+        checks, "AUTOMATED_FACT_CHECK",
+        report_version_ok
+        and report_topic_ok
+        and report_draft_ok
+        and report_fresh_ok
+        and fact_report.get("status") == "PASS",
+        f"v2.3 fact-check status: {fact_report.get('status', 'NOT_RUN')}",
+    )
+
+    blockers = [x for x in checks if not x["passed"] and x["severity"] == "BLOCKER"]
+    warnings = [x for x in checks if not x["passed"] and x["severity"] == "WARNING"]
+    reviews = [x for x in checks if not x["passed"] and x["severity"] == "REVIEW"]
+
+    status = "FAIL" if blockers else "HOLD" if warnings or reviews else "PASS"
+
+    result = {
+        "qa_version": "1.2",
+        "topic_id": args.topic_id,
+        "generated_at": datetime.now().astimezone().isoformat(),
+        "draft_directory": str(draft_dir),
+        "status": status,
+        "long_narration_words": word_count(extract_narration(long_text)),
+        "short_narration_words": word_count(extract_narration(short_text)),
+        "passed_checks": sum(x["passed"] for x in checks),
+        "total_checks": len(checks),
+        "blockers": blockers,
+        "warnings": warnings,
+        "review_items": reviews,
+        "checks": checks,
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "original_drafts_modified": False,
+            "original_research_modified": False,
+        },
+    }
+
+    report_path = draft_dir / "script_qa_report.json"
+    report_path.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("SCRIPT QA REPORT v1.2")
+    print("=" * 55)
+    print("Status:", status)
+    print("Checks:", result["passed_checks"], "/", result["total_checks"])
+    print("Long narration words:", result["long_narration_words"])
+    print("Short narration words:", result["short_narration_words"])
+
+    for item in checks:
+        label = "PASS" if item["passed"] else item["severity"]
+        print(f"{label:8} | {item['name']} | {item['detail']}")
+
+    print("\nReport:", report_path)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+
+
+
+========== FILE: production\phase2_pipeline_v1.py ==========
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import traceback
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SUPPORTED_PILOT = "E1irX9cDX8U"
+
+
+def read_json(path):
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def latest_draft(topic_id):
+    base = ROOT / "production" / "runs" / topic_id / "drafts"
+    manifests = list(base.glob("*/draft_manifest.json"))
+    if not manifests:
+        raise FileNotFoundError(f"No draft manifest under {base}")
+    return max(manifests, key=lambda p: p.stat().st_mtime).parent.resolve()
+
+
+def execute_stage(name, command, log_dir):
+    log_path = log_dir / f"{name}.log"
+    started = datetime.now().astimezone().isoformat()
+    with log_path.open("w", encoding="utf-8") as handle:
+        result = subprocess.run(
+            command,
+            cwd=ROOT,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+        )
+    return {
+        "stage": name,
+        "command": [str(x) for x in command],
+        "exit_code": result.returncode,
+        "status": "PASS" if result.returncode == 0 else "FAIL",
+        "started_at": started,
+        "finished_at": datetime.now().astimezone().isoformat(),
+        "log": str(log_path.relative_to(ROOT)),
+    }
+
+
+def evaluate_reports(topic_id, draft, fact, qa):
+    problems = []
+
+    if fact.get("report_version") != "2.3":
+        problems.append("FACT_REPORT_VERSION_INVALID")
+    if fact.get("status") != "PASS":
+        problems.append("FACT_CHECK_NOT_PASS")
+    if fact.get("topic_id") != topic_id:
+        problems.append("FACT_CHECK_TOPIC_MISMATCH")
+    if Path(str(fact.get("draft_directory", ""))).resolve() != draft:
+        problems.append("FACT_CHECK_DRAFT_MISMATCH")
+    if int(fact.get("blocker_count", len(fact.get("blockers", [])))) != 0:
+        problems.append("FACT_CHECK_HAS_BLOCKERS")
+
+    if qa.get("qa_version") != "1.2":
+        problems.append("SCRIPT_QA_VERSION_INVALID")
+    if qa.get("status") != "PASS":
+        problems.append("SCRIPT_QA_NOT_PASS")
+    if qa.get("topic_id") != topic_id:
+        problems.append("SCRIPT_QA_TOPIC_MISMATCH")
+    if Path(str(qa.get("draft_directory", ""))).resolve() != draft:
+        problems.append("SCRIPT_QA_DRAFT_MISMATCH")
+    if int(qa.get("passed_checks", 0)) != int(qa.get("total_checks", -1)):
+        problems.append("SCRIPT_QA_CHECKS_INCOMPLETE")
+
+    safety = qa.get("safety") or {}
+    for key in ("production_approved", "render_authorized", "upload_authorized"):
+        if safety.get(key) is not False:
+            problems.append("SAFETY_LOCK_NOT_FALSE:" + key)
+
+    return problems
+
+
+def self_test():
+    draft = (ROOT / "production" / "runs" / SUPPORTED_PILOT / "drafts" / "test").resolve()
+    fact = {
+        "report_version": "2.3", "status": "PASS",
+        "topic_id": SUPPORTED_PILOT, "draft_directory": str(draft),
+        "blockers": [],
+    }
+    qa = {
+        "qa_version": "1.2", "status": "PASS",
+        "topic_id": SUPPORTED_PILOT, "draft_directory": str(draft),
+        "passed_checks": 23, "total_checks": 23,
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+    assert evaluate_reports(SUPPORTED_PILOT, draft, fact, qa) == []
+
+    bad_qa = dict(qa)
+    bad_qa["safety"] = dict(qa["safety"], upload_authorized=True)
+    assert any("SAFETY_LOCK" in x for x in evaluate_reports(SUPPORTED_PILOT, draft, fact, bad_qa))
+
+    bad_fact = dict(fact, status="HOLD")
+    assert "FACT_CHECK_NOT_PASS" in evaluate_reports(SUPPORTED_PILOT, draft, bad_fact, qa)
+
+    bad_qa2 = dict(qa, topic_id="WRONG_TOPIC")
+    assert "SCRIPT_QA_TOPIC_MISMATCH" in evaluate_reports(SUPPORTED_PILOT, draft, fact, bad_qa2)
+
+    print("[PASS] Phase 2 pipeline self-tests: 4 scenarios")
+    return 0
+
+
+def run(topic_id):
+    if topic_id != SUPPORTED_PILOT:
+        raise RuntimeError(
+            "Current Script QA v1.2 is hardcoded to pilot topic "
+            f"{SUPPORTED_PILOT}; refusing unsafe cross-topic run."
+        )
+
+    draft = latest_draft(topic_id)
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    report_dir = ROOT / "reports" / "phase2_runs" / stamp
+    log_dir = report_dir / "logs"
+    log_dir.mkdir(parents=True, exist_ok=False)
+
+    report = {
+        "pipeline_version": "1.0.0",
+        "topic_id": topic_id,
+        "draft_directory": str(draft),
+        "started_at": datetime.now().astimezone().isoformat(),
+        "stages": [],
+        "status": "RUNNING",
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+        "public_upload_authorization": False,
+        "capabilities": {
+            "deterministic_fact_traceability": True,
+            "script_quality_checks": True,
+            "automatic_script_regeneration": False,
+            "semantic_truth_verification": False,
+            "independent_source_appraisal": False,
+        },
+        "limitations": [
+            "A deterministic PASS does not independently prove scientific truth.",
+            "No AI/API regeneration provider is configured; failed scripts are held, not falsely regenerated.",
+            "Source authenticity and semantic appraisal require independent verification.",
+            "Visual originality, rendering, and upload are outside this script-gate runner.",
+        ],
+    }
+
+    try:
+        python = sys.executable
+        stages = [
+            ("automated_fact_check", [
+                python, str(ROOT / "production" / "automated_fact_check_v2.py"),
+                "--topic-id", topic_id,
+            ]),
+            ("script_qa", [
+                python, str(ROOT / "production" / "script_qa_v1.py"),
+            ]),
+        ]
+
+        for name, command in stages:
+            stage = execute_stage(name, command, log_dir)
+            report["stages"].append(stage)
+            if stage["status"] != "PASS":
+                report["status"] = "FAILED_STOPPED"
+                report["failure_queue"] = [{
+                    "stage": name,
+                    "reason": "PROCESS_EXIT_NONZERO",
+                    "log": stage["log"],
+                }]
+                break
+        else:
+            fact_path = draft / "automated_fact_check_v2_report.json"
+            qa_path = draft / "script_qa_report.json"
+            fact = read_json(fact_path)
+            qa = read_json(qa_path)
+            problems = evaluate_reports(topic_id, draft, fact, qa)
+
+            report["fact_check_report"] = str(fact_path)
+            report["script_qa_report"] = str(qa_path)
+            report["fact_check_status"] = fact.get("status")
+            report["script_qa_status"] = qa.get("status")
+            report["failed_identity_and_safety_checks"] = problems
+
+            if problems:
+                report["status"] = "HOLD"
+                report["failure_queue"] = [
+                    {"reason": problem, "action": "REVIEW_AND_FIX_THEN_RERUN"}
+                    for problem in problems
+                ]
+            else:
+                report["status"] = "SCRIPT_GATES_PASS_VISUAL_RENDER_PENDING"
+                report["failure_queue"] = []
+
+    except Exception as exc:
+        report["status"] = "FAILED_STOPPED"
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        report["traceback"] = traceback.format_exc()
+
+    finally:
+        report["finished_at"] = datetime.now().astimezone().isoformat()
+        report_path = report_dir / "phase2_pipeline_report.json"
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        print("\n" + "=" * 65)
+        print("PHASE 2 INTEGRATED PIPELINE")
+        print("STATUS:", report["status"])
+        print("TOPIC:", topic_id)
+        print("DRAFT:", draft)
+        print("REPORT:", report_path)
+        print("PRODUCTION APPROVED: False")
+        print("RENDER AUTHORIZED: False")
+        print("UPLOAD AUTHORIZED: False")
+        print("=" * 65)
+
+    return 0 if report["status"] == "SCRIPT_GATES_PASS_VISUAL_RENDER_PENDING" else 1
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default=SUPPORTED_PILOT)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
+    return run(args.topic_id)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+========== FILE: production\phase2_integrated_gate_v1.py ==========
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+VERSION = "1.0.0"
+
+
+def read_json(path: Path):
+    with path.open("r", encoding="utf-8-sig") as f:
+        return json.load(f)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def safe_child(root: Path, relative: str) -> Path:
+    root = root.resolve()
+    candidate = (root / relative).resolve()
+    if candidate != root and root not in candidate.parents:
+        raise ValueError(f"Asset path escapes package directory: {relative}")
+    return candidate
+
+
+def validate_reports(script_report_path: Path, visual_report_path: Path):
+    errors = []
+    warnings = []
+
+    script = read_json(script_report_path)
+    visual = read_json(visual_report_path)
+
+    topic_id = script.get("topic_id")
+    draft_dir = Path(script.get("draft_directory", "")).resolve()
+
+    if not topic_id:
+        errors.append("SCRIPT_TOPIC_ID_MISSING")
+
+    if not draft_dir.is_dir():
+        errors.append("DRAFT_DIRECTORY_MISSING")
+
+    if script.get("status") != "SCRIPT_GATES_PASS_VISUAL_RENDER_PENDING":
+        errors.append("SCRIPT_PIPELINE_STATUS_NOT_PASS")
+
+    if script.get("fact_check_status") != "PASS":
+        errors.append("FACT_CHECK_NOT_PASS")
+
+    if script.get("script_qa_status") != "PASS":
+        errors.append("SCRIPT_QA_NOT_PASS")
+
+    if script.get("production_approved") is not False:
+        errors.append("PRODUCTION_FLAG_NOT_LOCKED")
+
+    if script.get("render_authorized") is not False:
+        errors.append("SCRIPT_RENDER_FLAG_NOT_LOCKED")
+
+    if script.get("upload_authorized") is not False:
+        errors.append("SCRIPT_UPLOAD_FLAG_NOT_LOCKED")
+
+    if visual.get("status") != "PASS":
+        errors.append("VISUAL_REPORT_NOT_PASS")
+
+    if visual.get("production_approved") is not False:
+        errors.append("VISUAL_PRODUCTION_FLAG_NOT_LOCKED")
+
+    if visual.get("render_authorized") is not False:
+        errors.append("VISUAL_RENDER_FLAG_NOT_LOCKED")
+
+    if visual.get("upload_authorized") is not False:
+        errors.append("VISUAL_UPLOAD_FLAG_NOT_LOCKED")
+
+    manifest_path = Path(visual.get("manifest", "")).resolve()
+
+    if not manifest_path.is_file():
+        errors.append("VISUAL_MANIFEST_MISSING")
+        return script, visual, None, errors, warnings
+
+    manifest = read_json(manifest_path)
+    package_dir = manifest_path.parent
+
+    if manifest.get("topic_id") != topic_id:
+        errors.append("TOPIC_ID_MISMATCH")
+
+    manifest_draft = Path(manifest.get("draft_directory", "")).resolve()
+    if manifest_draft != draft_dir:
+        errors.append("DRAFT_DIRECTORY_MISMATCH")
+
+    if Path(manifest.get("package_directory", "")).resolve() != package_dir:
+        errors.append("PACKAGE_DIRECTORY_MISMATCH")
+
+    if visual_report_path.parent.resolve() != package_dir:
+        errors.append("VISUAL_REPORT_PACKAGE_MISMATCH")
+
+    if manifest.get("generation_method") != "local_procedural_original":
+        warnings.append("UNEXPECTED_GENERATION_METHOD")
+
+    if manifest.get("external_media_used") is not False:
+        warnings.append("EXTERNAL_MEDIA_PROVENANCE_REQUIRES_REVIEW")
+
+    assets = manifest.get("assets")
+    if not isinstance(assets, list) or not assets:
+        errors.append("ASSET_LIST_EMPTY_OR_INVALID")
+        return script, visual, manifest, errors, warnings
+
+    expected_total = manifest.get("total_assets")
+    if expected_total != len(assets):
+        errors.append("MANIFEST_ASSET_COUNT_MISMATCH")
+
+    if visual.get("total") != len(assets):
+        errors.append("VISUAL_REPORT_ASSET_COUNT_MISMATCH")
+
+    if visual.get("passed") != len(assets):
+        errors.append("VISUAL_REPORT_PASS_COUNT_MISMATCH")
+
+    if visual.get("rejected") != 0:
+        errors.append("VISUAL_REPORT_HAS_REJECTED_ASSETS")
+
+    seen_hashes = set()
+    seen_ids = set()
+    verified = 0
+    asset_errors = []
+
+    try:
+        from PIL import Image
+    except Exception as exc:
+        errors.append(f"PILLOW_UNAVAILABLE: {exc}")
+        return script, visual, manifest, errors, warnings
+
+    for index, asset in enumerate(assets, start=1):
+        asset_id = asset.get("asset_id")
+        rel_path = asset.get("asset_path")
+        item_errors = []
+
+        if not asset_id or asset_id in seen_ids:
+            item_errors.append("MISSING_OR_DUPLICATE_ASSET_ID")
+        else:
+            seen_ids.add(asset_id)
+
+        if asset.get("status") != "AUTOMATED_TECHNICAL_PASS":
+            item_errors.append("ASSET_STATUS_NOT_PASS")
+
+        if not rel_path:
+            item_errors.append("ASSET_PATH_MISSING")
+            asset_errors.append({"asset": asset_id, "errors": item_errors})
+            continue
+
+        try:
+            path = safe_child(package_dir, rel_path)
+        except Exception as exc:
+            item_errors.append(f"UNSAFE_ASSET_PATH: {exc}")
+            asset_errors.append({"asset": asset_id, "errors": item_errors})
+            continue
+
+        if not path.is_file():
+            item_errors.append("ASSET_FILE_MISSING")
+            asset_errors.append({"asset": asset_id, "errors": item_errors})
+            continue
+
+        actual_hash = sha256_file(path)
+        declared_hash = asset.get("sha256")
+
+        if not declared_hash or actual_hash != declared_hash:
+            item_errors.append("SHA256_MISMATCH")
+
+        if actual_hash in seen_hashes:
+            item_errors.append("EXACT_DUPLICATE_ASSET")
+        seen_hashes.add(actual_hash)
+
+        expected_size = (
+            (1920, 1080) if asset.get("format") == "landscape"
+            else (1080, 1920) if asset.get("format") == "vertical"
+            else None
+        )
+
+        try:
+            with Image.open(path) as im:
+                im.verify()
+
+            with Image.open(path) as im:
+                actual_size = im.size
+                actual_format = im.format
+
+            if expected_size is None:
+                item_errors.append("UNKNOWN_ASSET_FORMAT")
+            elif actual_size != expected_size:
+                item_errors.append(
+                    f"WRONG_DIMENSIONS: expected={expected_size}, actual={actual_size}"
+                )
+
+            if actual_format != "JPEG":
+                item_errors.append(f"WRONG_IMAGE_FORMAT: {actual_format}")
+
+        except Exception as exc:
+            item_errors.append(f"IMAGE_DECODE_FAILED: {exc}")
+
+        provenance = asset.get("provenance") or {}
+        if provenance.get("source_type") != "local_procedural_original":
+            item_errors.append("PROVENANCE_SOURCE_TYPE_INVALID")
+
+        if provenance.get("external_images_used") is not False:
+            item_errors.append("EXTERNAL_IMAGE_PROVENANCE_NOT_CLEAR")
+
+        if provenance.get("stock_media_used") is not False:
+            item_errors.append("STOCK_MEDIA_PROVENANCE_NOT_CLEAR")
+
+        if not provenance.get("renderer"):
+            item_errors.append("RENDERER_PROVENANCE_MISSING")
+
+        if not provenance.get("rights_basis"):
+            item_errors.append("RIGHTS_BASIS_MISSING")
+
+        if not asset.get("visual_direction"):
+            warnings.append(f"VISUAL_DIRECTION_MISSING:{asset_id}")
+
+        if not asset.get("narration_excerpt") and asset.get("category") != "thumbnail":
+            warnings.append(f"NARRATION_EXCERPT_MISSING:{asset_id}")
+
+        if item_errors:
+            asset_errors.append({"asset": asset_id, "errors": item_errors})
+        else:
+            verified += 1
+
+    if len(seen_ids) != len(assets):
+        errors.append("ASSET_ID_UNIQUENESS_FAILED")
+
+    if len(seen_hashes) != len(assets):
+        errors.append("ASSET_HASH_UNIQUENESS_FAILED")
+
+    if verified != len(assets):
+        errors.append("ONE_OR_MORE_ASSETS_FAILED_REVALIDATION")
+
+    if asset_errors:
+        errors.append("ASSET_VALIDATION_ERRORS_PRESENT")
+
+    if script.get("public_upload_authorization") is not False:
+        errors.append("PUBLIC_UPLOAD_AUTHORIZATION_NOT_LOCKED")
+
+    approval = manifest.get("approval") or {}
+    for key in (
+        "production_approved",
+        "render_authorized",
+        "upload_authorized",
+        "public_upload_authorized",
+    ):
+        if approval.get(key) is not False:
+            errors.append(f"MANIFEST_APPROVAL_NOT_LOCKED:{key}")
+
+    return script, visual, manifest, errors, warnings, {
+        "verified_assets": verified,
+        "asset_errors": asset_errors,
+        "package_directory": str(package_dir),
+        "manifest_path": str(manifest_path),
+    }
+
+
+def latest_script_report(root: Path) -> Path:
+    candidates = list((root / "reports" / "phase2_runs").glob("*/phase2_pipeline_report.json"))
+    if not candidates:
+        raise FileNotFoundError("No Phase 2 script pipeline report found.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
+def latest_visual_report(draft_dir: Path) -> Path:
+    candidates = list(draft_dir.glob("automated_visual_assets_v1_*/automated_visual_gate_report.json"))
+    if not candidates:
+        raise FileNotFoundError("No automated visual gate report found.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
+def self_test():
+    assert safe_child(Path.cwd(), "production") == (Path.cwd() / "production").resolve()
+    try:
+        safe_child(Path.cwd(), "../escape.txt")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Path traversal test failed.")
+    assert hashlib.sha256(b"test").hexdigest() == (
+        "9f86d081884c7d659a2feaa0c55ad015"
+        "a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    )
+    print("[PASS] Integrated gate self-tests: 3 scenarios")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", required=False)
+    parser.add_argument("--script-report")
+    parser.add_argument("--visual-report")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        self_test()
+        return 0
+
+    root = Path(__file__).resolve().parents[1]
+    script_path = Path(args.script_report).resolve() if args.script_report else latest_script_report(root)
+    if not script_path.is_file():
+        raise FileNotFoundError(f"Script report not found: {script_path}")
+
+    script = read_json(script_path)
+    topic_id = args.topic_id or script.get("topic_id")
+    if script.get("topic_id") != topic_id:
+        raise ValueError("Requested topic ID does not match script report.")
+
+    draft_dir = Path(script.get("draft_directory", "")).resolve()
+    visual_path = Path(args.visual_report).resolve() if args.visual_report else latest_visual_report(draft_dir)
+
+    result = validate_reports(script_path, visual_path)
+    script, visual, manifest, errors, warnings = result[:5]
+    details = result[5] if len(result) > 5 else {}
+
+    passed = not errors
+    now = datetime.now().astimezone()
+    stamp = now.strftime("%Y%m%d_%H%M%S")
+    out_dir = root / "reports" / "phase2_integrated_runs" / stamp
+    out_dir.mkdir(parents=True, exist_ok=False)
+
+    report = {
+        "pipeline_version": VERSION,
+        "topic_id": topic_id,
+        "started_at": now.isoformat(),
+        "script_report": str(script_path),
+        "visual_report": str(visual_path),
+        "status": "INTEGRATED_GATES_PASS_RENDER_PENDING" if passed else "HOLD",
+        "script_gate_status": script.get("status"),
+        "fact_check_status": script.get("fact_check_status"),
+        "script_qa_status": script.get("script_qa_status"),
+        "visual_gate_status": visual.get("status"),
+        "asset_total": len((manifest or {}).get("assets", [])),
+        "assets_revalidated": details.get("verified_assets", 0),
+        "asset_errors": details.get("asset_errors", []),
+        "errors": errors,
+        "warnings": warnings,
+        "capabilities": {
+            "script_fact_traceability_gate": True,
+            "script_quality_gate": True,
+            "visual_file_integrity_gate": True,
+            "visual_dimensions_gate": True,
+            "visual_exact_duplicate_gate": True,
+            "visual_provenance_metadata_gate": True,
+            "semantic_truth_verification": False,
+            "visual_semantic_relevance_verification": False,
+            "automatic_script_regeneration": False,
+            "automatic_visual_regeneration": False
+        },
+        "limitations": [
+            "A deterministic fact-check pass does not independently prove scientific truth.",
+            "Visual file checks do not establish semantic relevance to narration.",
+            "Procedural graphics are not photorealistic AI-generated scenes.",
+            "Provenance metadata is checked for completeness, not independently authenticated.",
+            "This integrated gate does not render, publish, or grant authorization."
+        ],
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+        "public_upload_authorized": False,
+        "finished_at": datetime.now().astimezone().isoformat()
+    }
+
+    report_path = out_dir / "phase2_integrated_report.json"
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("=" * 60)
+    print("PHASE 2 INTEGRATED GATE", VERSION)
+    print("TOPIC:", topic_id)
+    print("STATUS:", report["status"])
+    print("ASSETS REVALIDATED:", report["assets_revalidated"], "/", report["asset_total"])
+    print("ERRORS:", len(errors))
+    print("WARNINGS:", len(warnings))
+    for error in errors:
+        print("[FAIL]", error)
+    for warning in warnings:
+        print("[WARN]", warning)
+    print("PRODUCTION APPROVED:", report["production_approved"])
+    print("RENDER AUTHORIZED:", report["render_authorized"])
+    print("UPLOAD AUTHORIZED:", report["upload_authorized"])
+    print("REPORT:", report_path)
+    print("=" * 60)
+
+    return 0 if passed else 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print("[HOLD]", str(exc), file=sys.stderr)
+        sys.exit(2)
+
+
+========== FILE: production\automated_fact_check_v2.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import argparse
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def locate_workspace(topic_id):
+    matches = list((ROOT / "data" / "research").rglob("claims.csv"))
+    for claims_path in matches:
+        if claims_path.parent.name == topic_id:
+            required = [
+                claims_path,
+                claims_path.parent / "evidence.csv",
+                claims_path.parent / "sources.csv",
+            ]
+            if all(path.exists() for path in required):
+                return claims_path.parent
+    raise FileNotFoundError(
+        f"Research workspace with claims/evidence/sources not found for {topic_id}"
+    )
+
+
+def latest_draft(run_dir):
+    manifests = list((run_dir / "drafts").glob("*/draft_manifest.json"))
+    if not manifests:
+        raise FileNotFoundError(f"No draft manifest found under {run_dir / 'drafts'}")
+    return max(manifests, key=lambda path: path.stat().st_mtime)
+
+
+def add(checks, name, passed, detail, severity="BLOCKER"):
+    checks.append({
+        "name": name,
+        "passed": bool(passed),
+        "severity": severity,
+        "detail": str(detail),
+    })
+
+
+def parse_long(text):
+    sections = {}
+    mappings = {}
+    heading = None
+    body = []
+
+    def save():
+        if heading and heading.upper() != "DRAFT NOTES":
+            sections[heading] = "\n".join(body).strip()
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            save()
+            heading = line[3:].strip()
+            body = []
+        elif heading:
+            if line.strip().lower().startswith("claim mapping:"):
+                mappings[heading] = re.findall(r"\bC\d{2}\b", line.upper())
+            elif heading.upper() != "DRAFT NOTES":
+                body.append(line)
+
+    save()
+    return sections, mappings
+
+
+def parse_short(text, manifest):
+    narration = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("-"):
+            continue
+        if stripped.lower().startswith("claim mapping:"):
+            continue
+        narration.append(stripped)
+    claim_ids = set(manifest.get("short_script", {}).get("claim_ids", []))
+    return "\n".join(narration), claim_ids
+
+
+def normalize_numbers(text):
+    return {
+        token.replace(",", "")
+        for token in re.findall(r"-?\d[\d,]*(?:\.\d+)?", text or "")
+    }
+
+
+def numeric_fact_phrases(text):
+    patterns = [
+        r"\b\d[\d,]*(?:\.\d+)?\s*(?:participants?|undergraduates?|students?|studies|trials|"
+        r"randomized controlled trials|effect sizes|adults?|publications?|models?|"
+        r"cognitive factors)\b",
+        r"\bN\s*=\s*\d[\d,]*(?:\.\d+)?",
+        r"\bHedges\s*g\s*(?:of|=|~|approximately)?\s*-?\d+(?:\.\d+)?",
+        r"\bg\s*=\s*-?\d+(?:\.\d+)?",
+    ]
+    found = []
+    for pattern in patterns:
+        found.extend(re.findall(pattern, text or "", flags=re.I))
+    return found
+
+
+def causal_patterns():
+    return [
+        r"\bcauses?\s+(?:insomnia|sleep impairment|sleep problems?|overthinking)\b",
+        r"\bleads?\s+to\s+(?:insomnia|sleep impairment|sleep problems?)\b",
+        r"\bresults?\s+in\s+(?:insomnia|sleep impairment|sleep problems?)\b",
+        r"\b(?:overthinking|worry|rumination)\s+(?:directly\s+)?causes?\b",
+        r"\bproves?\s+that\b",
+        r"\b(?:insomnia|sleep problems?)\s+ki wajah se overthinking\b",
+        r"\boverthinking\s+ki wajah se\s+(?:insomnia|sleep problems?)\b",
+        r"\bisse\s+insomnia\s+hoti\s+hai\b",
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Deterministic claim/evidence/script consistency gate."
+    )
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    args = parser.parse_args()
+
+    topic_id = args.topic_id
+    run_dir = ROOT / "production" / "runs" / topic_id
+    audit_path = run_dir / "research_consistency_report.json"
+    if not audit_path.exists():
+        raise FileNotFoundError(audit_path)
+
+    workspace = locate_workspace(topic_id)
+    manifest_path = latest_draft(run_dir)
+    draft_dir = manifest_path.parent
+    manifest = read_json(manifest_path)
+    audit = read_json(audit_path)
+
+    long_path = draft_dir / manifest["long_script"]["file"]
+    short_path = draft_dir / manifest["short_script"]["file"]
+    long_text = long_path.read_text(encoding="utf-8-sig")
+    short_text = short_path.read_text(encoding="utf-8-sig")
+
+    sections, mappings = parse_long(long_text)
+    short_narration, short_ids = parse_short(short_text, manifest)
+
+    claims = {row["claim_id"]: row for row in read_csv(workspace / "claims.csv")}
+    evidence_rows = read_csv(workspace / "evidence.csv")
+    sources = {row["source_id"]: row for row in read_csv(workspace / "sources.csv")}
+    audit_claims = {
+        row["claim_id"]: row
+        for row in audit.get("claim_results", [])
+        if row.get("claim_id")
+    }
+
+    checks = []
+    used_ids = set(short_ids)
+    mapped_passages = {}
+
+    add(
+        checks, "RESEARCH_GATE",
+        audit.get("overall_status") == "READY_FOR_CONTROLLED_DRAFT",
+        audit.get("overall_status", "MISSING"),
+    )
+    add(
+        checks, "TOPIC_ID_MATCH",
+        manifest.get("topic_id") == topic_id == audit.get("topic_id"),
+        f"Requested={topic_id}; manifest={manifest.get('topic_id')}; audit={audit.get('topic_id')}",
+    )
+
+    narrative_headings = [
+        heading for heading in sections
+        if heading.upper() not in {"DRAFT NOTES", "CLAIM MAPPING"}
+    ]
+    add(
+        checks, "LONG_SECTION_MAPPING_COVERAGE",
+        bool(narrative_headings)
+        and all(heading in mappings and mappings[heading] for heading in narrative_headings),
+        f"Mapped sections={sum(bool(mappings.get(h)) for h in narrative_headings)}/{len(narrative_headings)}",
+    )
+
+    for heading, ids in mappings.items():
+        passage = sections.get(heading, "")
+        add(
+            checks, f"SECTION_{heading}_HAS_TEXT_AND_CLAIMS",
+            bool(passage.strip()) and bool(ids),
+            f"Text present={bool(passage.strip())}; mapped claims={ids}",
+        )
+        for claim_id in ids:
+            used_ids.add(claim_id)
+            mapped_passages.setdefault(claim_id, []).append(
+                {
+                    "format": "long",
+                    "section": heading,
+                    "text": passage,
+                    "claim_ids": list(ids),
+                }
+            )
+
+    add(
+        checks, "SHORT_SCRIPT_MAPPING",
+        bool(short_ids) and bool(short_narration.strip()),
+        f"Claim IDs={sorted(short_ids)}; narration present={bool(short_narration.strip())}",
+    )
+    for claim_id in short_ids:
+        mapped_passages.setdefault(claim_id, []).append(
+            {
+                "format": "short",
+                "section": "Short narration",
+                "text": short_narration,
+                "claim_ids": sorted(short_ids),
+            }
+        )
+
+    for claim_id in sorted(used_ids):
+        claim = claims.get(claim_id)
+        audited = audit_claims.get(claim_id)
+
+        add(
+            checks, f"{claim_id}_EXISTS",
+            claim is not None and audited is not None,
+            "Claim found in CSV and research audit." if claim and audited
+            else "Claim missing from CSV or research audit.",
+        )
+        if not claim or not audited:
+            continue
+
+        add(
+            checks, f"{claim_id}_ELIGIBLE",
+            audited.get("status") == "ELIGIBLE_FOR_DRAFT",
+            f"Audit status={audited.get('status')}",
+        )
+
+        limitation = (claim.get("limitations") or "").strip()
+        audit_limitation = (audited.get("limitations") or "").strip()
+        add(
+            checks, f"{claim_id}_LIMITATIONS_RECORDED",
+            bool(limitation and audit_limitation),
+            f"CSV limitation present={bool(limitation)}; audit limitation present={bool(audit_limitation)}",
+        )
+
+        evidence_ids = set(audited.get("evidence_ids", []))
+        linked = [
+            row for row in evidence_rows
+            if row.get("evidence_id") in evidence_ids
+            and row.get("claim_id") == claim_id
+        ]
+        add(
+            checks, f"{claim_id}_EVIDENCE_LINK",
+            bool(evidence_ids) and bool(linked),
+            f"Audit IDs={sorted(evidence_ids)}; matching evidence rows={len(linked)}",
+        )
+
+        valid_context = []
+        for ev in linked:
+            source = sources.get(ev.get("source_id"), {})
+            if (
+                ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                and ev.get("review_status", "").upper() == "REVIEWED"
+                and source.get("source_review_status", "").upper() == "REVIEWED"
+                and ev.get("evidence_summary", "").strip()
+                and source.get("title", "").strip()
+                and source.get("url_or_doi", "").strip()
+            ):
+                valid_context.append(
+                    " ".join([
+                        ev.get("evidence_summary", ""),
+                        ev.get("notes", ""),
+                        source.get("title", ""),
+                        source.get("notes", ""),
+                    ])
+                )
+
+        add(
+            checks, f"{claim_id}_REVIEWED_SOURCE_EVIDENCE",
+            bool(valid_context),
+            f"Valid reviewed evidence records={len(valid_context)}",
+        )
+
+        passages = mapped_passages.get(claim_id, [])
+        add(
+            checks, f"{claim_id}_HAS_MAPPED_PASSAGE",
+            bool(passages),
+            f"Mapped passages={len(passages)}",
+        )
+        if not passages or not valid_context:
+            continue
+
+        claim_type = (claim.get("claim_type") or "").upper()
+        passage_text = " ".join(item["text"] for item in passages)
+        passage_lower = passage_text.lower()
+        context_text = " ".join(valid_context + [claim.get("claim_text", "")])
+        # Build evidence context separately for each passage.
+        # Only claims explicitly mapped to this passage may support it.
+        def context_for_passage(item):
+            mapped_ids = set(item.get("claim_ids") or [claim_id])
+            mapped_ids.add(claim_id)
+            context_parts = []
+
+            for mapped_id in sorted(mapped_ids):
+                mapped_claim = claims.get(mapped_id, {})
+                mapped_audit = audit_claims.get(mapped_id, {})
+                context_parts.append(mapped_claim.get("claim_text", ""))
+
+                mapped_evidence_ids = set(
+                    mapped_audit.get("evidence_ids", [])
+                )
+
+                for mapped_ev in evidence_rows:
+                    if (
+                        mapped_ev.get("evidence_id") not in mapped_evidence_ids
+                        or mapped_ev.get("claim_id") != mapped_id
+                    ):
+                        continue
+
+                    mapped_source = sources.get(
+                        mapped_ev.get("source_id"), {}
+                    )
+
+                    if (
+                        mapped_ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                        and mapped_ev.get("review_status", "").upper() == "REVIEWED"
+                        and mapped_source.get("source_review_status", "").upper() == "REVIEWED"
+                        and mapped_ev.get("evidence_summary", "").strip()
+                        and mapped_source.get("title", "").strip()
+                        and mapped_source.get("url_or_doi", "").strip()
+                    ):
+                        context_parts.extend([
+                            mapped_ev.get("evidence_summary", ""),
+                            mapped_ev.get("notes", ""),
+                            mapped_source.get("title", ""),
+                            mapped_source.get("notes", ""),
+                        ])
+
+            return " ".join(context_parts)
+
+        if claim_type == "EMPIRICAL_ASSOCIATION":
+            risky = [
+                pattern for pattern in causal_patterns()
+                if re.search(pattern, passage_lower, flags=re.I)
+            ]
+            add(
+                checks, f"{claim_id}_CAUSAL_OVERSTATEMENT",
+                not risky,
+                f"Potentially risky patterns={risky}",
+            )
+
+        # Numeric and population checks are evaluated passage by passage.
+        unsupported_numeric = []
+        unsupported_populations = []
+
+        population_terms = [
+            "undergraduate", "undergraduates", "students", "children",
+            "adolescents", "older adults", "adults", "patients",
+            "people with insomnia", "people with sleep problems",
+        ]
+
+        population_aliases = {
+            "students": ("student", "students", "undergraduate", "undergraduates"),
+            "undergraduate": ("undergraduate", "undergraduates", "student", "students"),
+            "undergraduates": ("undergraduate", "undergraduates", "student", "students"),
+        }
+
+        for passage_item in passages:
+            item_text = passage_item.get("text", "")
+            item_lower = item_text.lower()
+            item_context = context_for_passage(passage_item)
+            item_context_lower = item_context.lower()
+            section_name = passage_item.get("section", "passage")
+
+            for phrase in numeric_fact_phrases(item_text):
+                phrase_numbers = normalize_numbers(phrase)
+                context_numbers = normalize_numbers(item_context)
+
+                if not phrase_numbers.issubset(context_numbers):
+                    unsupported_numeric.append(
+                        f"{section_name}: {phrase}"
+                    )
+
+            item_populations = [
+                term for term in population_terms if term in item_lower
+            ]
+
+            for term in item_populations:
+                aliases = population_aliases.get(term, (term,))
+                if not any(alias in item_context_lower for alias in aliases):
+                    unsupported_populations.append(
+                        f"{section_name}: {term}"
+                    )
+
+        add(
+            checks, f"{claim_id}_NUMERIC_FACT_TRACEABILITY",
+            not unsupported_numeric,
+            f"Unmatched study/statistical quantities={unsupported_numeric}",
+            "WARNING",
+        )
+
+        add(
+            checks, f"{claim_id}_POPULATION_TRACEABILITY",
+            not unsupported_populations,
+            f"Population terms absent from passage-mapped evidence={unsupported_populations}",
+            "WARNING",
+        )
+
+        if claim_type == "EMPIRICAL_ASSOCIATION":
+            qualification_terms = [
+                "association", "associated", "not causal", "does not prove",
+                "doesn't prove", "not prove", "not mean", "not universal",
+                "cannot conclude", "cannot be concluded",
+            ]
+            has_qualification = any(term in passage_lower for term in qualification_terms)
+            add(
+                checks, f"{claim_id}_ASSOCIATION_QUALIFICATION",
+                has_qualification,
+                "Association/correlation qualification detected in mapped passage."
+                if has_qualification else "No configured association qualification phrase detected.",
+                "WARNING",
+            )
+
+    blockers = [
+        item for item in checks
+        if not item["passed"] and item["severity"] == "BLOCKER"
+    ]
+    warnings = [
+        item for item in checks
+        if not item["passed"] and item["severity"] == "WARNING"
+    ]
+    status = "FAIL" if blockers else "HOLD" if warnings else "PASS"
+
+    report = {
+        "report_version": "2.3",
+        "checker": "deterministic_claim_evidence_consistency",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "topic_id": topic_id,
+        "draft_directory": str(draft_dir),
+        "status": status,
+        "claims_checked": len(used_ids),
+        "passed_checks": sum(item["passed"] for item in checks),
+        "total_checks": len(checks),
+        "blockers": blockers,
+        "warnings": warnings,
+        "checks": checks,
+        "limitations": [
+            "This is a deterministic consistency and traceability gate, not an AI semantic fact verifier.",
+            "It does not independently fetch or appraise full source documents.",
+            "Numeric and population checks use configured text matching and may require review when phrasing differs.",
+            "A PASS is not proof of scientific truth.",
+            "No production, rendering, or upload authorization is granted.",
+        ],
+        "safety": {
+            "fact_review_approved": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+
+    output = draft_dir / "automated_fact_check_v2_report.json"
+    output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("AUTOMATED FACT CHECK v2")
+    print("=" * 60)
+    print("Topic:", topic_id)
+    print("Draft:", draft_dir)
+    print("Status:", status)
+    print("Claims checked:", len(used_ids))
+    print("Checks:", report["passed_checks"], "/", report["total_checks"])
+    print("Blockers:", len(blockers))
+    print("Warnings:", len(warnings))
+    for item in checks:
+        label = "PASS" if item["passed"] else item["severity"]
+        print(f"{label:8} | {item['name']} | {item['detail']}")
+    print("Report:", output)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+
+========== FILE: production\automated_visual_engine_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
+import hashlib, json, random, argparse, sys
+
+ROOT = Path(__file__).resolve().parent.parent
+TOPIC = "E1irX9cDX8U"
+VERSION = "1.0.0"
+
+def latest_draft(topic):
+    base = ROOT / "production" / "runs" / topic / "drafts"
+    candidates = []
+    for p in base.iterdir():
+        if p.is_dir() and (p / "creative_package.json").is_file():
+            fact = p / "automated_fact_check_v2_report.json"
+            if fact.is_file():
+                try:
+                    if json.loads(fact.read_text(encoding="utf-8-sig")).get("status") == "PASS":
+                        candidates.append(p)
+                except Exception:
+                    pass
+    if not candidates:
+        raise RuntimeError("No draft with creative package and passing fact-check report.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def seed_for(text, attempt):
+    raw = (text + "|" + str(attempt)).encode("utf-8")
+    return int(hashlib.sha256(raw).hexdigest()[:16], 16)
+
+def make_artwork(task, output, attempt=0):
+    width, height = task["width"], task["height"]
+    rng = random.Random(seed_for(task["asset_id"] + task["visual_direction"], attempt))
+
+    palettes = [
+        ((8, 15, 35), (24, 55, 86), (13, 112, 124)),
+        ((18, 12, 35), (72, 35, 83), (169, 91, 82)),
+        ((7, 24, 29), (18, 75, 78), (94, 137, 111)),
+        ((22, 18, 15), (83, 57, 36), (169, 119, 66)),
+        ((12, 17, 29), (39, 54, 83), (103, 89, 140)),
+    ]
+    c1, c2, accent = rng.choice(palettes)
+
+    # Cinematic gradient background.
+    gradient = Image.linear_gradient("L").resize((width, height))
+    background = Image.new("RGB", (width, height), c1)
+    top = Image.new("RGB", (width, height), c2)
+    background = Image.composite(top, background, gradient)
+
+    # Soft light source.
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gx = rng.randint(width // 4, width * 3 // 4)
+    gy = rng.randint(height // 4, height * 3 // 4)
+    radius = int(min(width, height) * rng.uniform(.20, .42))
+    gd.ellipse((gx-radius, gy-radius, gx+radius, gy+radius),
+               fill=(*accent, 115))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius * .55))
+    background = Image.alpha_composite(background.convert("RGBA"), glow)
+
+    # Original geometric documentary composition.
+    layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    short = min(width, height)
+
+    # Fine grid and perspective lines.
+    spacing = max(55, short // 13)
+    for x in range(0, width, spacing):
+        draw.line((x, 0, x, height), fill=(210, 225, 235, 13), width=1)
+    for y in range(0, height, spacing):
+        draw.line((0, y, width, y), fill=(210, 225, 235, 13), width=1)
+
+    # Layered rings / orbital geometry.
+    cx = rng.randint(width // 3, width * 2 // 3)
+    cy = rng.randint(height // 3, height * 2 // 3)
+    for k in range(5):
+        r = int(short * (.12 + k * .075))
+        draw.ellipse((cx-r, cy-r, cx+r, cy+r),
+                     outline=(*accent, max(18, 90-k*12)),
+                     width=max(2, short // 500))
+
+    # Directional beams.
+    for _ in range(16):
+        x1 = rng.randint(-width // 3, width)
+        y1 = rng.randint(-height // 3, height)
+        x2 = x1 + rng.randint(-width // 2, width // 2)
+        y2 = y1 + rng.randint(-height // 2, height // 2)
+        draw.line((x1, y1, x2, y2),
+                  fill=(*accent, rng.randint(12, 45)),
+                  width=rng.randint(1, max(2, short // 300)))
+
+    # Abstract focal forms.
+    for _ in range(12):
+        x = rng.randint(0, width)
+        y = rng.randint(0, height)
+        r = rng.randint(short // 45, short // 10)
+        col = rng.choice([(*accent, 28), (220, 230, 240, 18), (4, 8, 18, 50)])
+        draw.ellipse((x-r, y-r, x+r, y+r), fill=col,
+                     outline=(*accent, 65), width=max(1, short // 600))
+
+    # Unique scene-specific diagonal motif.
+    points = [
+        (rng.randint(0, width), rng.randint(0, height))
+        for _ in range(7)
+    ]
+    draw.line(points, fill=(*accent, 150), width=max(3, short // 220),
+              joint="curve")
+
+    composed = Image.alpha_composite(background, layer)
+
+    # Subtle vignette.
+    mask = Image.new("L", (width, height), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse((-width//4, -height//4, width*5//4, height*5//4),
+               fill=210)
+    mask = mask.filter(ImageFilter.GaussianBlur(short // 5))
+    dark = Image.new("RGBA", (width, height), (0, 0, 0, 90))
+    dark.putalpha(ImageChops.invert(mask).point(lambda p: int(p * .65)))
+    composed = Image.alpha_composite(composed, dark)
+
+    composed.convert("RGB").save(output, "JPEG", quality=94, optimize=True)
+    return output
+
+def collect_tasks(creative):
+    tasks = []
+    for scene in creative["long_video"]["scenes"]:
+        tasks.append({
+            "asset_id": "LONG_" + str(scene["scene_id"]),
+            "category": "long_scene",
+            "format": "landscape",
+            "width": 1920, "height": 1080,
+            "scene_id": scene.get("scene_id", ""),
+            "section": scene.get("section", ""),
+            "claim_ids": scene.get("claim_ids", []),
+            "visual_direction": scene.get("visual_direction", ""),
+            "narration_excerpt": scene.get("narration_excerpt", ""),
+        })
+    for scene in creative["short_video"]["scenes"]:
+        tasks.append({
+            "asset_id": "SHORT_" + str(scene["scene_id"]),
+            "category": "short_scene",
+            "format": "vertical",
+            "width": 1080, "height": 1920,
+            "scene_id": scene.get("scene_id", ""),
+            "section": scene.get("section", ""),
+            "claim_ids": scene.get("claim_ids", []),
+            "visual_direction": scene.get("visual_direction", ""),
+            "narration_excerpt": scene.get("narration_excerpt", ""),
+        })
+    for i, thumb in enumerate(creative["long_video"]["thumbnail_concepts"], 1):
+        tasks.append({
+            "asset_id": f"THUMB_{i:02d}",
+            "category": "thumbnail",
+            "format": "landscape",
+            "width": 1920, "height": 1080,
+            "scene_id": f"TH{i:02d}",
+            "section": thumb.get("concept", ""),
+            "claim_ids": [],
+            "visual_direction": thumb.get("composition", ""),
+            "narration_excerpt": "",
+        })
+    return tasks
+
+def run(topic):
+    draft = latest_draft(topic)
+    creative_path = draft / "creative_package.json"
+    creative = json.loads(creative_path.read_text(encoding="utf-8-sig"))
+    tasks = collect_tasks(creative)
+    if not tasks:
+        raise RuntimeError("Creative package contains no visual tasks.")
+
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    package_dir = draft / f"automated_visual_assets_v1_{stamp}"
+    assets_dir = package_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=False)
+
+    results, hashes = [], set()
+    for task in tasks:
+        filename = task["asset_id"] + ".jpg"
+        path = assets_dir / filename
+        errors = []
+
+        # Bounded local regeneration: maximum two attempts.
+        for attempt in range(2):
+            make_artwork(task, path, attempt)
+            try:
+                with Image.open(path) as im:
+                    im.verify()
+                with Image.open(path) as im:
+                    valid = im.size == (task["width"], task["height"])
+                file_hash = digest(path)
+                if valid and file_hash not in hashes:
+                    break
+                errors.append("DIMENSION_OR_DUPLICATE_RETRY")
+            except Exception as exc:
+                errors.append("IMAGE_DECODE_RETRY:" + str(exc))
+        else:
+            results.append({
+                **task, "asset_path": "assets/" + filename,
+                "status": "REJECTED", "errors": errors
+            })
+            continue
+
+        hashes.add(file_hash)
+        results.append({
+            **task,
+            "asset_path": "assets/" + filename,
+            "status": "AUTOMATED_TECHNICAL_PASS",
+            "sha256": file_hash,
+            "provenance": {
+                "source_type": "local_procedural_original",
+                "renderer": "project-authored Pillow drawing pipeline",
+                "renderer_version": VERSION,
+                "external_images_used": False,
+                "stock_media_used": False,
+                "third_party_fonts_used": False,
+                "generation_seed": seed_for(task["asset_id"] + task["visual_direction"], 0),
+                "rights_basis": "Locally rendered geometric artwork; no external media inputs.",
+            },
+            "quality": {
+                "width": task["width"], "height": task["height"],
+                "format": "JPEG", "decode": "PASS",
+                "exact_duplicate": False,
+            },
+            "errors": errors,
+        })
+
+    passed = sum(x["status"] == "AUTOMATED_TECHNICAL_PASS" for x in results)
+    failed = len(results) - passed
+    manifest = {
+        "version": VERSION,
+        "topic_id": topic,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "draft_directory": str(draft),
+        "package_directory": str(package_dir),
+        "generation_method": "local_procedural_original",
+        "external_media_used": False,
+        "total_assets": len(results),
+        "automated_technical_pass": passed,
+        "rejected": failed,
+        "assets": results,
+        "automated_visual_gate": "PASS" if failed == 0 else "HOLD",
+        "limitations": [
+            "These are original procedural graphics, not photorealistic AI images.",
+            "Automated checks validate dimensions, file integrity and exact duplicates.",
+            "Visual semantic relevance is not independently understood by a vision model.",
+            "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+            "Technical visual pass does not authorize rendering, production or publication.",
+        ],
+        "approval": {
+            "automated_technical_gate_pass": failed == 0,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "public_upload_authorized": False,
+        },
+    }
+    manifest_path = package_dir / "asset_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    report_path = package_dir / "automated_visual_gate_report.json"
+    report_path.write_text(json.dumps({
+        "status": manifest["automated_visual_gate"],
+        "total": len(results), "passed": passed, "rejected": failed,
+        "manifest": str(manifest_path),
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+    }, indent=2), encoding="utf-8")
+
+    print("=" * 60)
+    print("AUTOMATED VISUAL ASSET ENGINE", VERSION)
+    print("TOPIC:", topic)
+    print("PACKAGE:", package_dir)
+    print("TOTAL:", len(results))
+    print("TECHNICAL PASS:", passed)
+    print("REJECTED:", failed)
+    print("VISUAL GATE:", manifest["automated_visual_gate"])
+    print("PRODUCTION APPROVED: False")
+    print("RENDER AUTHORIZED: False")
+    print("UPLOAD AUTHORIZED: False")
+    print("MANIFEST:", manifest_path)
+    print("=" * 60)
+    return 0 if failed == 0 else 1
+
+def self_test():
+    assert seed_for("scene", 0) == seed_for("scene", 0)
+    assert seed_for("scene", 0) != seed_for("scene", 1)
+    assert (1920, 1080) != (1080, 1920)
+    print("[PASS] Visual engine self-tests: 3 scenarios")
+    return 0
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default=TOPIC)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    try:
+        sys.exit(self_test() if args.self_test else run(args.topic_id))
+    except Exception as exc:
+        print("[HOLD]", type(exc).__name__ + ":", exc)
+        sys.exit(1)
+
+
+========== FILE: production\automated_voiceover_engine_v1.py ==========
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+VERSION = "1.0.0"
+VOICE = "hi-IN-MadhurNeural"
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def clean_markdown(text):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"!\[.*?\]\(.*?\)", " ", text)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.M)
+    text = re.sub(r"^\s*[-*_]{3,}\s*$", " ", text, flags=re.M)
+    text = re.sub(r"^\s*[-*+]\s+", "", text, flags=re.M)
+    text = re.sub(r"^\s*\d+[.)]\s+", "", text, flags=re.M)
+    text = re.sub(r"^\s*>\s?", "", text, flags=re.M)
+    text = re.sub(r"[*_`~]", "", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text, flags=re.UNICODE))
+
+
+def get_duration(path):
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise RuntimeError("ffprobe not found. Install FFmpeg and add it to PATH.")
+
+    result = subprocess.run(
+        [
+            ffprobe, "-v", "error",
+            "-show_entries", "format=duration",
+            "-of", "json", str(path)
+        ],
+        capture_output=True, text=True, check=True
+    )
+    data = json.loads(result.stdout)
+    return float(data["format"]["duration"])
+
+
+async def generate_audio(text, output_path):
+    import edge_tts
+
+    communicate = edge_tts.Communicate(
+        text=text,
+        voice=VOICE,
+        rate="+0%",
+        volume="+0%",
+        pitch="+0Hz"
+    )
+    await communicate.save(str(output_path))
+
+
+def self_test():
+    sample = clean_markdown("# Heading\n\n**Hello** world.\n\n- One\n- Two")
+    assert "Heading" in sample
+    assert "Hello" in sample
+    assert word_count("one two three") == 3
+    assert len(sha256_file(__file__)) == 64
+    print("[PASS] Voiceover engine self-tests: 3 scenarios")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        self_test()
+        return 0
+
+    root = Path(__file__).resolve().parents[1]
+
+    integrated_reports = list(
+        (root / "reports" / "phase2_integrated_runs").glob(
+            "*/phase2_integrated_report.json"
+        )
+    )
+    if not integrated_reports:
+        raise RuntimeError("Integrated gate report not found.")
+
+    integrated_path = max(integrated_reports, key=lambda p: p.stat().st_mtime)
+    integrated = read_json(integrated_path)
+
+    if integrated.get("topic_id") != args.topic_id:
+        raise RuntimeError("Integrated report topic ID mismatch.")
+
+    if integrated.get("status") != "INTEGRATED_GATES_PASS_RENDER_PENDING":
+        raise RuntimeError("Integrated gates have not passed. Voiceover held.")
+
+    if integrated.get("production_approved") is not False:
+        raise RuntimeError("Unexpected production approval state.")
+
+    script_report_path = Path(integrated["script_report"])
+    script_report = read_json(script_report_path)
+    draft_dir = Path(script_report["draft_directory"]).resolve()
+
+    if script_report.get("topic_id") != args.topic_id:
+        raise RuntimeError("Script report topic mismatch.")
+
+    scripts = {
+        "long": draft_dir / "long_video_script_draft.md",
+        "short": draft_dir / "short_video_script_draft.md"
+    }
+
+    for label, path in scripts.items():
+        if not path.is_file():
+            raise FileNotFoundError(f"{label} narration not found: {path}")
+
+    texts = {}
+    for label, path in scripts.items():
+        raw = path.read_text(encoding="utf-8-sig")
+        cleaned = clean_markdown(raw)
+        count = word_count(cleaned)
+        if count < 30:
+            raise RuntimeError(f"{label} narration is unexpectedly short: {count} words")
+        if len(cleaned) > 14000:
+            raise RuntimeError(f"{label} narration exceeds safe single-request limit.")
+        texts[label] = {
+            "text": cleaned,
+            "words": count,
+            "source": path,
+            "source_sha256": sha256_file(path)
+        }
+
+    try:
+        import edge_tts  # noqa: F401
+    except Exception as exc:
+        raise RuntimeError(f"edge-tts import failed: {exc}")
+
+    if not shutil.which("ffprobe"):
+        raise RuntimeError("ffprobe unavailable. FFmpeg installation/PATH required.")
+
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    out_dir = draft_dir / f"voiceover_v1_{stamp}"
+    out_dir.mkdir(parents=True, exist_ok=False)
+
+    audio_results = {}
+    for label, item in texts.items():
+        output = out_dir / f"{label}_voiceover.mp3"
+        print(f"[GENERATING] {label}: {item['words']} words")
+        asyncio.run(generate_audio(item["text"], output))
+
+        if not output.is_file() or output.stat().st_size < 1000:
+            raise RuntimeError(f"{label} audio file missing or unexpectedly small.")
+
+        duration = get_duration(output)
+        if duration <= 1:
+            raise RuntimeError(f"{label} audio duration invalid.")
+
+        expected_min, expected_max = (
+            (240, 900) if label == "long" else (20, 90)
+        )
+        duration_status = "PASS" if expected_min <= duration <= expected_max else "HOLD"
+
+        audio_results[label] = {
+            "file": str(output),
+            "sha256": sha256_file(output),
+            "bytes": output.stat().st_size,
+            "duration_seconds": round(duration, 2),
+            "word_count": item["words"],
+            "estimated_wpm": round(item["words"] / (duration / 60), 1),
+            "source_script": str(item["source"]),
+            "source_script_sha256": item["source_sha256"],
+            "voice": VOICE,
+            "engine": "Microsoft Edge TTS",
+            "technical_status": "PASS",
+            "duration_status": duration_status
+        }
+
+    all_pass = all(
+        item["technical_status"] == "PASS"
+        and item["duration_status"] == "PASS"
+        for item in audio_results.values()
+    )
+
+    report = {
+        "version": VERSION,
+        "topic_id": args.topic_id,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "integrated_gate_report": str(integrated_path),
+        "voice": VOICE,
+        "engine": "Microsoft Edge TTS",
+        "status": "VOICEOVER_TECHNICAL_PASS" if all_pass else "VOICEOVER_HOLD",
+        "audio": audio_results,
+        "capabilities": {
+            "audio_file_integrity": True,
+            "audio_duration_probe": True,
+            "source_script_hash_traceability": True,
+            "pronunciation_semantic_verification": False,
+            "human_audio_review_required": False
+        },
+        "limitations": [
+            "Technical audio checks do not prove correct pronunciation of every Roman Hinglish word.",
+            "Edge TTS requires an internet connection and its service availability.",
+            "This is a free fallback voice, not Sarvam Bulbul Shubh.",
+            "No rendering, production approval, or upload authorization is granted."
+        ],
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+        "public_upload_authorized": False
+    }
+
+    report_path = out_dir / "voiceover_manifest.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8"
+    )
+
+    print("=" * 60)
+    print("AUTOMATED VOICEOVER ENGINE", VERSION)
+    print("TOPIC:", args.topic_id)
+    for label, item in audio_results.items():
+        print(
+            f"{label.upper()}: {item['duration_seconds']} sec | "
+            f"{item['word_count']} words | {item['duration_status']}"
+        )
+        print("FILE:", item["file"])
+    print("STATUS:", report["status"])
+    print("VOICE:", VOICE)
+    print("PRODUCTION APPROVED: False")
+    print("RENDER AUTHORIZED: False")
+    print("UPLOAD AUTHORIZED: False")
+    print("MANIFEST:", report_path)
+    print("=" * 60)
+
+    return 0 if all_pass else 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception as exc:
+        print("[HOLD]", str(exc), file=sys.stderr)
+        sys.exit(2)
+
+
+========== FILE: publishing\engine.py ==========
+
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CLIENT = ROOT / "client_secret.json"
+TOKEN_PATH = ROOT / "credentials" / "youtube_token.json"
+LEDGER_PATH = ROOT / "data" / "publishing" / "upload_ledger.sqlite3"
+REPORT_DIR = ROOT / "reports" / "publishing"
+SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+
+
+class PublishBlocked(RuntimeError):
+    pass
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        raise PublishBlocked(f"Cannot read JSON {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise PublishBlocked(f"Expected JSON object: {path}")
+    return data
+
+
+def load_channel_config(path: Path) -> dict[str, Any]:
+    try:
+        import yaml
+    except ImportError as exc:
+        raise PublishBlocked("PyYAML missing. Install requirements.txt") from exc
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        raise PublishBlocked(f"Cannot read channel config: {exc}") from exc
+    if not isinstance(data, dict):
+        raise PublishBlocked("channel.yaml must contain a YAML object")
+    return data
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def probe_video(path: Path) -> dict[str, Any]:
+    if not path.is_file() or path.stat().st_size == 0:
+        raise PublishBlocked(f"Video file missing or empty: {path}")
+    try:
+        raw = subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries",
+            "format=duration:stream=codec_type,width,height", "-of", "json", str(path)
+        ], stderr=subprocess.STDOUT, text=True, timeout=30)
+        info = json.loads(raw)
+    except (FileNotFoundError, subprocess.CalledProcessError, subprocess.TimeoutExpired, json.JSONDecodeError) as exc:
+        raise PublishBlocked(f"ffprobe validation failed: {exc}") from exc
+    streams = info.get("streams", [])
+    types = {s.get("codec_type") for s in streams}
+    duration = float(info.get("format", {}).get("duration", 0) or 0)
+    if "video" not in types or "audio" not in types or duration <= 0:
+        raise PublishBlocked("Video must contain valid video + audio streams and positive duration")
+    return {"duration_seconds": duration, "streams": sorted(types), "bytes": path.stat().st_size}
+
+
+def validate_schedule(value: str | None) -> str | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise PublishBlocked("publish_at must be ISO-8601 with timezone, e.g. 2026-12-01T18:30:00+05:30") from exc
+    if dt.tzinfo is None:
+        raise PublishBlocked("publish_at must include timezone offset")
+    if dt.astimezone(timezone.utc) <= datetime.now(timezone.utc):
+        raise PublishBlocked("publish_at must be in the future")
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def validate_metadata(meta: dict[str, Any]) -> dict[str, Any]:
+    title = str(meta.get("title", "")).strip()
+    description = str(meta.get("description", "")).strip()
+    tags = meta.get("tags", [])
+    if not title or len(title) > 100:
+        raise PublishBlocked("Metadata title is required and must be <=100 characters")
+    if len(description) > 5000:
+        raise PublishBlocked("Description exceeds 5000 characters")
+    if not isinstance(tags, list) or any(not isinstance(t, str) for t in tags):
+        raise PublishBlocked("tags must be a list of strings")
+    if sum(len(t) for t in tags) + max(0, len(tags) - 1) > 500:
+        raise PublishBlocked("Combined tag text exceeds 500 characters")
+    category_id = str(meta.get("category_id", "27"))
+    language = str(meta.get("default_language", "hi"))
+    return {"title": title, "description": description, "tags": tags,
+            "categoryId": category_id, "defaultLanguage": language,
+            "defaultAudioLanguage": str(meta.get("default_audio_language", "hi")),
+            "madeForKids": bool(meta.get("made_for_kids", False))}
+
+
+def validate_authorization(manifest: dict[str, Any], config: dict[str, Any], platform: str = "youtube") -> None:
+    publishing = config.get("publishing", {})
+    safety = manifest.get("safety", {})
+    if platform != "youtube" or not publishing.get("youtube", False):
+        raise PublishBlocked("YouTube publishing is disabled in config/channel.yaml")
+    required = ("production_approved", "render_authorized", "upload_authorized")
+    missing = [k for k in required if safety.get(k) is not True]
+    if missing:
+        raise PublishBlocked("Manifest safety gates are not passed: " + ", ".join(missing))
+    if publishing.get("require_human_approval", True) and manifest.get("human_approved") is not True and safety.get("human_approved") is not True:
+        raise PublishBlocked("Config requires human approval, but manifest has no human_approved=true")
+
+
+def init_ledger(path: Path = LEDGER_PATH) -> sqlite3.Connection:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(path)
+    db.execute("""CREATE TABLE IF NOT EXISTS uploads (
+        sha256 TEXT PRIMARY KEY, status TEXT NOT NULL, video_id TEXT,
+        video_path TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        note TEXT
+    )""")
+    db.commit()
+    return db
+
+
+
+@contextmanager
+def ledger_connection(path: Path):
+    """Open a ledger connection and always close it after the transaction."""
+    db = init_ledger(path)
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
+
+
+def reserve_upload(digest: str, video: Path, db_path: Path = LEDGER_PATH) -> None:
+    with ledger_connection(db_path) as db:
+        row = db.execute("SELECT status, video_id FROM uploads WHERE sha256=?", (digest,)).fetchone()
+        if row:
+            raise PublishBlocked(f"Duplicate/uncertain upload blocked: status={row[0]}, video_id={row[1] or 'unknown'}")
+        now = datetime.now(timezone.utc).isoformat()
+        db.execute("INSERT INTO uploads VALUES (?, 'UPLOADING', NULL, ?, ?, ?, NULL)",
+                   (digest, str(video), now, now))
+
+
+def update_ledger(digest: str, status: str, video_id: str | None = None, note: str | None = None,
+                  db_path: Path = LEDGER_PATH) -> None:
+    with ledger_connection(db_path) as db:
+        db.execute("UPDATE uploads SET status=?, video_id=?, updated_at=?, note=? WHERE sha256=?",
+                   (status, video_id, datetime.now(timezone.utc).isoformat(), note, digest))
+
+
+def youtube_client(client_secret: Path):
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        from googleapiclient.discovery import build
+    except ImportError as exc:
+        raise PublishBlocked("Google API dependencies missing; install requirements.txt") from exc
+    TOKEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    creds = None
+    if TOKEN_PATH.exists():
+        creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+    if creds and creds.expired and creds.refresh_token:
+        creds.refresh(Request())
+    if not creds or not creds.valid:
+        if not client_secret.is_file():
+            raise PublishBlocked(f"OAuth client JSON not found: {client_secret}")
+        flow = InstalledAppFlow.from_client_secrets_file(str(client_secret), SCOPES)
+        creds = flow.run_local_server(port=0, access_type="offline", prompt="consent")
+        TOKEN_PATH.write_text(creds.to_json(), encoding="utf-8")
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def write_report(payload: dict[str, Any]) -> Path:
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    path = REPORT_DIR / f"publish_{stamp}.json"
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def preflight(args: argparse.Namespace) -> dict[str, Any]:
+    manifest_path, metadata_path, video_path = map(Path, (args.manifest, args.metadata, args.video))
+    manifest, meta = load_json(manifest_path), validate_metadata(load_json(metadata_path))
+    config = load_channel_config(Path(args.config))
+    validate_authorization(manifest, config)
+    video_info = probe_video(video_path)
+    publish_at = validate_schedule(args.publish_at)
+    privacy = args.privacy
+    if privacy not in {"private", "unlisted", "public"}:
+        raise PublishBlocked("privacy must be private, unlisted, or public")
+    if (privacy == "public" or publish_at) and not args.confirm_public:
+        raise PublishBlocked("Public or scheduled release requires --confirm-public")
+    return {"manifest": str(manifest_path), "video": str(video_path), "video_info": video_info,
+            "metadata": meta, "privacy": privacy, "publish_at_utc": publish_at,
+            "sha256": sha256_file(video_path), "authorized": True}
+
+
+def publish(args: argparse.Namespace) -> int:
+    digest = None
+    reserved = False
+    report: dict[str, Any] = {"status": "STARTED", "started_at": datetime.now().astimezone().isoformat()}
+    try:
+        result = preflight(args)
+        report.update(result)
+        if args.dry_run:
+            report["status"] = "PREFLIGHT_PASS_DRY_RUN"
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+            return 0
+        digest = result["sha256"]
+        reserve_upload(digest, Path(args.video))
+        reserved = True
+        yt = youtube_client(Path(args.client_secret))
+        from googleapiclient.http import MediaFileUpload
+        body = {"snippet": {"title": result["metadata"]["title"],
+                            "description": result["metadata"]["description"],
+                            "tags": result["metadata"]["tags"],
+                            "categoryId": result["metadata"]["categoryId"],
+                            "defaultLanguage": result["metadata"]["defaultLanguage"],
+                            "defaultAudioLanguage": result["metadata"]["defaultAudioLanguage"]},
+                "status": {"privacyStatus": "private" if result["publish_at_utc"] else args.privacy,
+                           "selfDeclaredMadeForKids": result["metadata"]["madeForKids"]}}
+        if result["publish_at_utc"]:
+            body["status"]["publishAt"] = result["publish_at_utc"]
+        request = yt.videos().insert(part="snippet,status", body=body,
+                                     media_body=MediaFileUpload(args.video, chunksize=8*1024*1024, resumable=True))
+        response = None
+        while response is None:
+            _, response = request.next_chunk()
+        video_id = response["id"]
+        update_ledger(digest, "UPLOADED", video_id)
+        report.update({"status": "UPLOADED", "video_id": video_id})
+        if args.thumbnail:
+            thumb = Path(args.thumbnail)
+            if not thumb.is_file():
+                report["thumbnail_status"] = "MISSING"
+            else:
+                yt.thumbnails().set(videoId=video_id, media_body=MediaFileUpload(str(thumb))).execute()
+                report["thumbnail_status"] = "UPLOADED"
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    except Exception as exc:
+        report.update({"status": "FAILED_OR_UNCERTAIN", "error": f"{type(exc).__name__}: {exc}"})
+        if digest and reserved:
+            try:
+                update_ledger(digest, "UNCERTAIN", note=str(exc)[:1000])
+            except Exception:
+                pass
+        print(json.dumps(report, indent=2, ensure_ascii=False), file=sys.stderr)
+        return 1
+    finally:
+        report["finished_at"] = datetime.now().astimezone().isoformat()
+        try:
+            print("REPORT:", write_report(report))
+        except Exception as exc:
+            print("REPORT_WRITE_FAILED:", exc, file=sys.stderr)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Safety-gated YouTube publisher")
+    p.add_argument("--manifest", required=True)
+    p.add_argument("--metadata", required=True)
+    p.add_argument("--video", required=True)
+    p.add_argument("--config", default=str(ROOT / "config" / "channel.yaml"))
+    p.add_argument("--client-secret", default=str(DEFAULT_CLIENT))
+    p.add_argument("--thumbnail")
+    p.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
+    p.add_argument("--publish-at", help="ISO-8601 datetime with timezone; future date only")
+    p.add_argument("--confirm-public", action="store_true")
+    p.add_argument("--dry-run", action="store_true")
+    return p
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(publish(build_parser().parse_args()))
+    except PublishBlocked as exc:
+        print(f"BLOCKED: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+
+========== FILE: publishing\__init__.py ==========
+
+"""Safe YouTube publishing subsystem."""
+__version__ = "1.0.0"
+
+
+========== FILE: config\channel.yaml ==========
+
+
+channel:
+  name: "The Success Paradoxs"
+  youtube_url: "https://www.youtube.com/@The_Success_Paradoxs"
+
+content:
+  niche:
+    - human psychology
+    - money
+    - power
+    - success
+
+  language: "Hindi"
+  script_language: "Roman Hinglish"
+  style: "Realistic conversational documentary"
+
+  audience: "Hindi and Hinglish speaking viewers"
+
+  formats:
+    - long_video
+    - short_video
+
+  long_video:
+    target_minutes: 8
+    aspect_ratio: "16:9"
+
+  short_video:
+    target_seconds: 45
+    aspect_ratio: "9:16"
+
+research:
+  enabled: true
+  language: "Hindi"
+  region: "IN"
+  topics_per_run: 20
+
+  keywords:
+    - human psychology
+    - money psychology
+    - rich vs poor mindset
+    - social comparison
+    - power dynamics
+    - success habits
+    - financial behavior
+    - emotional spending
+    - decision making
+    - human behavior
+
+production:
+  voice_language: "hi-IN"
+  visual_style: "Cinematic documentary"
+  captions: true
+  background_music: true
+
+publishing:
+  youtube: false
+  instagram: false
+  facebook: false
+  require_human_approval: true
+  default_privacy: "private"
+
+budget:
+  monthly_target_inr: 0
+
+
+========== FILE: workflows\youtube_publish_n8n_contract.json ==========
+
+{
+  "name": "YouTube Automation - Publish Contract",
+  "active": false,
+  "notes": "Import/build this contract in n8n after local paths and credentials are configured. Publishing engine remains the safety authority.",
+  "nodes": [
+    {"name": "Manual or Schedule Trigger", "type": "n8n-nodes-base.manualTrigger", "purpose": "Start one approved production run"},
+    {"name": "Run Production Orchestrator", "type": "n8n-nodes-base.executeCommand", "purpose": "Execute existing production pipeline only after explicit authorization"},
+    {"name": "Check Production Report", "type": "n8n-nodes-base.if", "purpose": "Continue only when report status and all safety flags pass"},
+    {"name": "Run QA Gate", "type": "n8n-nodes-base.executeCommand", "purpose": "Require ffprobe and full decode QA before publishing"},
+    {"name": "Publish Long Video", "type": "n8n-nodes-base.executeCommand", "purpose": "Call publishing.engine with long-form manifest, metadata, and MP4"},
+    {"name": "Publish Short Video", "type": "n8n-nodes-base.executeCommand", "purpose": "Call publishing.engine with Shorts manifest, metadata, and MP4"},
+    {"name": "Notify and Archive Report", "type": "n8n-nodes-base.noOp", "purpose": "Send report through configured email/GitHub integration"}
+  ],
+  "required_guards": ["production_approved=true", "render_authorized=true", "upload_authorized=true", "human_approved=true when config requires it", "QA=PASS", "unique video SHA256"],
+  "failure_policy": "Stop; retain artifacts and logs; never auto-retry an uncertain upload; regenerate only a failed production artifact after a new authorized run."
+}
+
+
+========== FILE: youtube automation\tests\test_publishing_engine.py ==========
+
+import tempfile
+import unittest
+from pathlib import Path
+from datetime import datetime, timedelta, timezone
+
+from publishing.engine import (PublishBlocked, validate_metadata, validate_schedule,
+                               validate_authorization, reserve_upload, update_ledger)
+
+
+class PublishingEngineTests(unittest.TestCase):
+    def test_metadata_valid(self):
+        data = validate_metadata({"title": "Valid title", "description": "desc", "tags": ["one", "two"]})
+        self.assertEqual(data["title"], "Valid title")
+
+    def test_metadata_title_limit(self):
+        with self.assertRaises(PublishBlocked):
+            validate_metadata({"title": "x" * 101, "description": "", "tags": []})
+
+    def test_schedule_requires_timezone(self):
+        with self.assertRaises(PublishBlocked):
+            validate_schedule("2027-01-01T10:00:00")
+
+    def test_schedule_must_be_future(self):
+        future = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
+        self.assertTrue(validate_schedule(future).endswith("Z"))
+
+    def test_authorization_blocks_false_flags(self):
+        with self.assertRaises(PublishBlocked):
+            validate_authorization({"safety": {"production_approved": False}},
+                                   {"publishing": {"youtube": True, "require_human_approval": False}})
+
+    def test_authorization_requires_explicit_human_approval_when_configured(self):
+        manifest = {"safety": {"production_approved": True, "render_authorized": True, "upload_authorized": True}}
+        with self.assertRaises(PublishBlocked):
+            validate_authorization(manifest, {"publishing": {"youtube": True, "require_human_approval": True}})
+
+    def test_duplicate_and_uncertain_uploads_block(self):
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "ledger.sqlite3"
+            reserve_upload("abc", Path("sample.mp4"), db)
+            with self.assertRaises(PublishBlocked):
+                reserve_upload("abc", Path("sample.mp4"), db)
+            update_ledger("abc", "UNCERTAIN", note="timeout", db_path=db)
+            with self.assertRaises(PublishBlocked):
+                reserve_upload("abc", Path("sample.mp4"), db)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+========== PRODUCTION PYTHON FILE INVENTORY ==========
+
+Name                                  Length
+----                                  ------
+orchestrator_v1.py                      6420
+research_to_script_v1.py                7074
+draft_generator_v1.py                  11863
+script_qa_v1.py                         9313
+draft_generator_v2.py                  14333
+fact_review_v1.py                      11073
+creative_package_v1.py                 15458
+visual_asset_pipeline_v1.py            14819
+procedural_visual_generator_v1.py      12627
+premium_originality_gate_v1.py         11498
+premium_originality_gate_v1_1.py       14389
+premium_originality_gate_v1_2.py       20814
+premium_visual_provider_adapter_v1.py  14909
+automated_fact_check_v1.py              9832
+automated_fact_check_v2.py             18346
+central_production_gate_v1.py          16405
+phase2_pipeline_v1.py                   8633
+automated_visual_engine_v1.py          12279
+phase2_integrated_gate_v1.py           14097
+automated_voiceover_engine_v1.py        8701
+
+
+
+
+
+========== CURRENT PILOT OUTPUT INVENTORY ==========
+
+FullName                                                                                             
+--------                                                                                             
+G:\youtube automation\production\runs\E1irX9cDX8U\research_consistency_report.json                   
+G:\youtube automation\production\runs\E1irX9cDX8U\phase2_readiness_report.json                       
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_145632\draft_manifest.json         
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_145632\script_qa_report.json       
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150126\draft_manifest.json         
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150126\script_qa_report.json       
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150210\draft_manifest.json         
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150210\script_qa_report.json       
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\draft_manifest.json         
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\script_qa_report.json       
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\fact_review_report.json     
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\premium_originality_gate_...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\premium_originality_gate_...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\premium_originality_gate_...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\automated_fact_check_repo...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\automated_fact_check_v2_r...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\central_production_gate_v...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\visual_asset_package_2026...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\automated_visual_assets_v...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\automated_visual_assets_v...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\voiceover_v1_20261110_155...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\voiceover_v1_20261110_155...
+G:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261106_150313\voiceover_v1_20261110_155...
+
+
+

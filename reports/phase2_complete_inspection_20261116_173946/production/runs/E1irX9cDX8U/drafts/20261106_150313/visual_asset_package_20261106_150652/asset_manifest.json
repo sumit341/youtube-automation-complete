@@ -1,0 +1,1636 @@
+{
+  "package_version": "1.0",
+  "created_at": "2026-11-06T15:06:52.504291+05:30",
+  "topic_id": "E1irX9cDX8U",
+  "draft_folder": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313",
+  "asset_package_folder": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313\\visual_asset_package_20261106_150652",
+  "fact_review_status": "PENDING_HUMAN_REVIEW",
+  "total_tasks": 36,
+  "assets": [
+    {
+      "asset_id": "L01",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Raat ke 11:30 baj rahe hain. Din mein kisi se hui baat yaad aa rahi hai. Aap khud se kehte hain, bas paanch minute sochunga. Is situation ko hum casually overthinking bol dete hain.",
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "generation_prompt": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Raat ke 11:30 baj rahe hain. Din mein kisi se hui baat yaad aa rahi hai. Aap khud se kehte hain, bas paanch minute sochunga. Is situation ko hum casually overthinking bol dete hain. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L01.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Raat ke 11:30 baj rahe hain. Din mein kisi se hui baat yaad aa rahi hai. Aap khud se kehte hain, bas paanch minute sochunga. Is situation ko hum casually overthinking bol dete hain. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:34.127163+05:30"
+      },
+      "quality": {
+        "sha256": "579ccc628c7d8c3754b9433417210f5aacd4fab0a415c6b5fa957d787ca0b7d9",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L02",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L02",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Kal ka kaam pending hai. Lekin wahi thought baar-baar laut aata hai. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai.",
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "generation_prompt": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Kal ka kaam pending hai. Lekin wahi thought baar-baar laut aata hai. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L02.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Kal ka kaam pending hai. Lekin wahi thought baar-baar laut aata hai. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:36.581512+05:30"
+      },
+      "quality": {
+        "sha256": "579ccc628c7d8c3754b9433417210f5aacd4fab0a415c6b5fa957d787ca0b7d9",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L03",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L03",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Lekin dimaag abhi bhi active hai. Ek purana decision dobara question ban gaya hai. Kabhi aisa experience hua hai? Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai.",
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "generation_prompt": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Lekin dimaag abhi bhi active hai. Ek purana decision dobara question ban gaya hai. Kabhi aisa experience hua hai? Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L03.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Lekin dimaag abhi bhi active hai. Ek purana decision dobara question ban gaya hai. Kabhi aisa experience hua hai? Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:39.635724+05:30"
+      },
+      "quality": {
+        "sha256": "579ccc628c7d8c3754b9433417210f5aacd4fab0a415c6b5fa957d787ca0b7d9",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L04",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L04",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "narration_excerpt": "Sabse pehle do cheezon ko alag samajhna zaroori hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai.",
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "generation_prompt": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Sabse pehle do cheezon ko alag samajhna zaroori hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L04.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Sabse pehle do cheezon ko alag samajhna zaroori hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:42.270421+05:30"
+      },
+      "quality": {
+        "sha256": "85766b0eb60c1224debfc2ff6387566fec6ba64193fd73d2852b1cf3010a1b2e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L05",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L05",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "narration_excerpt": "Sochna apne aap mein problem nahi hai. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Is video mein hum wahi distinction maintain karenge.",
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "generation_prompt": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Sochna apne aap mein problem nahi hai. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Is video mein hum wahi distinction maintain karenge. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L05.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Sochna apne aap mein problem nahi hai. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Is video mein hum wahi distinction maintain karenge. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:44.873961+05:30"
+      },
+      "quality": {
+        "sha256": "85766b0eb60c1224debfc2ff6387566fec6ba64193fd73d2852b1cf3010a1b2e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L06",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L06",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "narration_excerpt": "Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Dono terms related hain, lekin identical nahi.",
+      "visual_direction": "Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data.",
+      "generation_prompt": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Dono terms related hain, lekin identical nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L06.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Minimal cinematic split-screen: practical planning notes on one side and a repeating thought loop represented by subtle graphic lines on the other. No readable fake study data. Narration context: Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Dono terms related hain, lekin identical nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:47.496779+05:30"
+      },
+      "quality": {
+        "sha256": "85766b0eb60c1224debfc2ff6387566fec6ba64193fd73d2852b1cf3010a1b2e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L07",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L07",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "narration_excerpt": "Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L07.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:50.153067+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L08",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L08",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "narration_excerpt": "Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L08.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:52.801448+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L09",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L09",
+      "section": "STUDY ONE",
+      "claim_ids": [
+        "C01"
+      ],
+      "narration_excerpt": "Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L09.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:55.405509+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L10",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L10",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "narration_excerpt": "Ek doosri study mein 507 undergraduate students ko include kiya gaya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Is tarah ka association apne aap cause prove nahi karta.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Ek doosri study mein 507 undergraduate students ko include kiya gaya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Is tarah ka association apne aap cause prove nahi karta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L10.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Ek doosri study mein 507 undergraduate students ko include kiya gaya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Is tarah ka association apne aap cause prove nahi karta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:08:58.288245+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L11",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L11",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "narration_excerpt": "Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L11.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:01.138856+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L12",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L12",
+      "section": "STUDY TWO",
+      "claim_ids": [
+        "C02"
+      ],
+      "narration_excerpt": "Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai.",
+      "visual_direction": "Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts.",
+      "generation_prompt": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L12.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Research-documentary visual: quiet study desk, anonymized paper notes, neutral data visualization and sample-size typography only where explicitly stated in narration. Do not invent charts. Narration context: Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:03.783031+05:30"
+      },
+      "quality": {
+        "sha256": "2b37e96e1bd3afc78dd944e56ca028c38b1714c27aae3afcccd981b084c0711f",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L13",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L13",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Ek hypothetical example lete hain. Ye example kisi study ka participant ya documented case nahi hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de.",
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "generation_prompt": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Ek hypothetical example lete hain. Ye example kisi study ka participant ya documented case nahi hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L13.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Ek hypothetical example lete hain. Ye example kisi study ka participant ya documented case nahi hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:06.404419+05:30"
+      },
+      "quality": {
+        "sha256": "dbbced390e0ec447335960da1f3ab4db12f6b158cb7e966489733b61fb95fd32",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L14",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L14",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Maan lijiye, Riya ko office mein manager ne ek short message bheja: “Kal baat karte hain.” Riya ko exact context nahi pata. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi.",
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "generation_prompt": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Maan lijiye, Riya ko office mein manager ne ek short message bheja: “Kal baat karte hain.” Riya ko exact context nahi pata. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L14.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Maan lijiye, Riya ko office mein manager ne ek short message bheja: “Kal baat karte hain.” Riya ko exact context nahi pata. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:09.054413+05:30"
+      },
+      "quality": {
+        "sha256": "dbbced390e0ec447335960da1f3ab4db12f6b158cb7e966489733b61fb95fd32",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L15",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L15",
+      "section": "ILLUSTRATIVE EXAMPLE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ek useful question ho sakta hai: “Kya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?” Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai.",
+      "visual_direction": "Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person.",
+      "generation_prompt": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ek useful question ho sakta hai: “Kya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?” Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L15.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Clearly illustrative office scenario: a person sees a short work message on a phone, then pauses thoughtfully at home. Avoid showing a real company or identifiable person. Narration context: Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ek useful question ho sakta hai: “Kya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?” Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:11.783349+05:30"
+      },
+      "quality": {
+        "sha256": "dbbced390e0ec447335960da1f3ab4db12f6b158cb7e966489733b61fb95fd32",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L16",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L16",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "narration_excerpt": "Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Is finding ko sahi boundary mein samajhna important hai. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein.",
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "generation_prompt": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Is finding ko sahi boundary mein samajhna important hai. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L16.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Is finding ko sahi boundary mein samajhna important hai. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:14.443325+05:30"
+      },
+      "quality": {
+        "sha256": "000b056b92fa49fdb4df126e59f927dc657b684544659c34450010125bc02e68",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L17",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L17",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "narration_excerpt": "Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai.",
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "generation_prompt": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L17.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:17.077495+05:30"
+      },
+      "quality": {
+        "sha256": "000b056b92fa49fdb4df126e59f927dc657b684544659c34450010125bc02e68",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L18",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L18",
+      "section": "SLEEP AND EMOTION",
+      "claim_ids": [
+        "C04"
+      ],
+      "narration_excerpt": "Negative affect ke results mixed the. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye.",
+      "visual_direction": "Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics.",
+      "generation_prompt": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Negative affect ke results mixed the. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L18.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Abstract sleep and emotion visualization: night-to-morning transition, restrained color and simple animated mood indicators. No unsupported medical graphics. Narration context: Negative affect ke results mixed the. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:19.716297+05:30"
+      },
+      "quality": {
+        "sha256": "000b056b92fa49fdb4df126e59f927dc657b684544659c34450010125bc02e68",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L19",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L19",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "narration_excerpt": "Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L19.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:22.347130+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L20",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L20",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "narration_excerpt": "American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L20.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:24.923285+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L21",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L21",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "narration_excerpt": "Guideline sleep hygiene ko akela standalone treatment banane ke against conditional recommendation bhi deti hai. Ye video diagnosis nahi karta aur kisi viewer ko personal treatment prescribe nahi kar raha.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Guideline sleep hygiene ko akela standalone treatment banane ke against conditional recommendation bhi deti hai. Ye video diagnosis nahi karta aur kisi viewer ko personal treatment prescribe nahi kar raha. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L21.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Guideline sleep hygiene ko akela standalone treatment banane ke against conditional recommendation bhi deti hai. Ye video diagnosis nahi karta aur kisi viewer ko personal treatment prescribe nahi kar raha. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:27.513081+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L22",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L22",
+      "section": "WHAT CBT-I EVIDENCE SAYS",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "narration_excerpt": "CBT-I par ek systematic review aur meta-analysis ne 15 randomized controlled trials ko examine kiya. Is difference ko ignore nahi karna chahiye. Research ka honest summary ye hai ki CBT-I chronic insomnia ke liye recommended treatment hai, aur available review worry mein benefit suggest karta hai; rumination ke result par certainty kam hai.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: CBT-I par ek systematic review aur meta-analysis ne 15 randomized controlled trials ko examine kiya. Is difference ko ignore nahi karna chahiye. Research ka honest summary ye hai ki CBT-I chronic insomnia ke liye recommended treatment hai, aur available review worry mein benefit suggest karta hai; rumination ke result par certainty kam hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L22.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: CBT-I par ek systematic review aur meta-analysis ne 15 randomized controlled trials ko examine kiya. Is difference ko ignore nahi karna chahiye. Research ka honest summary ye hai ki CBT-I chronic insomnia ke liye recommended treatment hai, aur available review worry mein benefit suggest karta hai; rumination ke result par certainty kam hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:30.144731+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L23",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L23",
+      "section": "WHAT CBT-I EVIDENCE SAYS",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "narration_excerpt": "Review mein worry ke liye moderate-to-large effects report hue, jinke Hedges g estimates approximately minus 0.41 se minus 0.71 ke beech the. Worry par result dekhkar ye kehna galat hoga ki CBT-I har tarah ki repetitive thinking ko eliminate kar deti hai.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Review mein worry ke liye moderate-to-large effects report hue, jinke Hedges g estimates approximately minus 0.41 se minus 0.71 ke beech the. Worry par result dekhkar ye kehna galat hoga ki CBT-I har tarah ki repetitive thinking ko eliminate kar deti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L23.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Review mein worry ke liye moderate-to-large effects report hue, jinke Hedges g estimates approximately minus 0.41 se minus 0.71 ke beech the. Worry par result dekhkar ye kehna galat hoga ki CBT-I har tarah ki repetitive thinking ko eliminate kar deti hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:32.758671+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L24",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L24",
+      "section": "WHAT CBT-I EVIDENCE SAYS",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "narration_excerpt": "Rumination ke liye effect chhota tha, approximately minus 0.13, aur reliable nahi maana gaya. Worry aur rumination ke results same strength ke nahi hain.",
+      "visual_direction": "Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure.",
+      "generation_prompt": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Rumination ke liye effect chhota tha, approximately minus 0.13, aur reliable nahi maana gaya. Worry aur rumination ke results same strength ke nahi hain. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L24.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Calm clinical documentary aesthetic: consultation room, notebook, structured routine cards and evidence summary graphics. Do not depict guaranteed recovery or a cure. Narration context: Rumination ke liye effect chhota tha, approximately minus 0.13, aur reliable nahi maana gaya. Worry aur rumination ke results same strength ke nahi hain. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:35.304797+05:30"
+      },
+      "quality": {
+        "sha256": "714c0c4d92918c6f30f207f7bddbb3366e33cb07e4048514f4474b7649648713",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L25",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L25",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "narration_excerpt": "Toh jab raat ko thoughts repeat hon, pehla step khud ko judge karna nahi, pattern ko notice karna ho sakta hai. Agar koi practical step hai, use short note mein likh sakte hain aur suitable time par address kar sakte hain. Research ek nuanced picture deti hai: sleep-related worry kuch sleep-problem groups mein impairment se associated ho sakti hai, lekin har insaan aur har situation ka reason same nahi hota.",
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "generation_prompt": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Toh jab raat ko thoughts repeat hon, pehla step khud ko judge karna nahi, pattern ko notice karna ho sakta hai. Agar koi practical step hai, use short note mein likh sakte hain aur suitable time par address kar sakte hain. Research ek nuanced picture deti hai: sleep-related worry kuch sleep-problem groups mein impairment se associated ho sakti hai, lekin har insaan aur har situation ka reason same nahi hota. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L25.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Toh jab raat ko thoughts repeat hon, pehla step khud ko judge karna nahi, pattern ko notice karna ho sakta hai. Agar koi practical step hai, use short note mein likh sakte hain aur suitable time par address kar sakte hain. Research ek nuanced picture deti hai: sleep-related worry kuch sleep-problem groups mein impairment se associated ho sakti hai, lekin har insaan aur har situation ka reason same nahi hota. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:37.874264+05:30"
+      },
+      "quality": {
+        "sha256": "82869649b60e53b493c839797093b908397395469e1b4467aee00550ece2957e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L26",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L26",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "narration_excerpt": "Kya aap kisi specific problem ka next action identify kar rahe hain? Agar problem persistent hai, sleep ko regularly disturb kar rahi hai, ya din ke kaam par effect daal rahi hai, toh professional help consider karein.",
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "generation_prompt": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Kya aap kisi specific problem ka next action identify kar rahe hain? Agar problem persistent hai, sleep ko regularly disturb kar rahi hai, ya din ke kaam par effect daal rahi hai, toh professional help consider karein. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L26.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Kya aap kisi specific problem ka next action identify kar rahe hain? Agar problem persistent hai, sleep ko regularly disturb kar rahi hai, ya din ke kaam par effect daal rahi hai, toh professional help consider karein. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:40.472009+05:30"
+      },
+      "quality": {
+        "sha256": "82869649b60e53b493c839797093b908397395469e1b4467aee00550ece2957e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "L27",
+      "category": "long_scene",
+      "format": "landscape",
+      "scene_id": "L27",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "narration_excerpt": "Ya bina naye information ke wahi negative possibilities repeat ho rahi hain? Har late-night thought ko disorder samajhna bhi sahi nahi, aur chronic sleep difficulty ko sirf willpower ki kami kehna bhi sahi nahi.",
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "generation_prompt": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Ya bina naye information ke wahi negative possibilities repeat ho rahi hain? Har late-night thought ko disorder samajhna bhi sahi nahi, aur chronic sleep difficulty ko sirf willpower ki kami kehna bhi sahi nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/L27.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium realistic documentary visual. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Ya bina naye information ke wahi negative possibilities repeat ho rahi hain? Har late-night thought ko disorder samajhna bhi sahi nahi, aur chronic sleep difficulty ko sirf willpower ki kami kehna bhi sahi nahi. No fake statistics, no fabricated study screenshots, no logos, no readable generated text, no medical diagnosis.",
+        "acquired_at": "2026-11-06T15:09:43.075046+05:30"
+      },
+      "quality": {
+        "sha256": "82869649b60e53b493c839797093b908397395469e1b4467aee00550ece2957e",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S01",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S01",
+      "section": "HOOK",
+      "claim_ids": [],
+      "narration_excerpt": "Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai?",
+      "visual_direction": "Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai? No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S01.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Cinematic bedroom at night, person awake in bed, subtle city light through window, close-up of clock and thoughtful expression. Realistic, restrained, no exaggerated distress. Narration context: Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai? No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:45.662790+05:30"
+      },
+      "quality": {
+        "sha256": "0ddf816c3cbc62d7c5073c92ce01b55a78852951e4cce855f1a176677ee19946",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S02",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S02",
+      "section": "EVIDENCE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila.",
+      "visual_direction": "Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S02.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:48.245903+05:30"
+      },
+      "quality": {
+        "sha256": "c3debc9e0fbafd5badce9f8e87684b980fde1e83fb66c7a2c079f7d8297c0b24",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S03",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S03",
+      "section": "EVIDENCE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya.",
+      "visual_direction": "Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S03.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:50.841348+05:30"
+      },
+      "quality": {
+        "sha256": "c3debc9e0fbafd5badce9f8e87684b980fde1e83fb66c7a2c079f7d8297c0b24",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S04",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S04",
+      "section": "QUALIFICATION",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "narration_excerpt": "Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai.",
+      "visual_direction": "Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S04.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Premium documentary b-roll relevant to the narration, with subtle motion graphics. Avoid unsupported statistics, medical symbols or fabricated research imagery. Narration context: Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:53.491230+05:30"
+      },
+      "quality": {
+        "sha256": "c3debc9e0fbafd5badce9f8e87684b980fde1e83fb66c7a2c079f7d8297c0b24",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S05",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S05",
+      "section": "TAKEAWAY",
+      "claim_ids": [],
+      "narration_excerpt": "Agar sleep problem lagataar chal rahi hai, professional help lena better hai.",
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Agar sleep problem lagataar chal rahi hai, professional help lena better hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S05.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Agar sleep problem lagataar chal rahi hai, professional help lena better hai. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:56.129634+05:30"
+      },
+      "quality": {
+        "sha256": "9b554218bdd4abdf96db391d77945f0f2eb01217c03c5aebd9b5735239bf6839",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "S06",
+      "category": "short_scene",
+      "format": "vertical",
+      "scene_id": "S06",
+      "section": "TAKEAWAY",
+      "claim_ids": [],
+      "narration_excerpt": "Har repetitive thought ko apni weakness mat samjho.",
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "generation_prompt": "Create a premium vertical documentary visual, 9:16. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Har repetitive thought ko apni weakness mat samjho. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+      "minimum_dimensions": {
+        "width": 720,
+        "height": 1280
+      },
+      "asset_path": "assets/S06.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Create a premium vertical documentary visual, 9:16. Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic. Narration context: Har repetitive thought ko apni weakness mat samjho. No fake statistics, no fabricated study screenshots, no logos, no readable generated text.",
+        "acquired_at": "2026-11-06T15:09:58.838535+05:30"
+      },
+      "quality": {
+        "sha256": "9b554218bdd4abdf96db391d77945f0f2eb01217c03c5aebd9b5735239bf6839",
+        "width": 720,
+        "height": 1280,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "TH01",
+      "category": "thumbnail",
+      "format": "landscape",
+      "scene_id": "TH01",
+      "section": "Awake at 11:30 PM",
+      "claim_ids": [],
+      "narration_excerpt": "",
+      "visual_direction": "One person awake in bed on the right; dark quiet bedroom; clock showing 11:30; subtle thought-loop graphic on left.",
+      "generation_prompt": "Premium realistic documentary YouTube thumbnail, 16:9. A single person awake in bed at night, cinematic low-key lighting, subtle city light, a simple abstract thought-loop graphic, strong readable composition, empty space on left for Hindi text, no logos, no fake medical symbols, no extra text, natural human proportions.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/TH01.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Premium realistic documentary YouTube thumbnail, 16:9. A single person awake in bed at night, cinematic low-key lighting, subtle city light, a simple abstract thought-loop graphic, strong readable composition, empty space on left for Hindi text, no logos, no fake medical symbols, no extra text, natural human proportions.",
+        "acquired_at": "2026-11-06T15:10:01.422071+05:30"
+      },
+      "quality": {
+        "sha256": "b1b729ed2c51ea503146fedcc162ab7f65321d56971370f16e83ad186db26d41",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "TH02",
+      "category": "thumbnail",
+      "format": "landscape",
+      "scene_id": "TH02",
+      "section": "Mind vs. Sleep",
+      "claim_ids": [],
+      "narration_excerpt": "",
+      "visual_direction": "Split composition: peaceful sleeping environment on one side, awake thoughtful face on the other; restrained contrast.",
+      "generation_prompt": "Premium cinematic documentary thumbnail, 16:9 split composition contrasting a quiet bedroom and a thoughtful awake adult, realistic photography style, restrained dark-blue night atmosphere, clear negative space for headline, no text rendered inside image, no logos.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/TH02.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "Premium cinematic documentary thumbnail, 16:9 split composition contrasting a quiet bedroom and a thoughtful awake adult, realistic photography style, restrained dark-blue night atmosphere, clear negative space for headline, no text rendered inside image, no logos.",
+        "acquired_at": "2026-11-06T15:10:04.133052+05:30"
+      },
+      "quality": {
+        "sha256": "bfda61d0982a314d61fd48fba7e51bd5857d6602cf9b1be4df9f15ac27260497",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    },
+    {
+      "asset_id": "TH03",
+      "category": "thumbnail",
+      "format": "landscape",
+      "scene_id": "TH03",
+      "section": "Repeating Thought Loop",
+      "claim_ids": [],
+      "narration_excerpt": "",
+      "visual_direction": "Close-up thoughtful face with a subtle circular line motif; minimal background and high contrast.",
+      "generation_prompt": "High-end editorial documentary thumbnail, 16:9, close-up of a thoughtful adult at night, subtle abstract circular line motif suggesting repetitive thoughts, realistic skin and lighting, uncluttered composition, space for large headline, no text, no logos.",
+      "minimum_dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "asset_path": "assets/TH03.png",
+      "asset_status": "TECHNICAL_PASS_HUMAN_REVIEW_PENDING",
+      "provenance": {
+        "source_type": "original",
+        "source_url": "",
+        "creator": "Locally generated procedural artwork",
+        "license_name": "",
+        "license_url": "",
+        "attribution_required": null,
+        "attribution_text": "",
+        "provider": "",
+        "model": "",
+        "terms_reference": "",
+        "terms_checked_at": "",
+        "commercial_use_confirmed": false,
+        "rights_confirmation": true,
+        "generation_prompt_used": "High-end editorial documentary thumbnail, 16:9, close-up of a thoughtful adult at night, subtle abstract circular line motif suggesting repetitive thoughts, realistic skin and lighting, uncluttered composition, space for large headline, no text, no logos.",
+        "acquired_at": "2026-11-06T15:10:07.556260+05:30"
+      },
+      "quality": {
+        "sha256": "603212532ffc8a2207b3cdf5b2eff77097caf3ac857332c9f090bdb71b55b7fa",
+        "width": 1280,
+        "height": 720,
+        "format": "PNG",
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "review_notes": "File and provenance fields passed basic checks. Visual suitability and rights still require human review."
+      }
+    }
+  ],
+  "approval": {
+    "asset_provenance_approved": false,
+    "asset_quality_approved": false,
+    "visual_plan_approved": false,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false
+  },
+  "policy": [
+    "No asset is approved merely because a file exists.",
+    "Record the actual source and license for every stock asset.",
+    "Record provider, model and applicable terms for AI-generated assets.",
+    "Do not assume all AI tools permit commercial use.",
+    "Do not use assets with unknown or incompatible rights.",
+    "Research visuals must not fabricate study screenshots or results.",
+    "Human review is required before any asset is approved."
+  ],
+  "last_validation_at": "2026-11-06T15:10:13.258308+05:30",
+  "validation_summary": {
+    "technical_pass": 36,
+    "not_passed_or_pending": 0,
+    "human_review_required": true
+  },
+  "last_generation_at": "2026-11-06T15:10:07.557255+05:30",
+  "generation_summary": {
+    "new_files_created": 36,
+    "total_tasks": 36,
+    "human_review_required": true
+  }
+}

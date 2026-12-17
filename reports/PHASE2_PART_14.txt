@@ -1,0 +1,474 @@
+ 1080,
+      "height": 1920,
+      "scene_id": "S06",
+      "section": "TAKEAWAY",
+      "claim_ids": [],
+      "visual_direction": "Quiet morning scene, person writing a short practical note, closing notebook and preparing for the day. Calm, hopeful, realistic.",
+      "narration_excerpt": "Har repetitive thought ko apni weakness mat samjho.",
+      "asset_path": "assets/SHORT_S06.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "dfeb6bdf152c451c877c65fb12ea16a33a6494739fbeee6907c0eb28eb94d823",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 5617840795352154302
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_01",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH01",
+      "section": "Awake at 11:30 PM",
+      "claim_ids": [],
+      "visual_direction": "One person awake in bed on the right; dark quiet bedroom; clock showing 11:30; subtle thought-loop graphic on left.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "060c0cedea7b50d234521a0178a5e733cbf608aed5bf4f3401bd58d8607d19e8",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 8021632042949784706
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_02",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH02",
+      "section": "Mind vs. Sleep",
+      "claim_ids": [],
+      "visual_direction": "Split composition: peaceful sleeping environment on one side, awake thoughtful face on the other; restrained contrast.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "9d783597ee68b422ee890965ca470ca4f720d1f29087d1f3a251c489fed9c24c",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 9889659489952315452
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_03",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH03",
+      "section": "Repeating Thought Loop",
+      "claim_ids": [],
+      "visual_direction": "Close-up thoughtful face with a subtle circular line motif; minimal background and high contrast.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "14cc856e2d4902f3d8ff88ecc1af933e92898e218c1906f97f2496f8f237da38",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 804214679986880710
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    }
+  ],
+  "automated_visual_gate": "PASS",
+  "limitations": [
+    "These are original procedural graphics, not photorealistic AI images.",
+    "Automated checks validate dimensions, file integrity and exact duplicates.",
+    "Visual semantic relevance is not independently understood by a vision model.",
+    "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+    "Technical visual pass does not authorize rendering, production or publication."
+  ],
+  "approval": {
+    "automated_technical_gate_pass": true,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false,
+    "public_upload_authorized": false
+  }
+}
+
+========== LATEST PHASE 2 REPORT SUMMARY ==========
+
+--- F:\youtube automation\reports\phase2_runs\20261119_163242_808349\phase2_pipeline_report.json ---
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "pilot",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\pilot\\drafts\\PENDING_GEMINI",
+  "started_at": "2026-11-19T16:32:42.880461+05:30",
+  "stages": [
+    {
+      "stage": "draft_generation",
+      "status": "SKIPPED_NO_GENERATION_MODE_SELECTED",
+      "exit_code": null
+    }
+  ],
+  "status": "HOLD_GENERATION_NOT_AUTHORIZED",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "offline_pilot_template_available": true,
+    "edge_tts_requires_explicit_authorization": true,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness attempts only inside one explicitly authorized API run.",
+    "The offline controlled template is pilot-specific and is not a general-purpose generator for new topics.",
+    "Microsoft Edge TTS is an external network service and is skipped unless --execute-edge-tts is supplied.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "failure_queue": [
+    {
+      "stage": "draft_generation",
+      "reason": "NO_GENERATION_MODE_SELECTED",
+      "action": "USE_OFFLINE_PILOT_TEMPLATE_OR_EXPLICITLY_AUTHORIZE_GEMINI"
+    }
+  ],
+  "finished_at": "2026-11-19T16:32:42.882461+05:30"
+}
+
+--- F:\youtube automation\reports\phase2_runs\20261119_160010_406515\phase2_pipeline_report.json ---
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893",
+  "started_at": "2026-11-19T16:00:10.478812+05:30",
+  "stages": [
+    {
+      "stage": "offline_pilot_draft_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\draft_generator_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:10.488720+05:30",
+      "finished_at": "2026-11-19T16:00:10.692477+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\offline_pilot_draft_generation.log"
+    },
+    {
+      "stage": "script_completeness_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_completeness_gate_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:10.693578+05:30",
+      "finished_at": "2026-11-19T16:00:10.853962+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\script_completeness_gate.log"
+    },
+    {
+      "stage": "automated_fact_check",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_fact_check_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:10.853962+05:30",
+      "finished_at": "2026-11-19T16:00:10.978600+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\automated_fact_check.log"
+    },
+    {
+      "stage": "script_qa",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_qa_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:10.978600+05:30",
+      "finished_at": "2026-11-19T16:00:11.108360+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\script_qa.log"
+    },
+    {
+      "stage": "visual_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_visual_engine_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:11.130161+05:30",
+      "finished_at": "2026-11-19T16:00:14.079211+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\visual_generation.log"
+    },
+    {
+      "stage": "visual_originality_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\premium_originality_gate_v1_3.py",
+        "--draft",
+        "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893",
+        "--manifest",
+        "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\automated_visual_assets_v1_20261119_160011\\asset_manifest.json",
+        "--runs-root",
+        "F:\\youtube automation\\production\\runs"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:14.083759+05:30",
+      "finished_at": "2026-11-19T16:00:14.443763+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\visual_originality_gate.log"
+    },
+    {
+      "stage": "central_production_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\central_production_gate_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U",
+        "--draft",
+        "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T16:00:14.458584+05:30",
+      "finished_at": "2026-11-19T16:00:14.680886+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\central_production_gate.log"
+    },
+    {
+      "stage": "voiceover_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_voiceover_engine_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U",
+        "--execute-edge-tts"
+      ],
+      "exit_code": 2,
+      "status": "FAIL",
+      "started_at": "2026-11-19T16:00:14.698661+05:30",
+      "finished_at": "2026-11-19T16:00:14.935544+05:30",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\voiceover_generation.log"
+    }
+  ],
+  "status": "HOLD_VOICEOVER",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "offline_pilot_template_available": true,
+    "edge_tts_requires_explicit_authorization": true,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness attempts only inside one explicitly authorized API run.",
+    "The offline controlled template is pilot-specific and is not a general-purpose generator for new topics.",
+    "Microsoft Edge TTS is an external network service and is skipped unless --execute-edge-tts is supplied.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "script_completeness_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\script_completeness_gate_v1_report.json",
+  "script_completeness_status": "PASS",
+  "long_script_words": 1069,
+  "short_script_words": 107,
+  "fact_check_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\automated_fact_check_v2_report.json",
+  "script_qa_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\script_qa_report.json",
+  "fact_check_status": "PASS",
+  "script_qa_status": "PASS",
+  "failed_identity_and_safety_checks": [],
+  "visual_manifest": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\automated_visual_assets_v1_20261119_160011\\asset_manifest.json",
+  "visual_originality_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\premium_originality_gate_v1_3_report.json",
+  "visual_originality_status": "PASS_ORIGINALITY_GATE",
+  "visual_asset_count": 15,
+  "central_production_gate_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\central_production_gate_v1_report.json",
+  "central_production_gate_status": "PASS_TO_RENDER",
+  "failure_queue": [
+    {
+      "stage": "voiceover_generation",
+      "reason": "VOICEOVER_NOT_TECHNICAL_PASS",
+      "log": "reports\\phase2_runs\\20261119_160010_406515\\logs\\voiceover_generation.log"
+    }
+  ],
+  "script_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_160010_564893\\draft_manifest.json",
+  "voiceover_manifest": null,
+  "voiceover_status": null,
+  "finished_at": "2026-11-19T16:00:14.935544+05:30"
+}
+
+--- F:\youtube automation\reports\phase2_runs\20261119_155702_377332\phase2_pipeline_report.json ---
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_155702_529463",
+  "started_at": "2026-11-19T15:57:02.448955+05:30",
+  "stages": [
+    {
+      "stage": "offline_pilot_draft_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\draft_generator_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:57:02.450922+05:30",
+      "finished_at": "2026-11-19T15:57:02.680097+05:30",
+      "log": "reports\\phase2_runs\\20261119_155702_377332\\logs\\offline_pilot_draft_generation.log"
+    },
+    {
+      "stage": "script_completeness_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_completeness_gate_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:57:02.682101+05:30",
+      "finished_at": "2026-11-19T15:57:02.857163+05:30",
+      "log": "reports\\phase2_runs\\20261119_155702_377332\\logs\\script_completeness_gate.log"
+    },
+    {
+      "stage": "automated_fact_check",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_fact_check_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:57:02.857163+05:30",
+      "finished_at": "2026-11-19T15:57:02.993908+05:30",
+      "log": "reports\\phase2_runs\\20261119_155702_377332\\logs\\automated_fact_check.log"
+    },
+    {
+      "stage": "script_qa",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_qa_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:57:02.993908+05:30",
+      "finished_at": "2026-11-19T15:57:03.130718+05:30",
+      "log": "reports\\phase2_runs\\20261119_155702_377332\\logs\\script_qa.log"
+    },
+    {
+      "stage": "visual_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_visual_engine_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:57:03.143725+05:30",
+      "finished_at": "2026-11-19T15:57:06.258721+05:30",
+      "log": "reports\\phase2_runs\\20261119_155702_377332\\logs\\visual_generation.log"
+    },
+    {
+      "stage": "visual_originality_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\premium_originality_gate_v1_3.py",
+        "--draft",
+        "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_155702_5

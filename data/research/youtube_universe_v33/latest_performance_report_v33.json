@@ -1,7 +1,7 @@
 {
   "engine": "YouTube Universe Scanner V3.3",
   "engine_version": "V33.2-FIXED-PERFORMANCE",
-  "generated_at": "2026-11-06T06:37:22.927687+00:00",
+  "generated_at": "2026-11-10T10:29:32.767498+00:00",
   "database_read_only": true,
   "api_calls": 0,
   "database_integrity": "ok",
@@ -34,9 +34,9 @@
     "Metadata relevance is not transcript verification."
   ],
   "files": {
-    "master": "master_scored_v33_20261106_120721.csv",
-    "outliers": "performance_outliers_v33_20261106_120721.csv",
-    "human_review": "human_review_v33_20261106_120721.csv",
-    "not_evaluated": "performance_not_evaluated_v33_20261106_120721.csv"
+    "master": "master_scored_v33_20261110_155932.csv",
+    "outliers": "performance_outliers_v33_20261110_155932.csv",
+    "human_review": "human_review_v33_20261110_155932.csv",
+    "not_evaluated": "performance_not_evaluated_v33_20261110_155932.csv"
   }
 }

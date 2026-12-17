@@ -1,0 +1,444 @@
+rrors": []
+    },
+    {
+      "asset_id": "LONG_L07",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L07",
+      "section": "TREATMENT EVIDENCE",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Professional clinical information graphic about the AASM recommendation for multicomponent CBT-I in chronic insomnia.",
+      "narration_excerpt": "For adults with chronic insomnia disorder, professional guidance can be important. The American Academy of Sleep Medicine gives a strong recommendation for multicomponent cognitive behavioral therapy for insomnia, commonly called CBT-I. Its guideline also makes a conditional recommendation against using sleep hygiene as a standalone treatment. That does not mean basic sleep habits are useless. It means chronic insomn",
+      "asset_path": "assets/LONG_L07.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "dca6a1d0c064cf06106a50fbb91656965b8c0d9eaa5c4ef47d7ad18bf26e888a",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7037799909587001651,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L08",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L08",
+      "section": "WHAT CBT-I EVIDENCE SAYS",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "visual_direction": "Careful comparison chart showing CBT-I worry effect estimates and the smaller, non-reliable rumination estimate.",
+      "narration_excerpt": "A systematic review and meta-analysis of CBT-I examined 15 randomized controlled trials. The review reported moderate-to-large effects for worry, with Hedges' g estimates of approximately minus 0.41 to minus 0.71. The effect for rumination was smaller, approximately minus 0.13, and was not considered reliable. That difference should not be ignored. It would be inaccurate to see the worry result and conclude that CBT-",
+      "asset_path": "assets/LONG_L08.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "df212c56a5d286375dc093b6de784629e5cd780cbe34c16b622871873f7540da",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 2922387552968159812,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L09",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L09",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C05"
+      ],
+      "visual_direction": "Calm sunrise bedroom scene with a short reflection prompt and a non-diagnostic professional-help reminder.",
+      "narration_excerpt": "When thoughts keep returning at night, the first step does not have to be judging yourself. It can be noticing the pattern. Are you identifying a specific problem and a next action, or repeating the same negative possibilities without new information? If there is a practical step, you might write it down and return to it at a suitable time. If sleep problems continue, regularly disrupt your rest, or affect your dayti",
+      "asset_path": "assets/LONG_L09.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "e46b84e611758fed4b013019150b765a3f0c14ddaadc99ee2dbd771c9ace7fd6",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 534252127956056786,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S01",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S01",
+      "section": "HOOK",
+      "claim_ids": [],
+      "visual_direction": "Vertical close-up of a digital bedside clock after midnight in a quiet bedroom.",
+      "narration_excerpt": "Do your thoughts get louder the moment you get into bed? An old conversation, tomorrow's deadline, or one uncertain decision suddenly starts playing on repeat.",
+      "asset_path": "assets/SHORT_S01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "747ff842d17bf98b30799f13cb69eb2e46fc66a2386f21251d1803ef3c25bbfc",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 17476470205532293595,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S02",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S02",
+      "section": "EVIDENCE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Vertical research infographic with study sample sizes 139, 64 and 507; keep association wording explicit.",
+      "narration_excerpt": "In two studies of people with sleep problems, nighttime sleep-related worry was consistently associated with sleep impairment. A separate study of 507 undergraduates linked bedtime repetitive negative thinking with the stress–insomnia relationship.",
+      "asset_path": "assets/SHORT_S02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "025f33fa17a22c6e4ffebe838d9232d6ce67456a057fd3231e33e3f5b076676a",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 14987326912340349114,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S03",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S03",
+      "section": "QUALIFICATION",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Vertical caution card: association is not proof of causation or a universal rule.",
+      "narration_excerpt": "These findings don't show that everyone overthinks more at night or that nighttime thinking produces insomnia. They describe associations in specific samples.",
+      "asset_path": "assets/SHORT_S03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "6a43de9b14f8948ca2f1d6d313e8ba0fc528760ca4a1bfdb4860e8244b048605",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 5816547182893269507,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S04",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S04",
+      "section": "TAKEAWAY",
+      "claim_ids": [],
+      "visual_direction": "Vertical calm end card with a professional-help reminder for persistent sleep problems.",
+      "narration_excerpt": "Notice whether you are finding a next step or replaying the same concern. If sleep problems persist or affect daily life, consider speaking with a healthcare professional.",
+      "asset_path": "assets/SHORT_S04.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "f16a48b52a853e34dfe92a45a483d29d2602b00a525d005d0e11141878199986",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 14849134443571950877,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_01",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH01",
+      "section": "3 AM Mind Loop",
+      "claim_ids": [],
+      "visual_direction": "A dark bedroom with a bright 3:14 AM clock and a subtle thought-loop graphic; documentary infographic style.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "02a4fbe9f9a48a5b19d43403f2e3ab8fe05c9b73fe6f89bd9b1c51d3c9715ded",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 15053516456463456968,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_02",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH02",
+      "section": "Overthinking vs Evidence",
+      "claim_ids": [],
+      "visual_direction": "Split composition: restless night scene on one side, clean research data card on the other.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "e2f1fa4202de04cb90fded6d0201570790ead143ca3dbea25bc4c5d57c682f8b",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 1178538190367154758,
+        "generation_run_id": "20261119_155703"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    }
+  ],
+  "automated_visual_gate": "PASS",
+  "limitations": [
+    "These are original procedural graphics, not photorealistic AI images.",
+    "Automated checks validate dimensions, file integrity and exact duplicates.",
+    "Visual semantic relevance is not independently understood by a vision model.",
+    "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+    "Technical visual pass does not authorize rendering, production or publication."
+  ],
+  "approval": {
+    "automated_technical_gate_pass": true,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false,
+    "public_upload_authorized": false
+  }
+}
+
+--- F:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261119_141700_603840\automated_visual_assets_v1_20261119_141701\asset_manifest.json ---
+{
+  "version": "1.1.0",
+  "topic_id": "E1irX9cDX8U",
+  "created_at": "2026-11-19T14:17:04.152252+05:30",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_141700_603840",
+  "package_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_141700_603840\\automated_visual_assets_v1_20261119_141701",
+  "generation_method": "local_procedural_original",
+  "external_media_used": false,
+  "total_assets": 15,
+  "automated_technical_pass": 15,
+  "rejected": 0,
+  "assets": [
+    {
+      "asset_id": "LONG_L01",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Cinematic dark bedroom at night with a glowing digital clock; visual metaphor for a restless mind, no identifiable person.",
+      "narration_excerpt": "Raat ke 11:30 baj rahe hain. Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Lekin dimaag abhi bhi active hai. Din mein kisi se hui baat yaad aa rahi hai. Kal ka kaam pending hai. Ek purana decision dobara question ban gaya hai. Aap khud se kehte hain, bas paanch minute sochunga. Lekin wahi thought baar-baar laut aata hai. Kabhi aisa experience hua hai? Is situation ko hum casually ",
+      "asset_path": "assets/LONG_L01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "86eff4e5b1ba02513fcc6d0793db58bfbedd901793c99387c0c4897136618a12",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6825037762225729314,
+        "generation_run_id": "20261119_141701"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L02",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L02",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02",
+        "C06"
+      ],
+      "visual_direction": "Minimal editorial infographic distinguishing useful planning, future-oriented worry and past-focused rumination.",
+      "narration_excerpt": "Sabse pehle do cheezon ko alag samajhna zaroori hai. Sochna apne aap mein problem nahi hai. Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Worry aksa",
+      "asset_path": "assets/LONG_L02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "3ff3c31c08c0c91ac9d29ed4c8fcc4399b909a3a73d1a8fe7735ab91fa239861",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "righ

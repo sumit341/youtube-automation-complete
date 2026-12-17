@@ -1,0 +1,88 @@
+{
+  "run_id": "20261106_145050",
+  "started_at": "2026-11-06T14:50:50.458521+05:30",
+  "mode": "RESEARCH_ONLY",
+  "backup": "backups\\production_runs\\20261106_145050\\youtube_universe_v33",
+  "stages": [
+    {
+      "stage": "relevance_scoring",
+      "script": "app/youtube_universe_scoring_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 1.62,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\relevance_scoring.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "performance",
+      "script": "app/youtube_universe_performance_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 1.66,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\performance.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "format_suitability",
+      "script": "app/youtube_universe_format_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 1.43,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\format_suitability.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "content_quality",
+      "script": "app/youtube_universe_content_quality_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 0.32,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\content_quality.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "candidate_ranking",
+      "script": "app/youtube_universe_ranking_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 0.51,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\candidate_ranking.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "final_audit",
+      "script": "app/youtube_universe_final_audit_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 1.18,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\final_audit.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "research_workbench",
+      "script": "app/youtube_universe_research_workbench_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 0.24,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\research_workbench.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "research_package",
+      "script": "app/youtube_universe_research_package_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 0.24,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\research_package.log",
+      "status": "PASS"
+    },
+    {
+      "stage": "master_dashboard",
+      "script": "app/youtube_universe_master_dashboard_v33.py",
+      "exit_code": 0,
+      "duration_seconds": 0.37,
+      "log_file": "reports\\production_runs\\20261106_145050\\logs\\master_dashboard.log",
+      "status": "PASS"
+    }
+  ],
+  "status": "COMPLETED",
+  "safety": {
+    "youtube_scanner_executed": false,
+    "approval_engine_executed": false,
+    "youtube_upload_executed": false,
+    "video_render_executed": false
+  },
+  "finished_at": "2026-11-06T14:51:07.415114+05:30"
+}

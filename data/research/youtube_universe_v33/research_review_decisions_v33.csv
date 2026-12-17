@@ -1,6 +1,8 @@
-video_id,research_decision,reviewer_notes,decided_at
-gE-ZpvjXr4E,APPROVE,Auto-approved batch,2026-11-07
-I7TUpBwF-qc,APPROVE,Auto-approved batch,2026-11-07
-JByKs_DqeQI,APPROVE,Auto-approved batch,2026-11-07
-HCntkhnN4nU,APPROVE,Auto-approved batch,2026-11-07
-OMbZXSIxL-0,APPROVE,Auto-approved batch,2026-11-07
+﻿"video_id","research_decision","reviewer_notes","decided_at"
+"gE-ZpvjXr4E","APPROVE","Auto-approved batch","2026-11-07"
+"I7TUpBwF-qc","APPROVE","Auto-approved batch","2026-11-07"
+"JByKs_DqeQI","APPROVE","Auto-approved batch","2026-11-07"
+"HCntkhnN4nU","APPROVE","Auto-approved batch","2026-11-07"
+"OMbZXSIxL-0","APPROVE","Auto-approved batch","2026-11-07"
+"E1irX9cDX8U","APPROVE","Research approved by user on 2026-11-19; Gemini/API generation not authorized.","2026-11-19"
+"us_paycheck_margin_001","APPROVE","User explicitly approved research processing on 2026-11-20. Research-stage approval only.","2026-11-20"

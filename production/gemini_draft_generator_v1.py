@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import csv
@@ -13,6 +13,13 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
+try:
+    from dotenv import load_dotenv
+    load_dotenv(ROOT / "config" / ".env", override=False)
+except ImportError:
+    pass
+
+DECISIONS_FILE = ROOT / "data" / "research" / "youtube_universe_v33" / "research_review_decisions_v33.csv"
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
@@ -46,7 +53,35 @@ def locate_workspace(topic_id):
     raise FileNotFoundError(f"Complete research workspace missing for {topic_id}")
 
 
+
+def require_research_approval(topic_id):
+    """Fail closed unless the canonical human decision CSV has one explicit approval."""
+    if not DECISIONS_FILE.is_file():
+        raise RuntimeError("RESEARCH_APPROVAL_BLOCKED: canonical decision CSV is missing.")
+    rows = read_csv(DECISIONS_FILE)
+    matches = [
+        row for row in rows
+        if str(row.get("video_id", "")).strip() == topic_id
+    ]
+    if len(matches) != 1:
+        raise RuntimeError(
+            "RESEARCH_APPROVAL_BLOCKED: expected exactly one canonical decision "
+            f"for {topic_id}; found {len(matches)}."
+        )
+    decision = str(matches[0].get("research_decision", "")).strip().upper()
+    if decision not in ("APPROVE", "APPROVE_RESEARCH"):
+        raise RuntimeError(
+            f"RESEARCH_APPROVAL_BLOCKED: {topic_id} decision is {decision or 'EMPTY'}."
+        )
+    return {
+        "decision": decision,
+        "reviewer_notes": str(matches[0].get("reviewer_notes", "")).strip(),
+        "decided_at": str(matches[0].get("decided_at", "")).strip(),
+    }
+
+
 def collect_research(topic_id):
+    approval = require_research_approval(topic_id)
     run_dir = ROOT / "production" / "runs" / topic_id
     audit_path = run_dir / "research_consistency_report.json"
     if not audit_path.is_file():
@@ -121,10 +156,11 @@ def collect_research(topic_id):
     if not eligible:
         raise RuntimeError("No eligible, evidence-backed claims found.")
 
+    audit["canonical_research_approval"] = approval
     return audit, eligible, sorted(set(held)), references
 
 
-def call_gemini(topic_id, eligible, held):
+def call_gemini(topic_id, eligible, held, revision_feedback=None):
     key = os.getenv("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY missing.")
@@ -176,8 +212,11 @@ Rules:
 - Keep each claim's population, limitations and uncertainty intact.
 - Association is not causation. Do not turn observational findings into causal claims.
 - Clearly distinguish hypothetical examples from real research.
-- Long-form length is determined by completeness and natural pacing.
-  There is NO fixed 8-minute or fixed word-count requirement.
+- For this current pilot, target 900-1200 narration words in the long script.
+- Count narration only, excluding headings, claim mappings and draft notes.
+- Add useful explanation, evidence context, limitations and concrete examples.
+- Never add filler, repetition or invented facts.
+- This is a pilot completeness target, not a universal runtime requirement.
 - Short-form script must be concise, understandable and self-contained.
 - Long sections must include HOOK, CONTEXT and TAKEAWAY.
 - Short sections must include HOOK, EVIDENCE, QUALIFICATION and TAKEAWAY.
@@ -185,6 +224,13 @@ Rules:
 - Avoid generic filler, repetition, sensational medical claims and fake certainty.
 - Do not include markdown fences or commentary outside the JSON.
 """
+
+    if revision_feedback:
+        prompt += (
+            "\nREGENERATION FEEDBACK:\n"
+            + revision_feedback
+            + "\\nRewrite the complete scripts. Do not merely append words.\\n"
+        )
 
     body = {
         "contents": [{"parts": [{"text": prompt}]}],
@@ -388,6 +434,7 @@ def build_draft(topic_id, audit, eligible, held, references, data):
         "generator": "gemini_draft_generator_v1",
         "model": MODEL,
         "research_audit_status": audit.get("overall_status"),
+        "research_approval": audit.get("canonical_research_approval", {}),
         "eligible_claim_ids": sorted(x["claim_id"] for x in eligible),
         "held_claim_ids": held,
         "long_script": {
@@ -438,16 +485,108 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--topic-id", default="E1irX9cDX8U")
     parser.add_argument("--self-test", action="store_true")
+    parser.add_argument(
+        "--execute-gemini",
+        action="store_true",
+        help="Explicitly authorize a Gemini API request.",
+    )
     args = parser.parse_args()
 
     if args.self_test:
         return self_test()
 
     topic_id = validate_topic_id(args.topic_id)
+    require_research_approval(topic_id)
+    if not args.execute_gemini:
+        print("DRY RUN: Gemini generation not authorized; no API request was made.")
+        print("Use --execute-gemini only when you explicitly accept provider usage.")
+        return 2
     audit, eligible, held, references = collect_research(topic_id)
-    data = call_gemini(topic_id, eligible, held)
-    data = validate_output(data, eligible, held)
-    out, manifest = build_draft(topic_id, audit, eligible, held, references, data)
+    minimum_words = 900
+    maximum_words = 1200
+    maximum_attempts = 3
+    data = None
+    long_words = 0
+    feedback = None
+    attempts = 0
+
+    for attempt in range(maximum_attempts):
+        attempts = attempt + 1
+        data = call_gemini(
+            topic_id, eligible, held,
+            revision_feedback=feedback
+        )
+        data = validate_output(data, eligible, held)
+
+        long_words = word_count(
+            "\n".join(
+                section["narration"]
+                for section in data["long_video"]["sections"]
+            )
+        )
+
+        print(
+            f"Generation attempt {attempts}: "
+            f"{long_words} long-form narration words"
+        )
+
+        if minimum_words <= long_words <= maximum_words:
+            break
+
+        if long_words < minimum_words:
+            feedback = (
+                f"The previous complete long script had {long_words} words. "
+                f"Rewrite it to {minimum_words}-{maximum_words} narration "
+                "words with useful detail. Do not add filler or invent facts."
+            )
+        else:
+            feedback = (
+                f"The previous complete long script had {long_words} words. "
+                f"Reduce it to at most {maximum_words} words while preserving "
+                "important evidence, limitations and explanations."
+            )
+
+    if not (minimum_words <= long_words <= maximum_words):
+        run_dir = ROOT / "production" / "runs" / topic_id
+        report = {
+            "video_id": topic_id,
+            "status": "NEEDS_REGENERATION",
+            "reason": "LONG_SCRIPT_COMPLETENESS_RANGE_NOT_MET",
+            "long_script_word_count": long_words,
+            "minimum_words": minimum_words,
+            "maximum_words": maximum_words,
+            "generation_attempts": attempts,
+            "max_regeneration_attempts": maximum_attempts - 1,
+            "research_decision_modified": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "public_upload_authorized": False
+        }
+        report_path = run_dir / "script_generation_failure_v1_report.json"
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False),
+            encoding="utf-8"
+        )
+        print("COMPLETENESS GATE: FAILED")
+        print("Failure report:", report_path)
+        print("No draft saved. No approval or upload authorization granted.")
+        return 2
+
+    out, manifest = build_draft(
+        topic_id, audit, eligible, held, references, data
+    )
+    manifest["long_script"]["completeness_gate"] = {
+        "status": "PASS",
+        "word_count": long_words,
+        "minimum_words": minimum_words,
+        "maximum_words": maximum_words,
+        "generation_attempts": attempts
+    }
+    (out / "draft_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        encoding="utf-8"
+    )
 
     print("GEMINI TOPIC-BASED DRAFT GENERATION")
     print("=" * 55)

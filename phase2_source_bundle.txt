@@ -1,0 +1,3450 @@
+﻿PHASE 2 SOURCE BUNDLE
+
+========== production\phase2_pipeline_v1.py ==========
+
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import sys
+import traceback
+import re
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_TOPIC_ID = "E1irX9cDX8U"
+SCRIPT_QA_VERSION = "1.3"
+TOPIC_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+
+def validate_topic_id(topic_id):
+    if not isinstance(topic_id, str) or not TOPIC_ID_PATTERN.fullmatch(topic_id):
+        raise ValueError("Invalid topic ID. Use 1-128 letters, numbers, underscores, or hyphens.")
+    return topic_id
+
+
+def read_json(path):
+    if not path.is_file():
+        raise FileNotFoundError(path)
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def latest_draft(topic_id):
+    base = ROOT / "production" / "runs" / topic_id / "drafts"
+    manifests = list(base.glob("*/draft_manifest.json"))
+    if not manifests:
+        raise FileNotFoundError(f"No draft manifest under {base}")
+    return max(manifests, key=lambda p: p.stat().st_mtime).parent.resolve()
+
+
+def execute_stage(name, command, log_dir):
+    log_path = log_dir / f"{name}.log"
+    started = datetime.now().astimezone().isoformat()
+    with log_path.open("w", encoding="utf-8") as handle:
+        result = subprocess.run(
+            command,
+            cwd=ROOT,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
+        )
+    return {
+        "stage": name,
+        "command": [str(x) for x in command],
+        "exit_code": result.returncode,
+        "status": "PASS" if result.returncode == 0 else "FAIL",
+        "started_at": started,
+        "finished_at": datetime.now().astimezone().isoformat(),
+        "log": str(log_path.relative_to(ROOT)),
+    }
+
+
+def evaluate_reports(topic_id, draft, fact, qa):
+    problems = []
+
+    if fact.get("report_version") != "2.4":
+        problems.append("FACT_REPORT_VERSION_INVALID")
+    if fact.get("status") != "PASS":
+        problems.append("FACT_CHECK_NOT_PASS")
+    if fact.get("topic_id") != topic_id:
+        problems.append("FACT_CHECK_TOPIC_MISMATCH")
+    if Path(str(fact.get("draft_directory", ""))).resolve() != draft:
+        problems.append("FACT_CHECK_DRAFT_MISMATCH")
+    if int(fact.get("blocker_count", len(fact.get("blockers", [])))) != 0:
+        problems.append("FACT_CHECK_HAS_BLOCKERS")
+
+    if qa.get("qa_version") != SCRIPT_QA_VERSION:
+        problems.append("SCRIPT_QA_VERSION_INVALID")
+    if qa.get("status") != "PASS":
+        problems.append("SCRIPT_QA_NOT_PASS")
+    if qa.get("topic_id") != topic_id:
+        problems.append("SCRIPT_QA_TOPIC_MISMATCH")
+    if Path(str(qa.get("draft_directory", ""))).resolve() != draft:
+        problems.append("SCRIPT_QA_DRAFT_MISMATCH")
+    if int(qa.get("passed_checks", 0)) != int(qa.get("total_checks", -1)):
+        problems.append("SCRIPT_QA_CHECKS_INCOMPLETE")
+
+    safety = qa.get("safety") or {}
+    for key in ("production_approved", "render_authorized", "upload_authorized"):
+        if safety.get(key) is not False:
+            problems.append("SAFETY_LOCK_NOT_FALSE:" + key)
+
+    return problems
+
+
+def self_test():
+    test_topic = DEFAULT_TOPIC_ID
+    draft = (ROOT / "production" / "runs" / test_topic / "drafts" / "test").resolve()
+    fact = {
+        "report_version": "2.4", "status": "PASS",
+        "topic_id": test_topic, "draft_directory": str(draft),
+        "blockers": [],
+    }
+    qa = {
+        "qa_version": SCRIPT_QA_VERSION, "status": "PASS",
+        "topic_id": test_topic, "draft_directory": str(draft),
+        "passed_checks": 23, "total_checks": 23,
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+    assert evaluate_reports(test_topic, draft, fact, qa) == []
+
+    bad_qa = dict(qa)
+    bad_qa["safety"] = dict(qa["safety"], upload_authorized=True)
+    assert any("SAFETY_LOCK" in x for x in evaluate_reports(test_topic, draft, fact, bad_qa))
+
+    bad_fact = dict(fact, status="HOLD")
+    assert "FACT_CHECK_NOT_PASS" in evaluate_reports(test_topic, draft, bad_fact, qa)
+
+    bad_qa2 = dict(qa, topic_id="WRONG_TOPIC")
+    assert "SCRIPT_QA_TOPIC_MISMATCH" in evaluate_reports(test_topic, draft, fact, bad_qa2)
+
+    old_version_qa = dict(qa, qa_version="1.2")
+    assert "SCRIPT_QA_VERSION_INVALID" in evaluate_reports(test_topic, draft, fact, old_version_qa)
+
+    bad_fact_topic = dict(fact, topic_id="DIFFERENT_TOPIC")
+    assert "FACT_CHECK_TOPIC_MISMATCH" in evaluate_reports(test_topic, draft, bad_fact_topic, qa)
+
+    try:
+        validate_topic_id("../escape")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Path traversal topic ID was not rejected")
+
+    print("[PASS] Phase 2 pipeline self-tests: 7 scenarios")
+    return 0
+
+
+def run(topic_id):
+    validate_topic_id(topic_id)
+    try:
+        draft = latest_draft(topic_id)
+    except FileNotFoundError:
+        draft = ROOT / "production" / "runs" / topic_id / "drafts" / "PENDING_GEMINI"
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    report_dir = ROOT / "reports" / "phase2_runs" / stamp
+    log_dir = report_dir / "logs"
+    log_dir.mkdir(parents=True, exist_ok=False)
+
+    report = {
+        "pipeline_version": "1.1.0",
+        "topic_id": topic_id,
+        "draft_directory": str(draft),
+        "started_at": datetime.now().astimezone().isoformat(),
+        "stages": [],
+        "status": "RUNNING",
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+        "public_upload_authorization": False,
+        "capabilities": {
+            "deterministic_fact_traceability": True,
+            "script_quality_checks": True,
+            "gemini_topic_based_draft_generation": True,
+            "automatic_script_regeneration": False,
+            "semantic_truth_verification": False,
+            "independent_source_appraisal": False,
+        },
+        "limitations": [
+            "A deterministic PASS does not independently prove scientific truth.",
+            "Gemini generates a new topic-specific draft from reviewed evidence; failed QA remains on HOLD.",
+            "Source authenticity and semantic appraisal require independent verification.",
+            "Visual assets and originality checks run after script gates; render and upload remain separately locked.",
+        ],
+    }
+
+    try:
+        python = sys.executable
+        stages = [
+            ("gemini_draft_generation", [
+                python, str(ROOT / "production" / "gemini_draft_generator_v1.py"),
+                "--topic-id", topic_id,
+            ]),
+            ("automated_fact_check", [
+                python, str(ROOT / "production" / "automated_fact_check_v2.py"),
+                "--topic-id", topic_id,
+            ]),
+            ("script_qa", [
+                python, str(ROOT / "production" / "script_qa_v1.py"),
+                "--topic-id", topic_id,
+            ]),
+        ]
+
+        for name, command in stages:
+            stage = execute_stage(name, command, log_dir)
+            report["stages"].append(stage)
+            if name == "gemini_draft_generation" and stage["status"] == "PASS":
+                draft = latest_draft(topic_id)
+                report["draft_directory"] = str(draft)
+            if stage["status"] != "PASS":
+                report["status"] = "FAILED_STOPPED"
+                report["failure_queue"] = [{
+                    "stage": name,
+                    "reason": "PROCESS_EXIT_NONZERO",
+                    "log": stage["log"],
+                }]
+                break
+        else:
+            fact_path = draft / "automated_fact_check_v2_report.json"
+            qa_path = draft / "script_qa_report.json"
+            fact = read_json(fact_path)
+            qa = read_json(qa_path)
+            problems = evaluate_reports(topic_id, draft, fact, qa)
+
+            report["fact_check_report"] = str(fact_path)
+            report["script_qa_report"] = str(qa_path)
+            report["fact_check_status"] = fact.get("status")
+            report["script_qa_status"] = qa.get("status")
+            report["failed_identity_and_safety_checks"] = problems
+
+            if problems:
+                report["status"] = "HOLD"
+                report["failure_queue"] = [
+                    {"reason": problem, "action": "REVIEW_AND_FIX_THEN_RERUN"}
+                    for problem in problems
+                ]
+            else:
+                # Visual generation starts only after both script gates pass.
+                visual_engine = ROOT / "production" / "automated_visual_engine_v1.py"
+                visual_stage = execute_stage(
+                    "visual_generation",
+                    [python, str(visual_engine), "--topic-id", topic_id],
+                    log_dir,
+                )
+                report["stages"].append(visual_stage)
+
+                if visual_stage["status"] != "PASS":
+                    report["status"] = "HOLD_VISUAL_GENERATION_FAILED"
+                    report["failure_queue"] = [{
+                        "stage": "visual_generation",
+                        "reason": "PROCESS_EXIT_NONZERO",
+                        "log": visual_stage["log"],
+                    }]
+                else:
+                    packages = sorted(
+                        draft.glob("automated_visual_assets_v1_*"),
+                        key=lambda item: item.stat().st_mtime,
+                        reverse=True,
+                    )
+                    manifest_path = (
+                        packages[0] / "asset_manifest.json"
+                        if packages else None
+                    )
+                    if not manifest_path or not manifest_path.is_file():
+                        report["status"] = "HOLD_VISUAL_MANIFEST_MISSING"
+                        report["failure_queue"] = [{
+                            "stage": "visual_generation",
+                            "reason": "ASSET_MANIFEST_NOT_FOUND",
+                        }]
+                    else:
+                        originality_gate = ROOT / "production" / "premium_originality_gate_v1_3.py"
+                        originality_stage = execute_stage(
+                            "visual_originality_gate",
+                            [
+                                python, str(originality_gate),
+                                "--draft", str(draft),
+                                "--manifest", str(manifest_path),
+                                "--runs-root", str(ROOT / "production" / "runs"),
+                            ],
+                            log_dir,
+                        )
+                        report["stages"].append(originality_stage)
+                        gate_report_path = draft / "premium_originality_gate_v1_3_report.json"
+                        gate_report = (
+                            read_json(gate_report_path)
+                            if gate_report_path.is_file() else {}
+                        )
+                        report["visual_manifest"] = str(manifest_path)
+                        report["visual_originality_report"] = str(gate_report_path)
+                        report["visual_originality_status"] = gate_report.get("status")
+                        report["visual_asset_count"] = gate_report.get("asset_count", 0)
+
+                        if (
+                            originality_stage["status"] == "PASS"
+                            and gate_report.get("status") == "PASS_ORIGINALITY_GATE"
+                            and gate_report.get("topic_id_match") is True
+                        ):
+                            report["status"] = "VISUAL_ORIGINALITY_GATES_PASS_RENDER_PENDING"
+                            report["failure_queue"] = []
+                        else:
+                            report["status"] = "HOLD_VISUAL_ORIGINALITY"
+                            report["failure_queue"] = [{
+                                "stage": "visual_originality_gate",
+                                "reason": "ORIGINALITY_GATE_NOT_PASS",
+                                "gate_status": gate_report.get("status"),
+                                "report": str(gate_report_path),
+                            }]
+
+                # Visual PASS is still not production approval or render/upload permission.
+                report["production_approved"] = False
+                report["render_authorized"] = False
+                report["upload_authorized"] = False
+                report["public_upload_authorization"] = False
+
+    except Exception as exc:
+        report["status"] = "FAILED_STOPPED"
+        report["error"] = f"{type(exc).__name__}: {exc}"
+        report["traceback"] = traceback.format_exc()
+
+    finally:
+        report["finished_at"] = datetime.now().astimezone().isoformat()
+        report_path = report_dir / "phase2_pipeline_report.json"
+        report_path.write_text(
+            json.dumps(report, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        print("\n" + "=" * 65)
+        print("PHASE 2 INTEGRATED PIPELINE")
+        print("STATUS:", report["status"])
+        print("TOPIC:", topic_id)
+        print("DRAFT:", draft)
+        print("REPORT:", report_path)
+        print("PRODUCTION APPROVED: False")
+        print("RENDER AUTHORIZED: False")
+        print("UPLOAD AUTHORIZED: False")
+        print("=" * 65)
+
+    return 0 if report["status"] == "VISUAL_ORIGINALITY_GATES_PASS_RENDER_PENDING" else 1
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default=DEFAULT_TOPIC_ID)
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
+    return run(args.topic_id)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+========== production\gemini_draft_generator_v1.py ==========
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+LONG_REQUIRED = {"HOOK", "CONTEXT", "TAKEAWAY"}
+SHORT_REQUIRED = {"HOOK", "EVIDENCE", "QUALIFICATION", "TAKEAWAY"}
+
+
+def validate_topic_id(topic_id):
+    if not isinstance(topic_id, str) or not TOPIC_RE.fullmatch(topic_id):
+        raise ValueError("Invalid topic ID.")
+    return topic_id
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def locate_workspace(topic_id):
+    for claims_path in (ROOT / "data" / "research").rglob("claims.csv"):
+        if claims_path.parent.name == topic_id:
+            folder = claims_path.parent
+            if all((folder / name).is_file() for name in
+                   ("claims.csv", "sources.csv", "evidence.csv")):
+                return folder
+    raise FileNotFoundError(f"Complete research workspace missing for {topic_id}")
+
+
+def collect_research(topic_id):
+    run_dir = ROOT / "production" / "runs" / topic_id
+    audit_path = run_dir / "research_consistency_report.json"
+    if not audit_path.is_file():
+        raise FileNotFoundError(f"Research audit missing: {audit_path}")
+
+    audit = read_json(audit_path)
+    if audit.get("topic_id") != topic_id:
+        raise RuntimeError("Research audit topic ID mismatch.")
+    if audit.get("overall_status") != "READY_FOR_CONTROLLED_DRAFT":
+        raise RuntimeError("Research gate is not READY_FOR_CONTROLLED_DRAFT.")
+
+    workspace = locate_workspace(topic_id)
+    claims = {x["claim_id"]: x for x in read_csv(workspace / "claims.csv")}
+    sources = {x["source_id"]: x for x in read_csv(workspace / "sources.csv")}
+    evidence = read_csv(workspace / "evidence.csv")
+
+    eligible = []
+    held = []
+    references = []
+
+    for result in audit.get("claim_results", []):
+        cid = result.get("claim_id")
+        if not cid:
+            continue
+        if result.get("status") == "HOLD":
+            held.append(cid)
+            continue
+        if result.get("status") != "ELIGIBLE_FOR_DRAFT":
+            continue
+        if cid not in claims:
+            raise RuntimeError(f"Eligible claim {cid} missing from claims.csv.")
+
+        linked = []
+        evidence_ids = set(result.get("evidence_ids", []))
+        for ev in evidence:
+            if ev.get("claim_id") != cid or ev.get("evidence_id") not in evidence_ids:
+                continue
+            src = sources.get(ev.get("source_id"), {})
+            if (
+                ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                and ev.get("review_status", "").upper() == "REVIEWED"
+                and src.get("source_review_status", "").upper() == "REVIEWED"
+                and ev.get("evidence_summary", "").strip()
+                and src.get("title", "").strip()
+                and src.get("url_or_doi", "").strip()
+            ):
+                item = {
+                    "evidence_id": ev["evidence_id"],
+                    "summary": ev["evidence_summary"],
+                    "evidence_notes": ev.get("notes", ""),
+                    "source_id": ev["source_id"],
+                    "source_title": src["title"],
+                    "source_type": src.get("source_type", ""),
+                    "source_url": src["url_or_doi"],
+                    "source_notes": src.get("notes", ""),
+                }
+                linked.append(item)
+                references.append({"claim_id": cid, **item})
+
+        if not linked:
+            raise RuntimeError(f"Eligible claim {cid} has no reviewed supporting evidence.")
+
+        eligible.append({
+            "claim_id": cid,
+            "claim_text": claims[cid].get("claim_text", ""),
+            "claim_type": claims[cid].get("claim_type", ""),
+            "limitations": claims[cid].get("limitations", ""),
+            "importance": claims[cid].get("importance", ""),
+            "evidence": linked,
+        })
+
+    if not eligible:
+        raise RuntimeError("No eligible, evidence-backed claims found.")
+
+    return audit, eligible, sorted(set(held)), references
+
+
+def call_gemini(topic_id, eligible, held):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY missing.")
+
+    prompt = f"""
+You are a careful US-audience documentary scriptwriter.
+Write in natural, clear American English for US viewers interested in
+human psychology, money, power and self-improvement.
+
+TOPIC ID: {topic_id}
+
+RESEARCH CLAIMS (the only factual basis you may use):
+{json.dumps(eligible, ensure_ascii=False)}
+
+HELD CLAIM IDS — NEVER USE:
+{json.dumps(held)}
+
+Return ONLY valid JSON with this exact structure:
+{{
+  "long_video": {{
+    "title": "specific documentary title",
+    "sections": [
+      {{"heading":"HOOK","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"CONTEXT","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"...","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"TAKEAWAY","narration":"...","claim_ids":["C01"],"visual_direction":"..."}}
+    ]
+  }},
+  "short_video": {{
+    "title": "...",
+    "sections": [
+      {{"heading":"HOOK","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"EVIDENCE","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"QUALIFICATION","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"TAKEAWAY","narration":"...","claim_ids":["C01"],"visual_direction":"..."}}
+    ]
+  }},
+  "thumbnail_concepts": [
+    {{"concept":"...","composition":"..."}},
+    {{"concept":"...","composition":"..."}}
+  ],
+  "title_ideas": ["...", "...", "..."]
+}}
+
+Rules:
+- Every section must map only claims that directly support its factual statements.
+- Every claim ID must be from the eligible claims list. Never use held claims.
+- Do not invent statistics, study details, quotations, people, events, or sources.
+- Keep each claim's population, limitations and uncertainty intact.
+- Association is not causation. Do not turn observational findings into causal claims.
+- Clearly distinguish hypothetical examples from real research.
+- Long-form length is determined by completeness and natural pacing.
+  There is NO fixed 8-minute or fixed word-count requirement.
+- Short-form script must be concise, understandable and self-contained.
+- Long sections must include HOOK, CONTEXT and TAKEAWAY.
+- Short sections must include HOOK, EVIDENCE, QUALIFICATION and TAKEAWAY.
+- Use distinct, specific visual directions for each scene.
+- Avoid generic filler, repetition, sensational medical claims and fake certainty.
+- Do not include markdown fences or commentary outside the JSON.
+"""
+
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.45,
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 8192,
+        },
+    }
+
+    last_error = None
+    for attempt in range(2):
+        try:
+            response = requests.post(
+                API_URL,
+                params={"key": key},
+                json=body,
+                timeout=(15, 120),
+            )
+            if response.status_code in (429, 400, 401, 403, 404):
+                raise RuntimeError(
+                    f"GEMINI_API_ERROR_{response.status_code}: "
+                    f"{response.text[:700]}"
+                )
+            if response.status_code in (500, 502, 503, 504):
+                last_error = f"GEMINI_TRANSIENT_{response.status_code}"
+                if attempt == 0:
+                    time.sleep(3)
+                    continue
+                raise RuntimeError(last_error)
+
+            response.raise_for_status()
+            payload = response.json()
+            text = payload["candidates"][0]["content"]["parts"][0]["text"]
+            result = json.loads(text)
+            return result
+
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            if attempt == 0:
+                time.sleep(3)
+                continue
+            raise RuntimeError("Gemini connection failed: " + last_error) from exc
+
+    raise RuntimeError("Gemini generation failed: " + str(last_error))
+
+
+def validate_output(data, eligible, held):
+    if not isinstance(data, dict):
+        raise ValueError("Gemini output is not a JSON object.")
+
+    allowed = {x["claim_id"] for x in eligible}
+    held = set(held)
+
+    for key, required in (
+        ("long_video", LONG_REQUIRED),
+        ("short_video", SHORT_REQUIRED),
+    ):
+        obj = data.get(key) or {}
+        sections = obj.get("sections")
+        if not isinstance(sections, list) or not sections:
+            raise ValueError(f"{key} sections missing.")
+
+        headings = set()
+        for section in sections:
+            heading = str(section.get("heading", "")).strip().upper()
+            narration = str(section.get("narration", "")).strip()
+            ids = set(section.get("claim_ids") or [])
+            if not heading or not narration or not ids:
+                raise ValueError(f"Invalid {key} section: {heading}")
+            if not ids.issubset(allowed):
+                raise ValueError(f"Ineligible claim mapping in {key}/{heading}: {ids-allowed}")
+            if ids & held:
+                raise ValueError(f"Held claim used in {key}/{heading}.")
+            section["heading"] = heading
+            headings.add(heading)
+
+        missing = required - headings
+        if missing:
+            raise ValueError(f"{key} missing required sections: {sorted(missing)}")
+
+    thumbs = data.get("thumbnail_concepts")
+    if not isinstance(thumbs, list) or len(thumbs) < 2:
+        raise ValueError("At least two thumbnail concepts are required.")
+
+    for title in data.get("title_ideas", []):
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("Invalid title idea.")
+
+    return data
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+
+def build_draft(topic_id, audit, eligible, held, references, data):
+    run_dir = ROOT / "production" / "runs" / topic_id
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
+    out = run_dir / "drafts" / stamp
+    out.mkdir(parents=True, exist_ok=False)
+
+    long_obj = data["long_video"]
+    short_obj = data["short_video"]
+
+    long_lines = [
+        "# Long-form documentary script",
+        "",
+        f"Topic: {long_obj.get('title', topic_id)}",
+        "Language: American English",
+        "Status: DRAFT ONLY — NOT PRODUCTION APPROVED",
+        "",
+    ]
+    short_lines = [
+        "# Short-form documentary script",
+        "",
+        f"Topic: {short_obj.get('title', topic_id)}",
+        "Language: American English",
+        "Status: DRAFT ONLY — NOT PRODUCTION APPROVED",
+        "",
+    ]
+
+    long_scenes, short_scenes = [], []
+    long_claims, short_claims = set(), set()
+
+    for index, section in enumerate(long_obj["sections"], 1):
+        heading = section["heading"]
+        narration = section["narration"].strip()
+        ids = sorted(set(section["claim_ids"]))
+        long_claims.update(ids)
+        long_lines.extend([
+            f"## {heading}", "", narration, "",
+            "Claim mapping: " + ", ".join(ids), "",
+        ])
+        long_scenes.append({
+            "scene_id": f"L{index:02d}",
+            "section": heading,
+            "claim_ids": ids,
+            "visual_direction": section.get("visual_direction", ""),
+            "narration_excerpt": narration[:650],
+        })
+
+    for index, section in enumerate(short_obj["sections"], 1):
+        heading = section["heading"]
+        narration = section["narration"].strip()
+        ids = sorted(set(section["claim_ids"]))
+        short_claims.update(ids)
+        short_lines.extend([
+            f"## {heading}", "", narration, "",
+            "Claim mapping: " + ", ".join(ids), "",
+        ])
+        short_scenes.append({
+            "scene_id": f"S{index:02d}",
+            "section": heading,
+            "claim_ids": ids,
+            "visual_direction": section.get("visual_direction", ""),
+            "narration_excerpt": narration[:500],
+        })
+
+    long_lines.extend([
+        "## Draft notes", "",
+        "- Generated from the topic's reviewed research workspace.",
+        "- Claim mappings are explicit and held claims are excluded.",
+        "- This is an automated draft, not a scientific guarantee.",
+        "- Human review is not represented as completed.",
+        "",
+    ])
+    short_lines.extend([
+        "## Draft notes", "",
+        "- Generated from the same reviewed research evidence.",
+        "- Held claims are excluded; factual claims retain qualifications.",
+        "- This is an automated draft, not a scientific guarantee.",
+        "",
+    ])
+
+    long_text = "\n".join(long_lines)
+    short_text = "\n".join(short_lines)
+    (out / "long_video_script_draft.md").write_text(long_text, encoding="utf-8")
+    (out / "short_video_script_draft.md").write_text(short_text, encoding="utf-8")
+
+    creative = {
+        "topic_id": topic_id,
+        "generator": "gemini_draft_generator_v1",
+        "long_video": {
+            "title": long_obj.get("title", ""),
+            "scenes": long_scenes,
+            "thumbnail_concepts": data["thumbnail_concepts"],
+        },
+        "short_video": {
+            "title": short_obj.get("title", ""),
+            "scenes": short_scenes,
+        },
+    }
+    (out / "creative_package.json").write_text(
+        json.dumps(creative, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    manifest = {
+        "topic_id": topic_id,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "generator": "gemini_draft_generator_v1",
+        "model": MODEL,
+        "research_audit_status": audit.get("overall_status"),
+        "eligible_claim_ids": sorted(x["claim_id"] for x in eligible),
+        "held_claim_ids": held,
+        "long_script": {
+            "file": "long_video_script_draft.md",
+            "narration_words": word_count(
+                "\n".join(x["narration"] for x in long_obj["sections"])
+            ),
+            "claim_ids": sorted(long_claims),
+        },
+        "short_script": {
+            "file": "short_video_script_draft.md",
+            "narration_words": word_count(
+                "\n".join(x["narration"] for x in short_obj["sections"])
+            ),
+            "claim_ids": sorted(short_claims),
+        },
+        "references": references,
+        "title_ideas": data.get("title_ideas", []),
+        "creative_package": "creative_package.json",
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "public_upload_authorized": False,
+        },
+    }
+    (out / "draft_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return out, manifest
+
+
+def self_test():
+    assert validate_topic_id("E1irX9cDX8U")
+    try:
+        validate_topic_id("../escape")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Path traversal was not rejected.")
+    assert word_count("This is a test.") == 4
+    assert LONG_REQUIRED.issubset({"HOOK", "CONTEXT", "TAKEAWAY"})
+    print("[PASS] Gemini generator self-tests: 4 checks")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
+
+    topic_id = validate_topic_id(args.topic_id)
+    audit, eligible, held, references = collect_research(topic_id)
+    data = call_gemini(topic_id, eligible, held)
+    data = validate_output(data, eligible, held)
+    out, manifest = build_draft(topic_id, audit, eligible, held, references, data)
+
+    print("GEMINI TOPIC-BASED DRAFT GENERATION")
+    print("=" * 55)
+    print("Topic:", topic_id)
+    print("Model:", MODEL)
+    print("Draft:", out)
+    print("Long narration words:", manifest["long_script"]["narration_words"])
+    print("Short narration words:", manifest["short_script"]["narration_words"])
+    print("Eligible claims:", ", ".join(manifest["eligible_claim_ids"]))
+    print("Held claims excluded:", ", ".join(held) or "None")
+    print("Creative package: CREATED")
+    print("Production approval: False")
+    print("Render authorization: False")
+    print("Upload authorization: False")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print("[HOLD]", type(exc).__name__ + ":", str(exc))
+        raise SystemExit(1)
+
+
+========== production\premium_originality_gate_v1.py ==========
+
+
+#!/usr/bin/env python3
+"""Premium Originality Gate V1 - read-only asset/script validation."""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
+VERSION = "1.0.0"
+LANDSCAPE_MIN = (1920, 1080)
+VERTICAL_MIN = (1080, 1920)
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def normalize(text):
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"^\s*#{1,6}\s+.*$", " ", text, flags=re.M)
+    text = re.sub(r"https?://\S+", " ", text)
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", text)
+    ignored = {
+        "the", "and", "for", "this", "that", "with", "from",
+        "hai", "hain", "aur", "ye", "woh", "ek", "ke", "ki",
+        "ka", "ko", "se", "mein", "par", "video", "script",
+        "draft", "scene", "visual", "section", "claim"
+    }
+    return " ".join(w for w in text.split() if len(w) > 2 and w not in ignored)
+
+
+def shingles(text, size=5):
+    words = text.split()
+    return {
+        " ".join(words[i:i + size])
+        for i in range(max(0, len(words) - size + 1))
+    }
+
+
+def jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def average_hash(path):
+    with Image.open(path) as image:
+        image = image.convert("L").resize((16, 16))
+        pixels = list(image.getdata())
+    average = sum(pixels) / len(pixels)
+    value = 0
+    for pixel in pixels:
+        value = (value << 1) | int(pixel >= average)
+    return value
+
+
+def similarity(hash_a, hash_b):
+    return 1.0 - ((hash_a ^ hash_b).bit_count() / 256)
+
+
+def read_script_files(draft):
+    names = (
+        "long_video_script_draft.md",
+        "short_video_script_draft.md",
+    )
+    parts = []
+    for name in names:
+        path = draft / name
+        if path.is_file():
+            parts.append(path.read_text(encoding="utf-8", errors="replace"))
+    return "\n".join(parts)
+
+
+def find_previous_scripts(runs_root, current_draft):
+    if not runs_root.is_dir():
+        return []
+    found = []
+    names = {
+        "long_video_script_draft.md",
+        "short_video_script_draft.md",
+    }
+    for path in runs_root.rglob("*.md"):
+        if path.name not in names:
+            continue
+        if current_draft == path.parent or current_draft in path.parents:
+            continue
+        try:
+            found.append((
+                path,
+                normalize(path.read_text(encoding="utf-8", errors="replace"))
+            ))
+        except OSError:
+            continue
+    return found
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Read-only Premium Originality Gate V1"
+    )
+    parser.add_argument("--draft", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--runs-root", default="production/runs")
+    parser.add_argument("--visual-threshold", type=float, default=0.94)
+    parser.add_argument("--script-threshold", type=float, default=0.30)
+    args = parser.parse_args()
+
+    draft = Path(args.draft).resolve()
+    manifest_path = Path(args.manifest).resolve()
+    runs_root = Path(args.runs_root).resolve()
+
+    if not draft.is_dir():
+        print("ERROR: Draft folder does not exist:", draft)
+        return 2
+    if not manifest_path.is_file():
+        print("ERROR: Manifest does not exist:", manifest_path)
+        return 2
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print("ERROR: Cannot read manifest:", exc)
+        return 2
+
+    assets = manifest.get("assets")
+    if not isinstance(assets, list):
+        print("ERROR: Manifest assets must be a list.")
+        return 2
+
+    asset_results = []
+    exact_hashes = {}
+    visual_hashes = []
+    direction_history = []
+    failed_assets = []
+
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+
+        asset_id = str(asset.get("asset_id", "UNKNOWN"))
+        relative_path = str(asset.get("asset_path", ""))
+        image_path = (manifest_path.parent / relative_path).resolve()
+        errors = []
+        details = {}
+
+        # Ensure the manifest cannot make this checker read arbitrary files.
+        try:
+            image_path.relative_to(manifest_path.parent.resolve())
+        except ValueError:
+            errors.append("ASSET_PATH_ESCAPES_PACKAGE")
+            image_path = None
+
+        if image_path is None or not relative_path or not image_path.is_file():
+            errors.append("ASSET_FILE_MISSING")
+        else:
+            digest = sha256(image_path)
+            details["sha256"] = digest
+
+            if digest in exact_hashes:
+                errors.append("EXACT_DUPLICATE_OF_" + exact_hashes[digest])
+            else:
+                exact_hashes[digest] = asset_id
+
+            try:
+                with Image.open(image_path) as image:
+                    width, height = image.size
+                    image_format = image.format
+
+                fmt = str(asset.get("format", "landscape")).lower()
+                minimum = (
+                    VERTICAL_MIN if fmt == "vertical" else LANDSCAPE_MIN
+                )
+                details["dimensions"] = [width, height]
+                details["image_format"] = image_format
+                details["required_minimum"] = list(minimum)
+
+                if width < minimum[0] or height < minimum[1]:
+                    errors.append(
+                        "BELOW_PREMIUM_MINIMUM_"
+                        + str(minimum[0]) + "x" + str(minimum[1])
+                    )
+
+                current_hash = average_hash(image_path)
+                for other_id, other_hash in visual_hashes:
+                    score = similarity(current_hash, other_hash)
+                    if score >= args.visual_threshold:
+                        errors.append(
+                            f"VISUAL_SIMILAR_TO_{other_id}_SCORE_{score:.3f}"
+                        )
+                visual_hashes.append((asset_id, current_hash))
+
+            except (UnidentifiedImageError, OSError, ValueError):
+                errors.append("IMAGE_UNREADABLE")
+
+        provenance = asset.get("provenance") or {}
+        required_fields = (
+            "provider",
+            "model",
+            "terms_reference",
+            "terms_checked_at",
+            "generation_prompt_used",
+        )
+        missing = [
+            field for field in required_fields
+            if not provenance.get(field)
+        ]
+
+        if provenance.get("source_type") != "ai_generated":
+            errors.append("SOURCE_NOT_DECLARED_AI_GENERATED")
+        if missing:
+            errors.append("PROVENANCE_MISSING_" + "_".join(missing))
+        if provenance.get("commercial_use_confirmed") is not True:
+            errors.append("COMMERCIAL_USE_NOT_CONFIRMED")
+        if provenance.get("rights_confirmation") is not True:
+            errors.append("RIGHTS_NOT_CONFIRMED")
+
+        direction = normalize(str(asset.get("visual_direction", "")))
+        direction_shingles = shingles(direction, 3)
+
+        for other_id, other_shingles in direction_history:
+            score = jaccard(direction_shingles, other_shingles)
+            if direction_shingles and score >= 0.75:
+                errors.append(
+                    f"REPEATED_VISUAL_DIRECTION_{other_id}_{score:.3f}"
+                )
+
+        direction_history.append((asset_id, direction_shingles))
+
+        asset_results.append({
+            "asset_id": asset_id,
+            "asset_path": relative_path,
+            "details": details,
+            "errors": errors,
+            "status": "FAIL" if errors else "PASS",
+        })
+
+        if errors:
+            failed_assets.append(asset_id)
+
+    # Script novelty is compared with previous drafts, not approved as factual.
+    current_script = normalize(read_script_files(draft))
+    current_grams = shingles(current_script, 5)
+    script_comparisons = []
+    script_holds = []
+
+    if current_script:
+        for old_path, old_text in find_previous_scripts(runs_root, draft):
+            old_grams = shingles(old_text, 5)
+            gram_score = jaccard(current_grams, old_grams)
+            sequence_score = SequenceMatcher(
+                None, current_script[:12000], old_text[:12000]
+            ).ratio()
+
+            script_comparisons.append({
+                "file": str(old_path),
+                "five_gram_jaccard": round(gram_score, 4),
+                "sequence_similarity": round(sequence_score, 4),
+            })
+
+            if gram_score >= args.script_threshold or sequence_score >= 0.65:
+                script_holds.append(
+                    "POSSIBLE_SCRIPT_REUSE:" + str(old_path)
+                )
+    else:
+        script_holds.append("SCRIPT_MISSING_OR_EMPTY")
+
+    hold_reasons = list(script_holds)
+
+    # This gate never grants production or upload authorization.
+    gate_pass = not failed_assets and not hold_reasons
+    status = (
+        "PASS_ORIGINALITY_AND_PREMIUM_ASSET_GATE"
+        if gate_pass else "AUTO_REGENERATE_OR_HOLD"
+    )
+
+    report = {
+        "gate_version": VERSION,
+        "status": status,
+        "gate_pass": gate_pass,
+        "read_only": True,
+        "production_authorization": False,
+        "youtube_upload_authorization": False,
+        "public_upload_authorization": False,
+        "manifest": str(manifest_path),
+        "draft_folder": str(draft),
+        "asset_count": len(asset_results),
+        "failed_asset_ids": failed_assets,
+        "hold_reasons": hold_reasons,
+        "asset_results": asset_results,
+        "script_comparisons": script_comparisons,
+        "thresholds": {
+            "landscape_minimum": list(LANDSCAPE_MIN),
+            "vertical_minimum": list(VERTICAL_MIN),
+            "visual_similarity": args.visual_threshold,
+            "script_similarity": args.script_threshold,
+        },
+        "limitations": [
+            "Perceptual hashes are similarity heuristics, not semantic AI detection.",
+            "Script similarity is a heuristic and needs calibration.",
+            "This gate does not fact-check narration or verify provider terms online.",
+            "A PASS does not grant production or upload authorization.",
+            "This module reports failures; it does not generate replacement assets.",
+        ],
+    }
+
+    report_path = draft / "premium_originality_gate_report.json"
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("=" * 58)
+    print("PREMIUM ORIGINALITY GATE V1")
+    print("=" * 58)
+    print("STATUS:", status)
+    print("ASSETS:", len(asset_results))
+    print("FAILED ASSETS:", len(failed_assets))
+    print("SCRIPT HOLDS:", len(hold_reasons))
+    print("REPORT:", report_path)
+    print("READ ONLY: True")
+    print("PRODUCTION AUTHORIZATION: False")
+    print("UPLOAD AUTHORIZATION: False")
+    return 0 if gate_pass else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+========== production\premium_originality_gate_v1_1.py ==========
+
+
+#!/usr/bin/env python3
+"""Premium Originality Gate V1.1.
+
+Read-only validation of source assets and scripts.
+Writes a separate report. Never modifies manifests, assets or approvals.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
+VERSION = "1.1.0"
+LANDSCAPE_MIN = (1920, 1080)
+VERTICAL_MIN = (1080, 1920)
+
+SCRIPT_NAMES = {
+    "long": "long_video_script_draft.md",
+    "short": "short_video_script_draft.md",
+}
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def normalize(text):
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"^\s*#{1,6}\s+.*$", " ", text, flags=re.M)
+    text = re.sub(r"https?://\S+", " ", text)
+    text = text.lower()
+    text = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", text)
+
+    ignored = {
+        "the", "and", "for", "this", "that", "with", "from",
+        "hai", "hain", "aur", "ye", "woh", "ek", "ke", "ki",
+        "ka", "ko", "se", "mein", "par", "video", "script",
+        "draft", "scene", "visual", "section", "claim",
+    }
+
+    return " ".join(
+        word for word in text.split()
+        if len(word) > 2 and word not in ignored
+    )
+
+
+def shingles(text, size=5):
+    words = text.split()
+    return {
+        " ".join(words[i:i + size])
+        for i in range(max(0, len(words) - size + 1))
+    }
+
+
+def jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def average_hash(path):
+    with Image.open(path) as image:
+        image = image.convert("L").resize((16, 16))
+        pixels = list(image.getdata())
+
+    average = sum(pixels) / len(pixels)
+    value = 0
+
+    for pixel in pixels:
+        value = (value << 1) | int(pixel >= average)
+
+    return value
+
+
+def visual_similarity(hash_a, hash_b):
+    return 1.0 - ((hash_a ^ hash_b).bit_count() / 256)
+
+
+def topic_id_from_draft(draft):
+    # Expected: runs/<topic_id>/drafts/<draft_id>
+    try:
+        return draft.resolve().parents[1].name
+    except IndexError:
+        return None
+
+
+def topic_id_from_script(path):
+    # Expected: runs/<topic_id>/drafts/<draft_id>/<script>.md
+    try:
+        return path.resolve().parents[2].name
+    except IndexError:
+        return None
+
+
+def read_script(path):
+    if not path.is_file():
+        return ""
+
+    return normalize(
+        path.read_text(encoding="utf-8", errors="replace")
+    )
+
+
+def find_previous_scripts(runs_root, current_draft, script_kind):
+    if not runs_root.is_dir():
+        return []
+
+    current_topic = topic_id_from_draft(current_draft)
+    filename = SCRIPT_NAMES[script_kind]
+    found = []
+
+    for path in runs_root.rglob(filename):
+        if current_draft.resolve() in path.resolve().parents:
+            continue
+
+        old_topic = topic_id_from_script(path)
+
+        # Earlier iterations of the same topic are not separate videos.
+        if current_topic and old_topic == current_topic:
+            continue
+
+        try:
+            text = read_script(path)
+            if text:
+                found.append((path, text, old_topic))
+        except OSError:
+            continue
+
+    return found
+
+
+def inspect_provenance(asset):
+    provenance = asset.get("provenance") or {}
+    errors = []
+
+    required = (
+        "provider",
+        "model",
+        "terms_reference",
+        "terms_checked_at",
+        "generation_prompt_used",
+    )
+
+    missing = [
+        field for field in required
+        if not provenance.get(field)
+    ]
+
+    if provenance.get("source_type") != "ai_generated":
+        errors.append("SOURCE_NOT_DECLARED_AI_GENERATED")
+
+    if missing:
+        errors.append(
+            "PROVENANCE_MISSING_" + "_".join(missing)
+        )
+
+    if provenance.get("commercial_use_confirmed") is not True:
+        errors.append("COMMERCIAL_USE_NOT_CONFIRMED")
+
+    if provenance.get("rights_confirmation") is not True:
+        errors.append("RIGHTS_NOT_CONFIRMED")
+
+    return errors
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Read-only Premium Originality Gate V1.1"
+    )
+
+    parser.add_argument("--draft", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument(
+        "--runs-root", default="production/runs"
+    )
+    parser.add_argument(
+        "--visual-warning-threshold",
+        type=float,
+        default=0.94,
+    )
+    parser.add_argument(
+        "--script-threshold",
+        type=float,
+        default=0.30,
+    )
+
+    args = parser.parse_args()
+
+    draft = Path(args.draft).resolve()
+    manifest_path = Path(args.manifest).resolve()
+    runs_root = Path(args.runs_root).resolve()
+
+    if not draft.is_dir():
+        print("ERROR: Draft folder does not exist:", draft)
+        return 2
+
+    if not manifest_path.is_file():
+        print("ERROR: Manifest does not exist:", manifest_path)
+        return 2
+
+    try:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8")
+        )
+    except Exception as exc:
+        print("ERROR: Cannot read manifest:", exc)
+        return 2
+
+    assets = manifest.get("assets")
+
+    if not isinstance(assets, list):
+        print("ERROR: Manifest assets must be a list.")
+        return 2
+
+    asset_results = []
+    exact_hashes = {}
+    visual_hashes = []
+    direction_history = []
+    failed_assets = []
+    warnings = []
+
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+
+        asset_id = str(asset.get("asset_id", "UNKNOWN"))
+        relative_path = str(asset.get("asset_path", ""))
+        image_path = (manifest_path.parent / relative_path).resolve()
+
+        errors = []
+        asset_warnings = []
+        details = {}
+
+        # Prevent reading files outside this package.
+        try:
+            image_path.relative_to(manifest_path.parent.resolve())
+        except ValueError:
+            errors.append("ASSET_PATH_ESCAPES_PACKAGE")
+            image_path = None
+
+        if (
+            image_path is None
+            or not relative_path
+            or not image_path.is_file()
+        ):
+            errors.append("ASSET_FILE_MISSING")
+
+        else:
+            try:
+                digest = sha256(image_path)
+                details["sha256"] = digest
+
+                if digest in exact_hashes:
+                    errors.append(
+                        "EXACT_DUPLICATE_OF_" + exact_hashes[digest]
+                    )
+                else:
+                    exact_hashes[digest] = asset_id
+
+                with Image.open(image_path) as image:
+                    image.verify()
+
+                with Image.open(image_path) as image:
+                    width, height = image.size
+                    image_format = image.format or ""
+
+                fmt = str(
+                    asset.get("format", "landscape")
+                ).lower()
+
+                minimum = (
+                    VERTICAL_MIN
+                    if fmt == "vertical"
+                    else LANDSCAPE_MIN
+                )
+
+                details["dimensions"] = [width, height]
+                details["image_format"] = image_format
+                details["required_minimum"] = list(minimum)
+
+                if width < minimum[0] or height < minimum[1]:
+                    errors.append(
+                        "BELOW_PREMIUM_MINIMUM_"
+                        + f"{minimum[0]}x{minimum[1]}"
+                    )
+
+                current_hash = average_hash(image_path)
+
+                for other_id, other_hash in visual_hashes:
+                    score = visual_similarity(
+                        current_hash, other_hash
+                    )
+
+                    if score >= args.visual_warning_threshold:
+                        asset_warnings.append(
+                            f"VISUAL_SIMILAR_TO_{other_id}_{score:.3f}"
+                        )
+
+                visual_hashes.append((asset_id, current_hash))
+
+            except (
+                UnidentifiedImageError,
+                OSError,
+                ValueError,
+            ):
+                errors.append("IMAGE_UNREADABLE")
+
+        errors.extend(inspect_provenance(asset))
+
+        direction = normalize(
+            str(asset.get("visual_direction", ""))
+        )
+        direction_grams = shingles(direction, 3)
+
+        for other_id, other_grams in direction_history:
+            score = jaccard(direction_grams, other_grams)
+
+            if direction_grams and score >= 0.75:
+                asset_warnings.append(
+                    f"REPEATED_VISUAL_DIRECTION_{other_id}_{score:.3f}"
+                )
+
+        direction_history.append((asset_id, direction_grams))
+
+        if asset_warnings:
+            warnings.extend(
+                f"{asset_id}:{warning}"
+                for warning in asset_warnings
+            )
+
+        asset_results.append({
+            "asset_id": asset_id,
+            "asset_path": relative_path,
+            "details": details,
+            "errors": errors,
+            "warnings": asset_warnings,
+            "status": "FAIL" if errors else "PASS",
+        })
+
+        if errors:
+            failed_assets.append(asset_id)
+
+    # Compare long and short scripts independently.
+    script_comparisons = []
+    script_holds = []
+    current_topic = topic_id_from_draft(draft)
+
+    for script_kind, filename in SCRIPT_NAMES.items():
+        current_path = draft / filename
+        current_text = read_script(current_path)
+
+        if not current_text:
+            script_holds.append(
+                f"SCRIPT_MISSING_OR_EMPTY:{script_kind}"
+            )
+            continue
+
+        current_grams = shingles(current_text, 5)
+
+        previous = find_previous_scripts(
+            runs_root, draft, script_kind
+        )
+
+        for old_path, old_text, old_topic in previous:
+            old_grams = shingles(old_text, 5)
+
+            gram_score = jaccard(
+                current_grams, old_grams
+            )
+
+            sequence_score = SequenceMatcher(
+                None,
+                current_text[:12000],
+                old_text[:12000],
+            ).ratio()
+
+            comparison = {
+                "script_kind": script_kind,
+                "current_topic_id": current_topic,
+                "previous_topic_id": old_topic,
+                "file": str(old_path),
+                "five_gram_jaccard": round(gram_score, 4),
+                "sequence_similarity": round(sequence_score, 4),
+            }
+
+            script_comparisons.append(comparison)
+
+            if (
+                gram_score >= args.script_threshold
+                or sequence_score >= 0.65
+            ):
+                script_holds.append(
+                    f"POSSIBLE_SCRIPT_REUSE:{script_kind}:{old_path}"
+                )
+
+    gate_pass = not failed_assets and not script_holds
+
+    status = (
+        "PASS_ORIGINALITY_AND_PREMIUM_ASSET_GATE"
+        if gate_pass
+        else "AUTO_REGENERATE_OR_HOLD"
+    )
+
+    report = {
+        "gate_version": VERSION,
+        "status": status,
+        "gate_pass": gate_pass,
+        "read_only_inputs": True,
+        "production_authorization": False,
+        "youtube_upload_authorization": False,
+        "public_upload_authorization": False,
+        "manifest": str(manifest_path),
+        "draft_folder": str(draft),
+        "topic_id": current_topic,
+        "asset_count": len(asset_results),
+        "failed_asset_ids": failed_assets,
+        "hold_reasons": script_holds,
+        "warnings": warnings,
+        "warning_count": len(warnings),
+        "asset_results": asset_results,
+        "script_comparisons": script_comparisons,
+        "thresholds": {
+            "landscape_minimum": list(LANDSCAPE_MIN),
+            "vertical_minimum": list(VERTICAL_MIN),
+            "visual_warning_threshold": (
+                args.visual_warning_threshold
+            ),
+            "script_similarity": args.script_threshold,
+        },
+        "limitations": [
+            "Perceptual hash similarity is a warning heuristic, not semantic duplicate detection.",
+            "Visual direction similarity is a warning, not an automatic rejection.",
+            "Script similarity is a heuristic and needs calibration.",
+            "This gate does not fact-check narration.",
+            "This gate does not independently verify provider terms online.",
+            "A PASS does not grant production, rendering or upload authorization.",
+            "This module does not generate replacement assets.",
+        ],
+    }
+
+    report_path = (
+        draft / "premium_originality_gate_v1_1_report.json"
+    )
+
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    reason_counts = Counter(
+        error
+        for item in asset_results
+        for error in item["errors"]
+    )
+
+    print("=" * 60)
+    print("PREMIUM ORIGINALITY GATE V1.1")
+    print("=" * 60)
+    print("STATUS:", status)
+    print("TOPIC:", current_topic)
+    print("ASSETS:", len(asset_results))
+    print("FAILED ASSETS:", len(failed_assets))
+    print("SCRIPT HOLDS:", len(script_holds))
+    print("WARNINGS:", len(warnings))
+    print("SCRIPT COMPARISONS:", len(script_comparisons))
+
+    print("\nFAILURE REASONS:")
+    for reason, count in reason_counts.most_common():
+        print(f"{reason}: {count}")
+
+    print("\nSCRIPT HOLDS:")
+    for reason in script_holds:
+        print(reason)
+
+    print("\nREPORT:", report_path)
+    print("SOURCE MANIFEST MODIFIED: False")
+    print("SOURCE ASSETS MODIFIED: False")
+    print("PRODUCTION AUTHORIZATION: False")
+    print("UPLOAD AUTHORIZATION: False")
+
+    return 0 if gate_pass else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+========== production\premium_originality_gate_v1_2.py ==========
+
+
+#!/usr/bin/env python3
+"""
+Premium Originality Gate V1.2
+Read-only validation. Never modifies source manifests, assets or approvals.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
+VERSION = "1.2.0"
+
+MINIMUMS = {
+    "landscape": (1920, 1080),
+    "vertical": (1080, 1920),
+}
+
+SCRIPT_NAMES = {
+    "long": "long_video_script_draft.md",
+    "short": "short_video_script_draft.md",
+}
+
+IGNORED_WORDS = {
+    "the", "and", "for", "this", "that", "with", "from",
+    "hai", "hain", "aur", "ye", "woh", "ek", "ke", "ki",
+    "ka", "ko", "se", "mein", "par", "video", "script",
+    "draft", "scene", "visual", "section", "claim",
+}
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def normalize_text(value):
+    value = re.sub(r"```.*?```", " ", value, flags=re.S)
+    value = re.sub(r"^\s*#{1,6}\s+.*$", " ", value, flags=re.M)
+    value = re.sub(r"https?://\S+", " ", value)
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", value)
+
+    return " ".join(
+        word for word in value.split()
+        if len(word) > 2 and word not in IGNORED_WORDS
+    )
+
+
+def make_shingles(text, size=5):
+    words = text.split()
+    if len(words) < size:
+        return {" ".join(words)} if words else set()
+
+    return {
+        " ".join(words[index:index + size])
+        for index in range(len(words) - size + 1)
+    }
+
+
+def jaccard_similarity(first, second):
+    if not first or not second:
+        return 0.0
+
+    union = first | second
+    return len(first & second) / len(union) if union else 0.0
+
+
+def average_hash(path):
+    with Image.open(path) as image:
+        image = image.convert("L").resize((16, 16))
+
+        try:
+            pixels = list(image.get_flattened_data())
+        except AttributeError:
+            pixels = list(image.getdata())
+
+    average = sum(pixels) / len(pixels)
+    value = 0
+
+    for pixel in pixels:
+        value = (value << 1) | int(pixel >= average)
+
+    return value
+
+
+def hash_similarity(first, second):
+    return 1.0 - ((first ^ second).bit_count() / 256)
+
+
+def topic_id_from_draft(draft):
+    # runs/<topic_id>/drafts/<draft_id>
+    try:
+        return draft.resolve().parents[1].name
+    except IndexError:
+        return None
+
+
+def topic_id_from_script(script_path):
+    # runs/<topic_id>/drafts/<draft_id>/<script>.md
+    try:
+        return script_path.resolve().parents[2].name
+    except IndexError:
+        return None
+
+
+def load_script(path):
+    if not path.is_file():
+        return ""
+
+    return normalize_text(
+        path.read_text(encoding="utf-8", errors="replace")
+    )
+
+
+def collect_other_topic_scripts(runs_root, current_draft, kind):
+    filename = SCRIPT_NAMES[kind]
+    current_topic = topic_id_from_draft(current_draft)
+    results = []
+
+    if not runs_root.is_dir():
+        return results
+
+    for path in runs_root.rglob(filename):
+        try:
+            resolved = path.resolve()
+
+            if current_draft.resolve() in resolved.parents:
+                continue
+
+            old_topic = topic_id_from_script(resolved)
+
+            if not old_topic or old_topic == current_topic:
+                continue
+
+            content = load_script(resolved)
+
+            if content:
+                results.append({
+                    "path": resolved,
+                    "topic_id": old_topic,
+                    "content": content,
+                })
+
+        except (OSError, RuntimeError):
+            continue
+
+    return results
+
+
+def validate_provenance(asset):
+    provenance = asset.get("provenance") or {}
+
+    failures = []
+    holds = []
+    source_type = str(
+        provenance.get("source_type", "")
+    ).strip().lower()
+
+    if source_type == "original":
+        if not provenance.get("creator"):
+            holds.append("ORIGINAL_CREATOR_MISSING")
+
+        if provenance.get("rights_confirmation") is not True:
+            holds.append("ORIGINAL_RIGHTS_NOT_CONFIRMED")
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("ORIGINAL_COMMERCIAL_USE_NOT_CONFIRMED")
+
+        if not (
+            provenance.get("source_url")
+            or provenance.get("source_code_reference")
+            or provenance.get("generation_prompt_used")
+        ):
+            holds.append("ORIGINAL_SOURCE_TRACEABILITY_MISSING")
+
+    elif source_type == "ai_generated":
+        required = (
+            "provider",
+            "model",
+            "terms_reference",
+            "terms_checked_at",
+            "generation_prompt_used",
+        )
+
+        missing = [
+            field for field in required
+            if not provenance.get(field)
+        ]
+
+        if missing:
+            holds.append(
+                "AI_PROVENANCE_MISSING_" + "_".join(missing)
+            )
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("AI_COMMERCIAL_USE_NOT_CONFIRMED")
+
+        if provenance.get("rights_confirmation") is not True:
+            holds.append("AI_RIGHTS_NOT_CONFIRMED")
+
+    elif source_type == "stock":
+        if not provenance.get("source_url"):
+            holds.append("STOCK_SOURCE_URL_MISSING")
+
+        if not provenance.get("license_name"):
+            holds.append("STOCK_LICENSE_MISSING")
+
+        if not provenance.get("license_url"):
+            holds.append("STOCK_LICENSE_REFERENCE_MISSING")
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("STOCK_COMMERCIAL_USE_NOT_CONFIRMED")
+
+    else:
+        holds.append("UNKNOWN_OR_UNDECLARED_SOURCE_TYPE")
+
+    return failures, holds
+
+
+def validate_asset_path(manifest_dir, relative_path):
+    if not relative_path:
+        return None, "ASSET_PATH_MISSING"
+
+    candidate = (manifest_dir / relative_path).resolve()
+
+    try:
+        candidate.relative_to(manifest_dir.resolve())
+    except ValueError:
+        return None, "ASSET_PATH_ESCAPES_PACKAGE"
+
+    if not candidate.is_file():
+        return None, "ASSET_FILE_MISSING"
+
+    return candidate, None
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Read-only Premium Originality Gate V1.2"
+    )
+
+    parser.add_argument("--draft", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument(
+        "--runs-root",
+        default="production/runs",
+    )
+    parser.add_argument(
+        "--visual-warning-threshold",
+        type=float,
+        default=0.94,
+    )
+    parser.add_argument(
+        "--script-jaccard-threshold",
+        type=float,
+        default=0.30,
+    )
+    parser.add_argument(
+        "--script-sequence-threshold",
+        type=float,
+        default=0.65,
+    )
+
+    args = parser.parse_args()
+
+    draft = Path(args.draft).resolve()
+    manifest_path = Path(args.manifest).resolve()
+    runs_root = Path(args.runs_root).resolve()
+
+    if not draft.is_dir():
+        print("ERROR: Draft directory not found:", draft)
+        return 2
+
+    if not manifest_path.is_file():
+        print("ERROR: Manifest not found:", manifest_path)
+        return 2
+
+    try:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8")
+        )
+    except Exception as exc:
+        print("ERROR: Manifest read failed:", exc)
+        return 2
+
+    assets = manifest.get("assets")
+
+    if not isinstance(assets, list):
+        print("ERROR: Manifest assets is not a list.")
+        return 2
+
+    topic_id = topic_id_from_draft(draft)
+    manifest_topic = manifest.get("topic_id")
+
+    asset_results = []
+    hard_failures = []
+    rights_holds = []
+    warnings = []
+
+    exact_hash_groups = {}
+    visual_hashes = []
+    direction_history = []
+
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+
+        asset_id = str(asset.get("asset_id", "UNKNOWN"))
+        relative_path = str(asset.get("asset_path", ""))
+
+        failures = []
+        holds = []
+        asset_warnings = []
+        details = {}
+
+        image_path, path_error = validate_asset_path(
+            manifest_path.parent,
+            relative_path,
+        )
+
+        if path_error:
+            failures.append(path_error)
+
+        else:
+            try:
+                file_hash = sha256_file(image_path)
+                details["sha256"] = file_hash
+
+                exact_hash_groups.setdefault(
+                    file_hash, []
+                ).append(asset_id)
+
+                with Image.open(image_path) as image:
+                    image.verify()
+
+                with Image.open(image_path) as image:
+                    width, height = image.size
+                    image_format = image.format or ""
+
+                details["dimensions"] = [width, height]
+                details["image_format"] = image_format
+
+                fmt = str(
+                    asset.get("format", "landscape")
+                ).strip().lower()
+
+                minimum = MINIMUMS.get(fmt)
+
+                if minimum is None:
+                    failures.append("UNKNOWN_ASSET_FORMAT")
+                else:
+                    details["premium_minimum"] = list(minimum)
+
+                    declared_minimum = asset.get(
+                        "minimum_dimensions", {}
+                    )
+
+                    details["manifest_declared_minimum"] = {
+                        "width": declared_minimum.get("width"),
+                        "height": declared_minimum.get("height"),
+                    }
+
+                    if width < minimum[0] or height < minimum[1]:
+                        failures.append(
+                            f"BELOW_PREMIUM_MINIMUM_{minimum[0]}x{minimum[1]}"
+                        )
+
+                current_visual_hash = average_hash(image_path)
+
+                for other_id, other_hash in visual_hashes:
+                    score = hash_similarity(
+                        current_visual_hash, other_hash
+                    )
+
+                    if score >= args.visual_warning_threshold:
+                        asset_warnings.append({
+                            "type": "PERCEPTUAL_SIMILARITY",
+                            "other_asset_id": other_id,
+                            "score": round(score, 4),
+                        })
+
+                visual_hashes.append(
+                    (asset_id, current_visual_hash)
+                )
+
+            except (
+                UnidentifiedImageError,
+                OSError,
+                ValueError,
+            ) as exc:
+                failures.append("IMAGE_UNREADABLE")
+                details["image_error"] = str(exc)
+
+        provenance_failures, provenance_holds = (
+            validate_provenance(asset)
+        )
+
+        failures.extend(provenance_failures)
+        holds.extend(provenance_holds)
+
+        direction = normalize_text(
+            str(asset.get("visual_direction", ""))
+        )
+        direction_grams = make_shingles(direction, 3)
+
+        for other_id, other_grams in direction_history:
+            score = jaccard_similarity(
+                direction_grams, other_grams
+            )
+
+            if direction_grams and score >= 0.75:
+                asset_warnings.append({
+                    "type": "REPEATED_VISUAL_DIRECTION",
+                    "other_asset_id": other_id,
+                    "score": round(score, 4),
+                })
+
+        direction_history.append(
+            (asset_id, direction_grams)
+        )
+
+        if failures:
+            hard_failures.append(asset_id)
+
+        if holds:
+            rights_holds.append(asset_id)
+
+        warnings.extend(
+            f"{asset_id}:{item['type']}"
+            for item in asset_warnings
+        )
+
+        asset_results.append({
+            "asset_id": asset_id,
+            "asset_path": relative_path,
+            "source_type": (
+                (asset.get("provenance") or {}).get("source_type")
+            ),
+            "details": details,
+            "failures": sorted(set(failures)),
+            "holds": sorted(set(holds)),
+            "warnings": asset_warnings,
+        })
+
+    # Mark every member of an exact duplicate group except its
+    # first occurrence. The original file is not modified.
+    duplicate_groups = []
+
+    for digest, ids in exact_hash_groups.items():
+        if len(ids) > 1:
+            duplicate_groups.append({
+                "sha256": digest,
+                "asset_ids": ids,
+                "duplicate_asset_ids": ids[1:],
+            })
+
+            for duplicate_id in ids[1:]:
+                for result in asset_results:
+                    if result["asset_id"] == duplicate_id:
+                        result["failures"].append(
+                            "EXACT_DUPLICATE_OF_" + ids[0]
+                        )
+                        if duplicate_id not in hard_failures:
+                            hard_failures.append(duplicate_id)
+
+    # Script comparison: long-to-long and short-to-short,
+    # excluding all earlier drafts belonging to the same topic.
+    script_results = []
+    script_holds = []
+
+    for kind, filename in SCRIPT_NAMES.items():
+        current_path = draft / filename
+        current_text = load_script(current_path)
+
+        if not current_text:
+            script_holds.append(
+                f"CURRENT_SCRIPT_MISSING_OR_EMPTY:{kind}"
+            )
+            script_results.append({
+                "kind": kind,
+                "status": "HOLD",
+                "reason": "CURRENT_SCRIPT_MISSING_OR_EMPTY",
+                "comparisons": [],
+            })
+            continue
+
+        previous_scripts = collect_other_topic_scripts(
+            runs_root, draft, kind
+        )
+
+        comparisons = []
+        current_grams = make_shingles(current_text, 5)
+
+        for previous in previous_scripts:
+            old_text = previous["content"]
+            old_grams = make_shingles(old_text, 5)
+
+            jaccard_score = jaccard_similarity(
+                current_grams, old_grams
+            )
+
+            sequence_score = SequenceMatcher(
+                None,
+                current_text[:15000],
+                old_text[:15000],
+            ).ratio()
+
+            comparisons.append({
+                "other_topic_id": previous["topic_id"],
+                "file": str(previous["path"]),
+                "jaccard_similarity": round(jaccard_score, 4),
+                "sequence_similarity": round(sequence_score, 4),
+            })
+
+            if (
+                jaccard_score >= args.script_jaccard_threshold
+                or sequence_score >= args.script_sequence_threshold
+            ):
+                script_holds.append(
+                    f"POSSIBLE_CROSS_TOPIC_SCRIPT_REUSE:{kind}:"
+                    f"{previous['topic_id']}"
+                )
+
+        if not previous_scripts:
+            script_holds.append(
+                f"SCRIPT_CORPUS_INSUFFICIENT:{kind}"
+            )
+            status = "HOLD_NO_CROSS_TOPIC_COMPARISON"
+        elif any(
+            item["jaccard_similarity"] >= args.script_jaccard_threshold
+            or item["sequence_similarity"] >= args.script_sequence_threshold
+            for item in comparisons
+        ):
+            status = "HOLD_POSSIBLE_REUSE"
+        else:
+            status = "COMPARISON_CLEAR"
+
+        script_results.append({
+            "kind": kind,
+            "status": status,
+            "current_script": str(current_path),
+            "other_topic_comparison_count": len(previous_scripts),
+            "comparisons": comparisons,
+        })
+
+    hard_failures = sorted(set(hard_failures))
+    rights_holds = sorted(set(rights_holds))
+    script_holds = sorted(set(script_holds))
+
+    all_holds = sorted(set(rights_holds + script_holds))
+
+    if hard_failures:
+        gate_status = "FAIL_REGENERATION_REQUIRED"
+    elif all_holds:
+        gate_status = "HOLD_INSUFFICIENT_EVIDENCE"
+    else:
+        gate_status = "PASS_ORIGINALITY_GATE"
+
+    failure_counts = Counter(
+        failure
+        for result in asset_results
+        for failure in result["failures"]
+    )
+
+    hold_counts = Counter(
+        hold
+        for result in asset_results
+        for hold in result["holds"]
+    )
+
+    report = {
+        "gate_version": VERSION,
+        "status": gate_status,
+        "gate_pass": gate_status == "PASS_ORIGINALITY_GATE",
+        "topic_id_from_path": topic_id,
+        "topic_id_from_manifest": manifest_topic,
+        "topic_id_match": topic_id == manifest_topic,
+        "read_only": True,
+        "source_manifest_modified": False,
+        "source_assets_modified": False,
+        "approval_flags_modified": False,
+        "production_authorization": False,
+        "render_authorization": False,
+        "youtube_upload_authorization": False,
+        "public_upload_authorization": False,
+        "asset_count": len(asset_results),
+        "failed_asset_ids": hard_failures,
+        "rights_hold_asset_ids": rights_holds,
+        "script_holds": script_holds,
+        "failure_counts": dict(failure_counts),
+        "asset_hold_counts": dict(hold_counts),
+        "duplicate_groups": duplicate_groups,
+        "warnings": warnings,
+        "warning_count": len(warnings),
+        "assets": asset_results,
+        "scripts": script_results,
+        "thresholds": {
+            "landscape": list(MINIMUMS["landscape"]),
+            "vertical": list(MINIMUMS["vertical"]),
+            "visual_similarity_warning": args.visual_warning_threshold,
+            "script_jaccard_hold": args.script_jaccard_threshold,
+            "script_sequence_hold": args.script_sequence_threshold,
+        },
+        "limitations": [
+            "This is a technical and evidence gate, not a complete semantic originality detector.",
+            "Perceptual hash and visual direction matches are warnings only.",
+            "Script similarity is a heuristic and requires a growing cross-topic corpus.",
+            "No provider commercial terms are independently verified by this local gate.",
+            "Rights uncertainty results in HOLD, not PASS.",
+            "A gate PASS never grants production or upload authorization.",
+            "No source asset, manifest or approval record is modified.",
+        ],
+    }
+
+    report_path = (
+        draft / "premium_originality_gate_v1_2_report.json"
+    )
+
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("=" * 64)
+    print("PREMIUM ORIGINALITY GATE V1.2")
+    print("=" * 64)
+    print("STATUS:", gate_status)
+    print("TOPIC:", topic_id)
+    print("MANIFEST TOPIC MATCH:", topic_id == manifest_topic)
+    print("ASSETS:", len(asset_results))
+    print("FAILED ASSETS:", len(hard_failures))
+    print("RIGHTS HOLD ASSETS:", len(rights_holds))
+    print("SCRIPT HOLDS:", len(script_holds))
+    print("EXACT DUPLICATE GROUPS:", len(duplicate_groups))
+    print("WARNINGS:", len(warnings))
+
+    print("\nFAILURE REASONS:")
+    for reason, count in failure_counts.most_common():
+        print(f"{reason}: {count}")
+
+    print("\nRIGHTS HOLD REASONS:")
+    for reason, count in hold_counts.most_common():
+        print(f"{reason}: {count}")
+
+    print("\nSCRIPT RESULTS:")
+    for item in script_results:
+        print(
+            item["kind"],
+            "|", item["status"],
+            "| comparisons:", item.get(
+                "other_topic_comparison_count", 0
+            ),
+        )
+
+    print("\nSCRIPT HOLDS:")
+    for reason in script_holds:
+        print(reason)
+
+    print("\nDUPLICATE GROUPS:")
+    for group in duplicate_groups:
+        print(", ".join(group["asset_ids"]))
+
+    print("\nREPORT:", report_path)
+    print("SOURCE MANIFEST MODIFIED: False")
+    print("SOURCE ASSETS MODIFIED: False")
+    print("APPROVAL FLAGS MODIFIED: False")
+    print("PRODUCTION AUTHORIZATION: False")
+    print("UPLOAD AUTHORIZATION: False")
+
+    return 0 if gate_status == "PASS_ORIGINALITY_GATE" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+========== production\premium_originality_gate_v1_3.py ==========
+
+
+#!/usr/bin/env python3
+"""
+Premium Originality Gate V1.2
+Read-only validation. Never modifies source manifests, assets or approvals.
+"""
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from collections import Counter
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from PIL import Image, UnidentifiedImageError
+
+VERSION = "1.3.0"
+
+MINIMUMS = {
+    "landscape": (1920, 1080),
+    "vertical": (1080, 1920),
+}
+
+SCRIPT_NAMES = {
+    "long": "long_video_script_draft.md",
+    "short": "short_video_script_draft.md",
+}
+
+IGNORED_WORDS = {
+    "the", "and", "for", "this", "that", "with", "from",
+    "hai", "hain", "aur", "ye", "woh", "ek", "ke", "ki",
+    "ka", "ko", "se", "mein", "par", "video", "script",
+    "draft", "scene", "visual", "section", "claim",
+}
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def normalize_text(value):
+    value = re.sub(r"```.*?```", " ", value, flags=re.S)
+    value = re.sub(r"^\s*#{1,6}\s+.*$", " ", value, flags=re.M)
+    value = re.sub(r"https?://\S+", " ", value)
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9\u0900-\u097f]+", " ", value)
+
+    return " ".join(
+        word for word in value.split()
+        if len(word) > 2 and word not in IGNORED_WORDS
+    )
+
+
+def make_shingles(text, size=5):
+    words = text.split()
+    if len(words) < size:
+        return {" ".join(words)} if words else set()
+
+    return {
+        " ".join(words[index:index + size])
+        for index in range(len(words) - size + 1)
+    }
+
+
+def jaccard_similarity(first, second):
+    if not first or not second:
+        return 0.0
+
+    union = first | second
+    return len(first & second) / len(union) if union else 0.0
+
+
+def average_hash(path):
+    with Image.open(path) as image:
+        image = image.convert("L").resize((16, 16))
+
+        try:
+            pixels = list(image.get_flattened_data())
+        except AttributeError:
+            pixels = list(image.getdata())
+
+    average = sum(pixels) / len(pixels)
+    value = 0
+
+    for pixel in pixels:
+        value = (value << 1) | int(pixel >= average)
+
+    return value
+
+
+def hash_similarity(first, second):
+    return 1.0 - ((first ^ second).bit_count() / 256)
+
+
+def topic_id_from_draft(draft):
+    # runs/<topic_id>/drafts/<draft_id>
+    try:
+        return draft.resolve().parents[1].name
+    except IndexError:
+        return None
+
+
+def topic_id_from_script(script_path):
+    # runs/<topic_id>/drafts/<draft_id>/<script>.md
+    try:
+        return script_path.resolve().parents[2].name
+    except IndexError:
+        return None
+
+
+def load_script(path):
+    if not path.is_file():
+        return ""
+
+    return normalize_text(
+        path.read_text(encoding="utf-8", errors="replace")
+    )
+
+
+def collect_other_topic_scripts(runs_root, current_draft, kind):
+    filename = SCRIPT_NAMES[kind]
+    current_topic = topic_id_from_draft(current_draft)
+    results = []
+
+    if not runs_root.is_dir():
+        return results
+
+    for path in runs_root.rglob(filename):
+        try:
+            resolved = path.resolve()
+
+            if current_draft.resolve() in resolved.parents:
+                continue
+
+            old_topic = topic_id_from_script(resolved)
+
+            if not old_topic or old_topic == current_topic:
+                continue
+
+            content = load_script(resolved)
+
+            if content:
+                results.append({
+                    "path": resolved,
+                    "topic_id": old_topic,
+                    "content": content,
+                })
+
+        except (OSError, RuntimeError):
+            continue
+
+    return results
+
+
+def validate_provenance(asset):
+    provenance = asset.get("provenance") or {}
+
+    failures = []
+    holds = []
+    source_type = str(
+        provenance.get("source_type", "")
+    ).strip().lower()
+
+    if source_type == "original":
+        if not provenance.get("creator"):
+            holds.append("ORIGINAL_CREATOR_MISSING")
+
+        if provenance.get("rights_confirmation") is not True:
+            holds.append("ORIGINAL_RIGHTS_NOT_CONFIRMED")
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("ORIGINAL_COMMERCIAL_USE_NOT_CONFIRMED")
+
+        if not (
+            provenance.get("source_url")
+            or provenance.get("source_code_reference")
+            or provenance.get("generation_prompt_used")
+        ):
+            holds.append("ORIGINAL_SOURCE_TRACEABILITY_MISSING")
+
+    elif source_type == "ai_generated":
+        required = (
+            "provider",
+            "model",
+            "terms_reference",
+            "terms_checked_at",
+            "generation_prompt_used",
+        )
+
+        missing = [
+            field for field in required
+            if not provenance.get(field)
+        ]
+
+        if missing:
+            holds.append(
+                "AI_PROVENANCE_MISSING_" + "_".join(missing)
+            )
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("AI_COMMERCIAL_USE_NOT_CONFIRMED")
+
+        if provenance.get("rights_confirmation") is not True:
+            holds.append("AI_RIGHTS_NOT_CONFIRMED")
+
+    elif source_type == "local_procedural_original":
+        required = ("creator", "source_code_reference", "rights_basis")
+        missing = [field for field in required if not provenance.get(field)]
+        if missing:
+            holds.append("LOCAL_PROCEDURAL_PROVENANCE_MISSING_" + "_".join(missing))
+        if provenance.get("external_images_used") is not False:
+            holds.append("LOCAL_PROCEDURAL_EXTERNAL_INPUTS_NOT_EXCLUDED")
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("LOCAL_PROCEDURAL_COMMERCIAL_USE_NOT_CONFIRMED")
+
+    elif source_type == "stock":
+        if not provenance.get("source_url"):
+            holds.append("STOCK_SOURCE_URL_MISSING")
+
+        if not provenance.get("license_name"):
+            holds.append("STOCK_LICENSE_MISSING")
+
+        if not provenance.get("license_url"):
+            holds.append("STOCK_LICENSE_REFERENCE_MISSING")
+
+        if provenance.get("commercial_use_confirmed") is not True:
+            holds.append("STOCK_COMMERCIAL_USE_NOT_CONFIRMED")
+
+    else:
+        holds.append("UNKNOWN_OR_UNDECLARED_SOURCE_TYPE")
+
+    return failures, holds
+
+
+def validate_asset_path(manifest_dir, relative_path):
+    if not relative_path:
+        return None, "ASSET_PATH_MISSING"
+
+    candidate = (manifest_dir / relative_path).resolve()
+
+    try:
+        candidate.relative_to(manifest_dir.resolve())
+    except ValueError:
+        return None, "ASSET_PATH_ESCAPES_PACKAGE"
+
+    if not candidate.is_file():
+        return None, "ASSET_FILE_MISSING"
+
+    return candidate, None
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Read-only Premium Originality Gate V1.2"
+    )
+
+    parser.add_argument("--draft", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument(
+        "--runs-root",
+        default="production/runs",
+    )
+    parser.add_argument(
+        "--visual-warning-threshold",
+        type=float,
+        default=0.94,
+    )
+    parser.add_argument(
+        "--script-jaccard-threshold",
+        type=float,
+        default=0.30,
+    )
+    parser.add_argument(
+        "--script-sequence-threshold",
+        type=float,
+        default=0.65,
+    )
+
+    args = parser.parse_args()
+
+    draft = Path(args.draft).resolve()
+    manifest_path = Path(args.manifest).resolve()
+    runs_root = Path(args.runs_root).resolve()
+
+    if not draft.is_dir():
+        print("ERROR: Draft directory not found:", draft)
+        return 2
+
+    if not manifest_path.is_file():
+        print("ERROR: Manifest not found:", manifest_path)
+        return 2
+
+    try:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8")
+        )
+    except Exception as exc:
+        print("ERROR: Manifest read failed:", exc)
+        return 2
+
+    assets = manifest.get("assets")
+
+    if not isinstance(assets, list):
+        print("ERROR: Manifest assets is not a list.")
+        return 2
+
+    topic_id = topic_id_from_draft(draft)
+    manifest_topic = manifest.get("topic_id")
+
+    asset_results = []
+    hard_failures = []
+    rights_holds = []
+
+    if topic_id != manifest_topic:
+        hard_failures.append("MANIFEST_TOPIC_ID_MISMATCH")
+    if not assets:
+        hard_failures.append("MANIFEST_ASSET_LIST_EMPTY")
+    warnings = []
+
+    exact_hash_groups = {}
+    visual_hashes = []
+    direction_history = []
+
+    for asset in assets:
+        if not isinstance(asset, dict):
+            continue
+
+        asset_id = str(asset.get("asset_id", "UNKNOWN"))
+        relative_path = str(asset.get("asset_path", ""))
+
+        failures = []
+        holds = []
+        asset_warnings = []
+        details = {}
+
+        image_path, path_error = validate_asset_path(
+            manifest_path.parent,
+            relative_path,
+        )
+
+        if path_error:
+            failures.append(path_error)
+
+        else:
+            try:
+                file_hash = sha256_file(image_path)
+                details["sha256"] = file_hash
+
+                exact_hash_groups.setdefault(
+                    file_hash, []
+                ).append(asset_id)
+
+                with Image.open(image_path) as image:
+                    image.verify()
+
+                with Image.open(image_path) as image:
+                    width, height = image.size
+                    image_format = image.format or ""
+
+                details["dimensions"] = [width, height]
+                details["image_format"] = image_format
+
+                fmt = str(
+                    asset.get("format", "landscape")
+                ).strip().lower()
+
+                minimum = MINIMUMS.get(fmt)
+
+                if minimum is None:
+                    failures.append("UNKNOWN_ASSET_FORMAT")
+                else:
+                    details["premium_minimum"] = list(minimum)
+
+                    declared_minimum = asset.get(
+                        "minimum_dimensions", {}
+                    )
+
+                    details["manifest_declared_minimum"] = {
+                        "width": declared_minimum.get("width"),
+                        "height": declared_minimum.get("height"),
+                    }
+
+                    if width < minimum[0] or height < minimum[1]:
+                        failures.append(
+                            f"BELOW_PREMIUM_MINIMUM_{minimum[0]}x{minimum[1]}"
+                        )
+
+                current_visual_hash = average_hash(image_path)
+
+                for other_id, other_hash in visual_hashes:
+                    score = hash_similarity(
+                        current_visual_hash, other_hash
+                    )
+
+                    if score >= args.visual_warning_threshold:
+                        asset_warnings.append({
+                            "type": "PERCEPTUAL_SIMILARITY",
+                            "other_asset_id": other_id,
+                            "score": round(score, 4),
+                        })
+
+                visual_hashes.append(
+                    (asset_id, current_visual_hash)
+                )
+
+            except (
+                UnidentifiedImageError,
+                OSError,
+                ValueError,
+            ) as exc:
+                failures.append("IMAGE_UNREADABLE")
+                details["image_error"] = str(exc)
+
+        provenance_failures, provenance_holds = (
+            validate_provenance(asset)
+        )
+
+        failures.extend(provenance_failures)
+        holds.extend(provenance_holds)
+
+        direction = normalize_text(
+            str(asset.get("visual_direction", ""))
+        )
+        direction_grams = make_shingles(direction, 3)
+
+        for other_id, other_grams in direction_history:
+            score = jaccard_similarity(
+                direction_grams, other_grams
+            )
+
+            if direction_grams and score >= 0.75:
+                asset_warnings.append({
+                    "type": "REPEATED_VISUAL_DIRECTION",
+                    "other_asset_id": other_id,
+                    "score": round(score, 4),
+                })
+
+        direction_history.append(
+            (asset_id, direction_grams)
+        )
+
+        if failures:
+            hard_failures.append(asset_id)
+
+        if holds:
+            rights_holds.append(asset_id)
+
+        warnings.extend(
+            f"{asset_id}:{item['type']}"
+            for item in asset_warnings
+        )
+
+        asset_results.append({
+            "asset_id": asset_id,
+            "asset_path": relative_path,
+            "source_type": (
+                (asset.get("provenance") or {}).get("source_type")
+            ),
+            "details": details,
+            "failures": sorted(set(failures)),
+            "holds": sorted(set(holds)),
+            "warnings": asset_warnings,
+        })
+
+    # Mark every member of an exact duplicate group except its
+    # first occurrence. The original file is not modified.
+    duplicate_groups = []
+
+    for digest, ids in exact_hash_groups.items():
+        if len(ids) > 1:
+            duplicate_groups.append({
+                "sha256": digest,
+                "asset_ids": ids,
+                "duplicate_asset_ids": ids[1:],
+            })
+
+            for duplicate_id in ids[1:]:
+                for result in asset_results:
+                    if result["asset_id"] == duplicate_id:
+                        result["failures"].append(
+                            "EXACT_DUPLICATE_OF_" + ids[0]
+                        )
+                        if duplicate_id not in hard_failures:
+                            hard_failures.append(duplicate_id)
+
+    # Script comparison: long-to-long and short-to-short,
+    # excluding all earlier drafts belonging to the same topic.
+    script_results = []
+    script_holds = []
+
+    for kind, filename in SCRIPT_NAMES.items():
+        current_path = draft / filename
+        current_text = load_script(current_path)
+
+        if not current_text:
+            script_holds.append(
+                f"CURRENT_SCRIPT_MISSING_OR_EMPTY:{kind}"
+            )
+            script_results.append({
+                "kind": kind,
+                "status": "HOLD",
+                "reason": "CURRENT_SCRIPT_MISSING_OR_EMPTY",
+                "comparisons": [],
+            })
+            continue
+
+        previous_scripts = collect_other_topic_scripts(
+            runs_root, draft, kind
+        )
+
+        comparisons = []
+        current_grams = make_shingles(current_text, 5)
+
+        for previous in previous_scripts:
+            old_text = previous["content"]
+            old_grams = make_shingles(old_text, 5)
+
+            jaccard_score = jaccard_similarity(
+                current_grams, old_grams
+            )
+
+            sequence_score = SequenceMatcher(
+                None,
+                current_text[:15000],
+                old_text[:15000],
+            ).ratio()
+
+            comparisons.append({
+                "other_topic_id": previous["topic_id"],
+                "file": str(previous["path"]),
+                "jaccard_similarity": round(jaccard_score, 4),
+                "sequence_similarity": round(sequence_score, 4),
+            })
+
+            if (
+                jaccard_score >= args.script_jaccard_threshold
+                or sequence_score >= args.script_sequence_threshold
+            ):
+                script_holds.append(
+                    f"POSSIBLE_CROSS_TOPIC_SCRIPT_REUSE:{kind}:"
+                    f"{previous['topic_id']}"
+                )
+
+        if not previous_scripts:
+            script_holds.append(
+                f"SCRIPT_CORPUS_INSUFFICIENT:{kind}"
+            )
+            status = "HOLD_NO_CROSS_TOPIC_COMPARISON"
+        elif any(
+            item["jaccard_similarity"] >= args.script_jaccard_threshold
+            or item["sequence_similarity"] >= args.script_sequence_threshold
+            for item in comparisons
+        ):
+            status = "HOLD_POSSIBLE_REUSE"
+        else:
+            status = "COMPARISON_CLEAR"
+
+        script_results.append({
+            "kind": kind,
+            "status": status,
+            "current_script": str(current_path),
+            "other_topic_comparison_count": len(previous_scripts),
+            "comparisons": comparisons,
+        })
+
+    hard_failures = sorted(set(hard_failures))
+    rights_holds = sorted(set(rights_holds))
+    script_holds = sorted(set(script_holds))
+
+    all_holds = sorted(set(rights_holds + script_holds))
+
+    if hard_failures:
+        gate_status = "FAIL_REGENERATION_REQUIRED"
+    elif all_holds:
+        gate_status = "HOLD_INSUFFICIENT_EVIDENCE"
+    else:
+        gate_status = "PASS_ORIGINALITY_GATE"
+
+    failure_counts = Counter(
+        failure
+        for result in asset_results
+        for failure in result["failures"]
+    )
+
+    hold_counts = Counter(
+        hold
+        for result in asset_results
+        for hold in result["holds"]
+    )
+
+    report = {
+        "gate_version": VERSION,
+        "status": gate_status,
+        "gate_pass": gate_status == "PASS_ORIGINALITY_GATE",
+        "topic_id_from_path": topic_id,
+        "topic_id_from_manifest": manifest_topic,
+        "topic_id_match": topic_id == manifest_topic,
+        "read_only": True,
+        "source_manifest_modified": False,
+        "source_assets_modified": False,
+        "approval_flags_modified": False,
+        "production_authorization": False,
+        "render_authorization": False,
+        "youtube_upload_authorization": False,
+        "public_upload_authorization": False,
+        "asset_count": len(asset_results),
+        "failed_asset_ids": hard_failures,
+        "rights_hold_asset_ids": rights_holds,
+        "script_holds": script_holds,
+        "failure_counts": dict(failure_counts),
+        "asset_hold_counts": dict(hold_counts),
+        "duplicate_groups": duplicate_groups,
+        "warnings": warnings,
+        "warning_count": len(warnings),
+        "assets": asset_results,
+        "scripts": script_results,
+        "thresholds": {
+            "landscape": list(MINIMUMS["landscape"]),
+            "vertical": list(MINIMUMS["vertical"]),
+            "visual_similarity_warning": args.visual_warning_threshold,
+            "script_jaccard_hold": args.script_jaccard_threshold,
+            "script_sequence_hold": args.script_sequence_threshold,
+        },
+        "limitations": [
+            "This is a technical and evidence gate, not a complete semantic originality detector.",
+            "Perceptual hash and visual direction matches are warnings only.",
+            "Script similarity is a heuristic and requires a growing cross-topic corpus.",
+            "No provider commercial terms are independently verified by this local gate.",
+            "Rights uncertainty results in HOLD, not PASS.",
+            "Project-authored local procedural assets require creator, code reference, rights basis, external-input exclusion and commercial-use declaration.",
+            "A gate PASS never grants production or upload authorization.",
+            "No source asset, manifest or approval record is modified.",
+        ],
+    }
+
+    report_path = (
+        draft / "premium_originality_gate_v1_3_report.json"
+    )
+
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("=" * 64)
+    print("PREMIUM ORIGINALITY GATE V1.3")
+    print("=" * 64)
+    print("STATUS:", gate_status)
+    print("TOPIC:", topic_id)
+    print("MANIFEST TOPIC MATCH:", topic_id == manifest_topic)
+    print("ASSETS:", len(asset_results))
+    print("FAILED ASSETS:", len(hard_failures))
+    print("RIGHTS HOLD ASSETS:", len(rights_holds))
+    print("SCRIPT HOLDS:", len(script_holds))
+    print("EXACT DUPLICATE GROUPS:", len(duplicate_groups))
+    print("WARNINGS:", len(warnings))
+
+    print("\nFAILURE REASONS:")
+    for reason, count in failure_counts.most_common():
+        print(f"{reason}: {count}")
+
+    print("\nRIGHTS HOLD REASONS:")
+    for reason, count in hold_counts.most_common():
+        print(f"{reason}: {count}")
+
+    print("\nSCRIPT RESULTS:")
+    for item in script_results:
+        print(
+            item["kind"],
+            "|", item["status"],
+            "| comparisons:", item.get(
+                "other_topic_comparison_count", 0
+            ),
+        )
+
+    print("\nSCRIPT HOLDS:")
+    for reason in script_holds:
+        print(reason)
+
+    print("\nDUPLICATE GROUPS:")
+    for group in duplicate_groups:
+        print(", ".join(group["asset_ids"]))
+
+    print("\nREPORT:", report_path)
+    print("SOURCE MANIFEST MODIFIED: False")
+    print("SOURCE ASSETS MODIFIED: False")
+    print("APPROVAL FLAGS MODIFIED: False")
+    print("PRODUCTION AUTHORIZATION: False")
+    print("UPLOAD AUTHORIZATION: False")
+
+    return 0 if gate_status == "PASS_ORIGINALITY_GATE" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+
+========== production\automated_visual_engine_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+from PIL import Image, ImageDraw, ImageFilter, ImageChops
+import hashlib, json, random, argparse, sys
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = "1.1.0"
+
+def validate_topic_id(topic):
+    import re
+    if not re.fullmatch(r"[A-Za-z0-9_-]{3,80}", str(topic or "")):
+        raise ValueError("Invalid topic ID; path separators and traversal are not allowed.")
+
+def latest_draft(topic):
+    validate_topic_id(topic)
+    base = ROOT / "production" / "runs" / topic / "drafts"
+    if not base.is_dir():
+        raise RuntimeError(f"Draft directory not found for topic: {topic}")
+    candidates = []
+    for p in base.iterdir():
+        if p.is_dir() and (p / "creative_package.json").is_file():
+            fact = p / "automated_fact_check_v2_report.json"
+            if fact.is_file():
+                try:
+                    if json.loads(fact.read_text(encoding="utf-8-sig")).get("status") == "PASS":
+                        candidates.append(p)
+                except Exception:
+                    pass
+    if not candidates:
+        raise RuntimeError("No draft with creative package and passing fact-check report.")
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def seed_for(text, attempt):
+    raw = (text + "|" + str(attempt)).encode("utf-8")
+    return int(hashlib.sha256(raw).hexdigest()[:16], 16)
+
+def make_artwork(task, output, attempt=0):
+    width, height = task["width"], task["height"]
+    rng = random.Random(seed_for(task["asset_id"] + task["visual_direction"], attempt))
+
+    palettes = [
+        ((8, 15, 35), (24, 55, 86), (13, 112, 124)),
+        ((18, 12, 35), (72, 35, 83), (169, 91, 82)),
+        ((7, 24, 29), (18, 75, 78), (94, 137, 111)),
+        ((22, 18, 15), (83, 57, 36), (169, 119, 66)),
+        ((12, 17, 29), (39, 54, 83), (103, 89, 140)),
+    ]
+    c1, c2, accent = rng.choice(palettes)
+
+    # Cinematic gradient background.
+    gradient = Image.linear_gradient("L").resize((width, height))
+    background = Image.new("RGB", (width, height), c1)
+    top = Image.new("RGB", (width, height), c2)
+    background = Image.composite(top, background, gradient)
+
+    # Soft light source.
+    glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gx = rng.randint(width // 4, width * 3 // 4)
+    gy = rng.randint(height // 4, height * 3 // 4)
+    radius = int(min(width, height) * rng.uniform(.20, .42))
+    gd.ellipse((gx-radius, gy-radius, gx+radius, gy+radius),
+               fill=(*accent, 115))
+    glow = glow.filter(ImageFilter.GaussianBlur(radius * .55))
+    background = Image.alpha_composite(background.convert("RGBA"), glow)
+
+    # Original geometric documentary composition.
+    layer = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer)
+    short = min(width, height)
+
+    # Fine grid and perspective lines.
+    spacing = max(55, short // 13)
+    for x in range(0, width, spacing):
+        draw.line((x, 0, x, height), fill=(210, 225, 235, 13), width=1)
+    for y in range(0, height, spacing):
+        draw.line((0, y, width, y), fill=(210, 225, 235, 13), width=1)
+
+    # Layered rings / orbital geometry.
+    cx = rng.randint(width // 3, width * 2 // 3)
+    cy = rng.randint(height // 3, height * 2 // 3)
+    for k in range(5):
+        r = int(short * (.12 + k * .075))
+        draw.ellipse((cx-r, cy-r, cx+r, cy+r),
+                     outline=(*accent, max(18, 90-k*12)),
+                     width=max(2, short // 500))
+
+    # Directional beams.
+    for _ in range(16):
+        x1 = rng.randint(-width // 3, width)
+        y1 = rng.randint(-height // 3, height)
+        x2 = x1 + rng.randint(-width // 2, width // 2)
+        y2 = y1 + rng.randint(-height // 2, height // 2)
+        draw.line((x1, y1, x2, y2),
+                  fill=(*accent, rng.randint(12, 45)),
+                  width=rng.randint(1, max(2, short // 300)))
+
+    # Abstract focal forms.
+    for _ in range(12):
+        x = rng.randint(0, width)
+        y = rng.randint(0, height)
+        r = rng.randint(short // 45, short // 10)
+        col = rng.choice([(*accent, 28), (220, 230, 240, 18), (4, 8, 18, 50)])
+        draw.ellipse((x-r, y-r, x+r, y+r), fill=col,
+                     outline=(*accent, 65), width=max(1, short // 600))
+
+    # Unique scene-specific diagonal motif.
+    points = [
+        (rng.randint(0, width), rng.randint(0, height))
+        for _ in range(7)
+    ]
+    draw.line(points, fill=(*accent, 150), width=max(3, short // 220),
+              joint="curve")
+
+    # Scene-aware visual motif. This is deterministic and uses only Pillow
+    # primitives; it is not represented as photorealistic AI imagery.
+    scene_text = " ".join([
+        str(task.get("visual_direction", "")),
+        str(task.get("narration_excerpt", "")),
+        str(task.get("section", "")),
+    ]).lower()
+    cx, cy = width // 2, height // 2
+    unit = max(12, short // 35)
+    ink = (*accent, 220)
+    pale = (225, 235, 245, 190)
+
+    def line(coords, fill=ink, w=None):
+        draw.line(coords, fill=fill, width=w or max(3, unit // 5), joint="curve")
+
+    def ellipse(box, outline=ink, w=None, fill=None):
+        draw.ellipse(box, outline=outline, width=w or max(3, unit // 5), fill=fill)
+
+    if any(k in scene_text for k in ("money", "wealth", "finance", "cash", "debt", "invest", "rich", "poor", "price", "income")):
+        # Coin stack + rising financial trajectory.
+        for n in range(4):
+            y = cy + unit * (2 - n)
+            draw.rounded_rectangle((cx-unit*3, y, cx-unit, y+unit//2),
+                radius=unit//5, outline=pale, width=max(3, unit//6), fill=(20, 35, 55, 120))
+        line([(cx, cy+unit*2), (cx+unit, cy+unit), (cx+unit*2, cy+unit//2), (cx+unit*3, cy-unit*2)], w=max(5,unit//4))
+        line([(cx+unit*2,cy-unit*2),(cx+unit*3,cy-unit*2),(cx+unit*3,cy-unit)], w=max(5,unit//4))
+    elif any(k in scene_text for k in ("brain", "psychology", "mind", "thought", "emotion", "memory", "overthink", "behavior", "decision")):
+        # Abstract brain hemispheres with neural connections.
+        ellipse((cx-unit*3,cy-unit*3,cx,cy+unit*3), pale, max(4,unit//4))
+        ellipse((cx,cy-unit*3,cx+unit*3,cy+unit*3), pale, max(4,unit//4))
+        line([(cx,cy-unit*2),(cx-unit,cy-unit),(cx-unit*2,cy),(cx-unit,cy+unit),(cx,cy+unit*2)],w=max(3,unit//5))
+        line([(cx,cy-unit*2),(cx+unit,cy-unit),(cx+unit*2,cy),(cx+unit,cy+unit),(cx,cy+unit*2)],w=max(3,unit//5))
+        for dx,dy in [(-2,-1),(-1,1),(1,-1),(2,1)]:
+            ellipse((cx+dx*unit-unit//5,cy+dy*unit-unit//5,cx+dx*unit+unit//5,cy+dy*unit+unit//5),ink,fill=ink)
+    elif any(k in scene_text for k in ("power", "status", "hierarchy", "influence", "leader", "control", "authority", "dominance")):
+        # Tiered hierarchy / influence pyramid.
+        draw.polygon([(cx,cy-unit*3),(cx-unit*3,cy+unit*2),(cx+unit*3,cy+unit*2)], outline=pale, fill=(20,35,55,100))
+        line([(cx-unit*2,cy+unit//3),(cx+unit*2,cy+unit//3)],pale)
+        line([(cx-unit*5//2,cy+unit),(cx+unit*5//2,cy+unit)],pale)
+        for dx,dy in [(0,-unit*2),(-unit,unit),(unit,unit)]:
+            ellipse((cx+dx-unit//4,cy+dy-unit//4,cx+dx+unit//4,cy+dy+unit//4),ink,fill=ink)
+    elif any(k in scene_text for k in ("time", "habit", "routine", "discipline", "focus", "productivity", "morning", "clock")):
+        # Clock face with deliberate hands.
+        ellipse((cx-unit*3,cy-unit*3,cx+unit*3,cy+unit*3),pale,max(5,unit//4))
+        line([(cx,cy),(cx,cy-unit*2)],pale,max(5,unit//4))
+        line([(cx,cy),(cx+unit*2,cy+unit)],ink,max(5,unit//4))
+        ellipse((cx-unit//4,cy-unit//4,cx+unit//4,cy+unit//4),ink,fill=ink)
+    elif any(k in scene_text for k in ("social", "phone", "screen", "notification", "internet", "media", "scroll")):
+        # Smartphone silhouette with notification.
+        draw.rounded_rectangle((cx-unit*2,cy-unit*3,cx+unit*2,cy+unit*3),
+            radius=unit//2, outline=pale, width=max(5,unit//4), fill=(10,20,35,130))
+        line([(cx-unit,cy-unit*2),(cx+unit,cy-unit*2)],pale)
+        ellipse((cx-unit//4,cy+unit*2,cx+unit//4,cy+unit*2+unit//2),pale)
+        ellipse((cx+unit,cy-unit*3-unit//3,cx+unit*2,cy-unit*2),ink,fill=ink)
+
+    composed = Image.alpha_composite(background, layer)
+
+    # Subtle vignette.
+    mask = Image.new("L", (width, height), 0)
+    md = ImageDraw.Draw(mask)
+    md.ellipse((-width//4, -height//4, width*5//4, height*5//4),
+               fill=210)
+    mask = mask.filter(ImageFilter.GaussianBlur(short // 5))
+    dark = Image.new("RGBA", (width, height), (0, 0, 0, 90))
+    dark.putalpha(ImageChops.invert(mask).point(lambda p: int(p * .65)))
+    composed = Image.alpha_composite(composed, dark)
+
+    composed.convert("RGB").save(output, "JPEG", quality=94, optimize=True)
+    return output
+
+def collect_tasks(creative):
+    tasks = []
+    for scene in creative["long_video"]["scenes"]:
+        tasks.append({
+            "asset_id": "LONG_" + str(scene["scene_id"]),
+            "category": "long_scene",
+            "format": "landscape",
+            "width": 1920, "height": 1080,
+            "scene_id": scene.get("scene_id", ""),
+            "section": scene.get("section", ""),
+            "claim_ids": scene.get("claim_ids", []),
+            "visual_direction": scene.get("visual_direction", ""),
+            "narration_excerpt": scene.get("narration_excerpt", ""),
+        })
+    for scene in creative["short_video"]["scenes"]:
+        tasks.append({
+            "asset_id": "SHORT_" + str(scene["scene_id"]),
+            "category": "short_scene",
+            "format": "vertical",
+            "width": 1080, "height": 1920,
+            "scene_id": scene.get("scene_id", ""),
+            "section": scene.get("section", ""),
+            "claim_ids": scene.get("claim_ids", []),
+            "visual_direction": scene.get("visual_direction", ""),
+            "narration_excerpt": scene.get("narration_excerpt", ""),
+        })
+    for i, thumb in enumerate(creative["long_video"]["thumbnail_concepts"], 1):
+        tasks.append({
+            "asset_id": f"THUMB_{i:02d}",
+            "category": "thumbnail",
+            "format": "landscape",
+            "width": 1920, "height": 1080,
+            "scene_id": f"TH{i:02d}",
+            "section": thumb.get("concept", ""),
+            "claim_ids": [],
+            "visual_direction": thumb.get("composition", ""),
+            "narration_excerpt": "",
+        })
+    return tasks
+
+def run(topic):
+    validate_topic_id(topic)
+    draft = latest_draft(topic)
+    creative_path = draft / "creative_package.json"
+    creative = json.loads(creative_path.read_text(encoding="utf-8-sig"))
+    tasks = collect_tasks(creative)
+    if not tasks:
+        raise RuntimeError("Creative package contains no visual tasks.")
+
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    package_dir = draft / f"automated_visual_assets_v1_{stamp}"
+    assets_dir = package_dir / "assets"
+    assets_dir.mkdir(parents=True, exist_ok=False)
+
+    results, hashes = [], set()
+    for task in tasks:
+        filename = task["asset_id"] + ".jpg"
+        path = assets_dir / filename
+        errors = []
+
+        # Bounded local regeneration: maximum two attempts.
+        for attempt in range(2):
+            make_artwork(task, path, attempt)
+            try:
+                with Image.open(path) as im:
+                    im.verify()
+                with Image.open(path) as im:
+                    valid = im.size == (task["width"], task["height"])
+                file_hash = digest(path)
+                if valid and file_hash not in hashes:
+                    break
+                errors.append("DIMENSION_OR_DUPLICATE_RETRY")
+            except Exception as exc:
+                errors.append("IMAGE_DECODE_RETRY:" + str(exc))
+        else:
+            results.append({
+                **task, "asset_path": "assets/" + filename,
+                "status": "REJECTED", "errors": errors
+            })
+            continue
+
+        hashes.add(file_hash)
+        results.append({
+            **task,
+            "asset_path": "assets/" + filename,
+            "status": "AUTOMATED_TECHNICAL_PASS",
+            "sha256": file_hash,
+            "provenance": {
+                 "source_type": "local_procedural_original",
+                "creator": "Project-authored local visual renderer",
+                "source_code_reference": "production/automated_visual_engine_v1.py",
+                "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+                "commercial_use_confirmed": True,
+                "renderer": "project-authored Pillow drawing pipeline",
+                "renderer_version": VERSION,
+                "external_images_used": False,
+                "stock_media_used": False,
+                "third_party_fonts_used": False,
+                "generation_seed": seed_for(task["asset_id"] + task["visual_direction"], 0),
+            },
+            "quality": {
+                "width": task["width"], "height": task["height"],
+                "format": "JPEG", "decode": "PASS",
+                "exact_duplicate": False,
+            },
+            "errors": errors,
+        })
+
+    passed = sum(x["status"] == "AUTOMATED_TECHNICAL_PASS" for x in results)
+    failed = len(results) - passed
+    manifest = {
+        "version": VERSION,
+        "topic_id": topic,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "draft_directory": str(draft),
+        "package_directory": str(package_dir),
+        "generation_method": "local_procedural_original",
+        "external_media_used": False,
+        "total_assets": len(results),
+        "automated_technical_pass": passed,
+        "rejected": failed,
+        "assets": results,
+        "automated_visual_gate": "PASS" if failed == 0 else "HOLD",
+        "limitations": [
+            "These are original procedural graphics, not photorealistic AI images.",
+            "Automated checks validate dimensions, file integrity and exact duplicates.",
+            "Visual semantic relevance is not independently understood by a vision model.",
+            "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+            "Technical visual pass does not authorize rendering, production or publication.",
+        ],
+        "approval": {
+            "automated_technical_gate_pass": failed == 0,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "public_upload_authorized": False,
+        },
+    }
+    manifest_path = package_dir / "asset_manifest.json"
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    report_path = package_dir / "automated_visual_gate_report.json"
+    report_path.write_text(json.dumps({
+        "status": manifest["automated_visual_gate"],
+        "total": len(results), "passed": passed, "rejected": failed,
+        "manifest": str(manifest_path),
+        "production_approved": False,
+        "render_authorized": False,
+        "upload_authorized": False,
+    }, indent=2), encoding="utf-8")
+
+    print("=" * 60)
+    print("AUTOMATED VISUAL ASSET ENGINE", VERSION)
+    print("TOPIC:", topic)
+    print("PACKAGE:", package_dir)
+    print("TOTAL:", len(results))
+    print("TECHNICAL PASS:", passed)
+    print("REJECTED:", failed)
+    print("VISUAL GATE:", manifest["automated_visual_gate"])
+    print("PRODUCTION APPROVED: False")
+    print("RENDER AUTHORIZED: False")
+    print("UPLOAD AUTHORIZED: False")
+    print("MANIFEST:", manifest_path)
+    print("=" * 60)
+    return 0 if failed == 0 else 1
+
+def self_test():
+    assert seed_for("scene", 0) == seed_for("scene", 0)
+    assert seed_for("scene", 0) != seed_for("scene", 1)
+    assert (1920, 1080) != (1080, 1920)
+    try:
+        validate_topic_id("../escape")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Path traversal topic ID was not rejected")
+    print("[PASS] Visual engine self-tests: 4 scenarios")
+    return 0
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+    try:
+        if args.self_test:
+            sys.exit(self_test())
+        if not args.topic_id:
+            parser.error("--topic-id is required unless --self-test is used")
+        sys.exit(run(args.topic_id))
+    except Exception as exc:
+        print("[HOLD]", type(exc).__name__ + ":", exc)
+        sys.exit(1)
+

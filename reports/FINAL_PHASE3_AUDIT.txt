@@ -1,0 +1,1264 @@
+========== FINAL PHASE 3 CONSOLIDATED AUDIT ==========
+
+--- GIT ---
+$ git branch --show-current
+phase1-core-stabilization
+$ git log -1 --oneline
+57561f0 Integrate remaining automation source updates
+$ git status --short
+M config/channel.yaml
+ M data/research/latest_topics.json
+ M data/research/topic_ideas.yaml
+ M data/research/youtube_universe_v33/automated_approval_audit_v1.json
+ M data/research/youtube_universe_v33/automated_approval_decisions_v1.csv
+ M data/research/youtube_universe_v33/latest_approved_topics_v33.csv
+ M data/research/youtube_universe_v33/latest_automated_approval_report_v1.json
+ M data/research/youtube_universe_v33/latest_candidate_ranking_report_v33.json
+ M data/research/youtube_universe_v33/latest_content_quality_report_v33.json
+ M data/research/youtube_universe_v33/latest_final_audit_report_v33.json
+ M data/research/youtube_universe_v33/latest_format_human_review_v33.csv
+ M data/research/youtube_universe_v33/latest_format_report_v33.json
+ M data/research/youtube_universe_v33/latest_human_review_audit_v33.csv
+ M data/research/youtube_universe_v33/latest_human_review_queue_v33.csv
+ M data/research/youtube_universe_v33/latest_human_review_report_v33.json
+ M data/research/youtube_universe_v33/latest_master_dashboard_report_v33.json
+ M data/research/youtube_universe_v33/latest_master_dashboard_v33.csv
+ M data/research/youtube_universe_v33/latest_master_dashboard_v33.md
+ M data/research/youtube_universe_v33/latest_pending_review_v33.csv
+ M data/research/youtube_universe_v33/latest_performance_report_v33.json
+ M data/research/youtube_universe_v33/latest_relevance_report_v33.json
+ M data/research/youtube_universe_v33/latest_research_package_queue_v33.csv
+ M data/research/youtube_universe_v33/latest_research_package_report_v33.json
+ M data/research/youtube_universe_v33/latest_research_workbench_queue_v33.csv
+ M data/research/youtube_universe_v33/latest_research_workbench_report_v33.json
+ M data/research/youtube_universe_v33/research_review_decisions_v33.csv
+ M data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U/claims.csv
+ M data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U/sources.csv
+ M production/automated_fact_check_v2.py
+ M production/automated_visual_engine_v1.py
+ M production/phase2_pipeline_v1.py
+ M production/script_qa_v1.py
+?? .venv_broken_20261112_205127/
+?? .venv_broken_20261116_102459/
+?? 1
+?? 26.3
+?? app/generate_script.py
+?? app/youtube_universe_scanner_v30_before_v31_20261105_120045.bak
+?? app/youtube_universe_scanner_v35_us.py
+?? args.max_detail_calls
+?? args.max_search_calls
+?? backups/
+?? cls
+?? data/research/topics_20261107_054834.csv
+?? data/research/topics_20261107_054834.json
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/candidate_ranking_master_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261107_112338.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261107_112728.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/content_quality_master_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261107_112338.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261107_112728.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/content_quality_not_evaluated_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261107_112338.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261107_112728.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/content_quality_transcripts_available_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/documentary_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/format_human_review_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/format_master_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261106_145100.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261107_112323.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_124300.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_125130.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_125500.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_125522.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_130751.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_132117.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_151416.csv
+?? data/research/youtube_universe_v33/high_relevance_videos_v33_20261110_155929.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261106_144856.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261106_145102.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261107_112418.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_124303.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_125131.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_125501.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_125524.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_130752.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_132122.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_151419.csv
+?? data/research/youtube_universe_v33/human_review_v33_20261110_155932.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/low_priority_candidates_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261106_145100.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261107_112323.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_124300.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_125130.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_125500.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_125522.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_130751.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_132117.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_151416.csv
+?? data/research/youtube_universe_v33/low_relevance_videos_v33_20261110_155929.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261106_144856.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261106_145102.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261107_112418.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_124303.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_125131.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_125501.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_125524.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_130752.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_132122.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_151419.csv
+?? data/research/youtube_universe_v33/master_scored_v33_20261110_155932.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261106_145100.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261107_112323.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_124300.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_125130.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_125500.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_125522.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_130751.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_132117.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_151416.csv
+?? data/research/youtube_universe_v33/master_scored_videos_v33_20261110_155929.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/medium_form_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261106_144856.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261106_145102.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261107_112418.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_124303.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_125131.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_125501.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_125524.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_130752.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_132122.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_151419.csv
+?? data/research/youtube_universe_v33/performance_not_evaluated_v33_20261110_155932.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261106_144856.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261106_145102.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261107_112418.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_124303.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_125131.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_125501.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_125524.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_130752.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_132122.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_151419.csv
+?? data/research/youtube_universe_v33/performance_outliers_v33_20261110_155932.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/ranking_human_review_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/ranking_not_evaluated_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/ranking_review_candidates_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261106_145100.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261107_112323.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_124300.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_125130.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_125500.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_125522.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_130751.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_132117.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_151416.csv
+?? data/research/youtube_universe_v33/relevance_audit_v33_20261110_155929.csv
+?? data/research/youtube_universe_v33/relevance_report_v33_20261106_145100.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261107_112323.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_124300.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_125130.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_125500.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_125522.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_130751.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_132117.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_151416.json
+?? data/research/youtube_universe_v33/relevance_report_v33_20261110_155929.json
+?? data/research/youtube_universe_v33/relevance_review_v33_20261106_145100.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261107_112323.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_124300.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_125130.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_125500.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_125522.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_130751.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_132117.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_151416.csv
+?? data/research/youtube_universe_v33/relevance_review_v33_20261110_155929.csv
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261106_144900.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261106_144901.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261106_145106.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_112215.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_112613.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_112628.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_112743.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_113652.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114154.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114523.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114723.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114726.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114828.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261107_114916.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_124310.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_125135.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_125136.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_125506.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_125528.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_125529.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_130756.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_130757.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_132126.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_151425.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_151426.md
+?? data/research/youtube_universe_v33/research_packages_v33/research_package_E1irX9cDX8U_20261110_155938.md
+?? data/research/youtube_universe_v33/short_form_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/short_form_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/shorts_candidate_v33_20261110_155935.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261106_145105.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261107_112351.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_124308.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_125134.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_125504.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_125527.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_151423.csv
+?? data/research/youtube_universe_v33/top_candidates_v33_20261110_155936.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261106_144858.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261106_145104.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261107_112405.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_124306.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_125133.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_125503.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_125526.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_130754.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_132124.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_151422.csv
+?? data/research/youtube_universe_v33/very_long_form_v33_20261110_155935.csv
+?? data/research/youtube_universe_v35_us/
+?? limit
+?? portable
+?? production/draft_generator_v2.py.backup_20261106
+?? production/draft_generator_v2.py.backup_factreview_20261106
+?? production/premium_originality_gate_v1_3.py
+?? production/runs/
+?? project_audit.py
+?? project_inventory.txt
+?? pyyaml
+?? reports/PHASE2_COMPLETE_DIAGNOSTIC.txt
+?? reports/PHASE2_FINAL_ONE_TIME_REVIEW.txt
+?? reports/fact_check_v2_implementation_inputs.zip
+?? reports/final_phase2_inspection.txt
+?? reports/final_phase3_audit.py
+?? reports/n8n_integration_discovery.txt
+?? reports/phase2_integrated_runs/
+?? reports/phase2_runs/
+?? reports/phase3_candidate_detail.py
+?? reports/phase3_patch/
+?? reports/phase3_select_us_topic.py
+?? reports/phase3_test_fix/
+?? reports/phase3_us_db_probe.py
+?? reports/phase3_us_full_inventory.py
+?? reports/phase3_visual_pipeline_patch.zip
+?? reports/phase3_visual_source_bundle.zip
+?? reports/production_runs/
+?? research_review_decisions_v33.csv
+?? tests/test_foundation_restore.py
+?? tests/test_phase3_visual_pipeline.py
+?? workflows/backups/
+?? "youtube automation/"
+?? youtube_automation_publishing_patch.zip
+
+--- CHANNEL CONFIG ---
+{
+  "channel": {
+    "name": "The Success Paradox",
+    "youtube_url": "https://www.youtube.com/@TheSuccessParadox"
+  },
+  "content": {
+    "niche": [
+      "human psychology",
+      "money",
+      "power",
+      "success"
+    ],
+    "language": "English",
+    "script_language": "American English",
+    "style": "Calm, authoritative documentary narration",
+    "audience": "US viewers interested in psychology, money, power and self-improvement",
+    "formats": [
+      "long_video",
+      "short_video"
+    ],
+    "long_video": {
+      "target_minutes": 8,
+      "aspect_ratio": "16:9"
+    },
+    "short_video": {
+      "target_seconds": 45,
+      "aspect_ratio": "9:16"
+    }
+  },
+  "research": {
+    "enabled": true,
+    "language": "English",
+    "region": "US",
+    "topics_per_run": 20,
+    "keywords": [
+      "human psychology",
+      "psychology of money",
+      "rich vs poor mindset",
+      "social comparison",
+      "power dynamics",
+      "48 laws of power",
+      "success habits",
+      "financial behavior",
+      "lifestyle inflation",
+      "decision making",
+      "dark psychology awareness"
+    ]
+  },
+  "production": {
+    "voice_language": "en-US",
+    "visual_style": "Cinematic documentary",
+    "captions": true,
+    "background_music": true
+  },
+  "publishing": {
+    "youtube": false,
+    "instagram": false,
+    "facebook": false,
+    "require_human_approval": true,
+    "default_privacy": "private"
+  },
+  "budget": {
+    "monthly_target_inr": 0,
+    "monthly_target_usd": 0
+  }
+}
+
+--- USA DATABASE ---
+
+TABLE discovered_videos: 2688 rows
+COLUMNS: video_id, categories, languages, search_queries, first_discovered_at, last_discovered_at
+
+TABLE scan_runs: 2 rows
+COLUMNS: run_id, started_at, completed_at, search_calls, detail_calls, discovered_total, database_total, status
+
+TABLE search_pages: 60 rows
+COLUMNS: job_key, page_num, job_json, page_token, next_page_token, raw_count, response_json, created_at
+
+TABLE videos: 2688 rows
+COLUMNS: video_id, title, description, channel_id, channel_name, published_at, duration_seconds, views, likes, comments, views_per_day, engagement_rate, category_matches, languages, search_queries, relevance_score, relevance_status, first_seen_at, last_seen_at, scan_count
+languages [('["English"]', 2688)]
+relevance_status [('RELEVANT_CANDIDATE', 1818), ('REVIEW', 677), ('LOW_RELEVANCE', 193)]
+category_matches [('["Power Dynamics"]', 567), ('["Social Comparison"]', 566), ('["Money Psychology"]', 505), ('["Human Psychology"]', 503), ('["Success"]', 498), ('["Money Psychology", "Success"]', 47), ('["Social Comparison", "Success"]', 1), ('["Power Dynamics", "Social Comparison"]', 1)]
+TOP VIDEO: {'video_id': 'BiSLKAO97qM', 'title': 'The Rich vs Poor Money Mindset #realestate #entrepreneur #business #wealthwizard #investing', 'languages': '["English"]', 'relevance_score': 23, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': '1S9MjD9eWJs', 'title': 'Roots first. Then the tree 🌱 #patience #discipline #motivation #mindset #growth #success #habits', 'languages': '["English"]', 'relevance_score': 22, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'HYXL642NWfc', 'title': 'All of Human Psychology Explained in 18 Minutes | Understand Your Mind', 'languages': '["English"]', 'relevance_score': 21, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': '5SjryeRgPLE', 'title': '#Discipline #Motivation #Mindset #Consistency#SelfImprovement #Shorts #Success#Habits #GrowthMindset', 'languages': '["English"]', 'relevance_score': 21, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'OgvCYqrUogg', 'title': 'God is with you❤️#motivation #focus #habits #selfimprovement #growth #success #mindset #study #live', 'languages': '["English"]', 'relevance_score': 21, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': '02H4gK6CdCc', 'title': 'Same Shift, Only One Quit #discipline #selfimprovement #motivation #consistency #mindset #habits', 'languages': '["English"]', 'relevance_score': 20, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'V8ARLNNwf5o', 'title': 'WHY ARE YOU ALWAYS BROKE??? #MoneyPsychology #PersonalFinance #FinancialLiteracy #SavingMoney', 'languages': '["English"]', 'relevance_score': 20, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'ppfNErS6tKc', 'title': 'The Water Never Gets Warmer #discipline #selfimprovement #motivation #consistency #mindset #habits', 'languages': '["English"]', 'relevance_score': 20, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'r3IlsqaDzBY', 'title': 'Rich vs Poor: 5 Money Mindset Differences That Decide Your Future', 'languages': '["English"]', 'relevance_score': 20, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': 'fV2k2giO8T8', 'title': '5 Psychology Facts That Explain Your Behavior! #psychologyfacts #mindtricks #mindcryptic #shorts', 'languages': '["English"]', 'relevance_score': 19, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': '0pAjOU2gN8o', 'title': '10 Psychological Habits of Highly Successful People | Success Mindset & Self-Discipline', 'languages': '["English"]', 'relevance_score': 19, 'relevance_status': 'RELEVANT_CANDIDATE'}
+TOP VIDEO: {'video_id': '1yQAxcZKinc', 'title': '#motivation #success #inspiration #motivational #jayakishori #mindset #selfimprovement', 'languages': '["English"]', 'relevance_score': 19, 'relevance_status': 'RELEVANT_CANDIDATE'}
+
+--- LATEST USA RESEARCH REPORT ---
+FILE: data\research\youtube_universe_v35_us\latest_universe_report_v32.json GENERATED: 2026-11-13T07:26:38.723890+00:00
+search_calls_this_run: 50
+detail_calls_this_run: 45
+search_jobs_planned: 30
+raw_search_results_this_run: 2500
+unique_discovered_total: 2688
+new_video_details_saved_this_run: 2235
+master_database_total: 2688
+relevance_summary: {"relevant_candidates": 1818, "review": 677, "low_relevance": 193}
+duration_analysis: [{"format": "SHORTS_CANDIDATE", "video_count": 1054}, {"format": "SHORT_FORM", "video_count": 458}, {"format": "MEDIUM_FORM", "video_count": 272}, {"format": "DOCUMENTARY", "video_count": 769}, {"format": "AUDIOBOOK_OR_VERY_LONG", "video_count": 133}, {"format": "UNKNOWN", "video_count": 2}]
+category_analysis: [{"category": "Human Psychology", "video_count": 503, "unique_channels": 400, "median_views": 1150.0, "median_views_per_day": 288.0, "median_performance_score": 53.81, "median_documentary_suitability": 15.0}, {"category": "Money Psychology", "video_count": 552, "unique_channels": 497, "median_views": 252.5, "median_views_per_day": 86.55, "median_performance_score": 49.65, "median_documentary_suitability": 65.0}, {"category": "Power Dynamics", "video_count": 568, "unique_channels": 423, "median_views": 7229.5, "median_views_per_day": 297.05, "median_performance_score": 61.02, "median_documentary_suitability": 15.0}, {"category": "Success", "video_count": 546, "unique_channels": 447, "median_views": 28280.5, "median_views_per_day": 1095.0, "median_performance_score": 69.99, "median_documentary_suitability": 65.0}, {"category": "Social Comparison", "video_count": 568, "unique_channels": 532, "median_views": 888.0, "median_views_per_day": 32.33, "median_performance_score": 44.75, "median_documentary_suitability": 15.0}]
+stop_reason: "All available work processed"
+limitations: ["YouTube Search API does not expose every YouTube video.", "Search results are ranked and incomplete.", "Duration alone cannot confirm official YouTube Shorts status.", "Shorts suitability is a duration-based estimate.", "Performance score is an estimate based on public metrics.", "Views per day is not true growth velocity.", "Public metrics do not reveal audience retention.", "Keyword relevance requires human review.", "Videos can match multiple categories.", "The database only contains discovered videos."]
+top_documentary_candidates count= 100
+CANDIDATE: {"video_id": "HYXL642NWfc", "title": "All of Human Psychology Explained in 18 Minutes | Understand Your Mind", "description": "All of Human Psychology Explained in 18 Minutes | Understand Your Mind\n\n\nHuman Psychology Explained in 20 Minutes – Discover how the human mind works, why we think, feel, remember, and behave the way we do.\n\nUnderstand the hidden science of human behavior, emotions, personality, relationships, cognitive biases, and the psychology of happiness.\n\nHave you ever wondered why one person's words can ruin your entire day? Why do we fear rejection? Why do we sometimes make decisions that we know are bad for us?\n\nThe answer lies inside the fascinating world of human 
+CANDIDATE: {"video_id": "r3IlsqaDzBY", "title": "Rich vs Poor: 5 Money Mindset Differences That Decide Your Future", "description": "Two people earn the exact same salary. Ten years later, one is building wealth and the other is buried in debt. Same income. Completely different life. The difference isn't luck — it's how they think about money. Based on Tom Corley's five-year study of 233 wealthy people and 128 people living in poverty, here are the five money mindset differences that decide your future — with lessons from Warren Buffett, Elon Musk, and Rich Dad Poor Dad.\n\nWhat you'll learn:\n- Why rich people buy assets first and let the assets pay for luxuries — while everyone else buys luxuries on 
+CANDIDATE: {"video_id": "V8ARLNNwf5o", "title": "WHY ARE YOU ALWAYS BROKE??? #MoneyPsychology #PersonalFinance #FinancialLiteracy #SavingMoney", "description": "**Why Most Americans Stay Broke | The Psychology of Money**\n\nSEO Description\n\nWhy do so many people struggle financially even when they have a regular income?\n\nYour paycheck arrives, you feel financially secure, and suddenly you start thinking about everything you can buy. But after paying rent, credit cards, gas, groceries, and other expenses, your money seems to disappear.\n\nThe problem isn't always how much money you earn. Sometimes, it's how you think about money.\n\nIn this animated personal finance video, we explore the psychology 
+CANDIDATE: {"video_id": "xAGyhkWoDX8", "title": "HOW TO BECOME FINANCIALLY FREE IN YOUR 20s | money mindset, passive income & investing for beginners", "description": "How you actually become rich in your 20s...\n\nAD - HoneyGain: r.honeygain.com/tamkaur - promo code is 'tamkaur' and people will get their first $5 only for signing up to Honeygain \n\nMY NEW VLOG CHANNEL: @TamKaurVlogs \n\n✨ Subscribe to become your best self xoxo \nMy vlog channel: @tamkaurvlogs\n\n💖 JOIN OUR COMMUNITY TO LEVEL UP! 💖\nALL MY LINKS: https://stan.store/tamkaur\n\nMY PODCAST: \nSpotify - https://open.spotify.com/show/0MPPmGMO7p68uIO0hEuZcu\nApple - https://podcasts.apple.com/gb/podcast/tam-kaur/id1675911426\n\n📱 join our 
+CANDIDATE: {"video_id": "ADfzbzxqz4c", "title": "Financial Freedom: Why Looking Poor is Important? Psychology of Money", "description": "Financial Freedom: Why Looking Poor is Important? Psychology of Money\n✅ Get our courses here: https://investmindset.graphy.com/\n✔ Follow Invest Mindset on Instagram: https://www.instagram.com/investmindset\n✔ Our Twitter: https://twitter.com/invest_mindset\n_______________________________________________________\n\nMany people believe that becoming rich means buying expensive cars, luxury watches, and designer clothes. But the reality is completely different. The wealthiest people in the world—Warren Buffett, Bill Gates, Mark Zuckerberg—live surprisingly simple live
+top_shorts_candidates count= 100
+CANDIDATE: {"video_id": "1S9MjD9eWJs", "title": "Roots first. Then the tree 🌱 #patience #discipline #motivation #mindset #growth #success #habits", "description": "Still waiting for results?\nFour men. Four seeds. Only one tree.\n▫️ Impatience kept digging it up.\n▫️ Excuses never watered.\n▫️ FOMO kept switching spots.\n▫️ Patience watered for 4 years and saw nothing.\n▫️ Underground, the roots were growing the whole time.\nWhich one are you? Comment 1, 2, 3 or 4 👇\nFollow for daily 1% motivation.\n\n#patience #discipline #motivation #mindset #growth #success #habits #trusttheprocess #consistency #growthmindset #selfimprovement #keepgoing #nevergiveup #delayedgratification #overnightsuccess #fomo #exc
+CANDIDATE: {"video_id": "OgvCYqrUogg", "title": "God is with you❤️#motivation #focus #habits #selfimprovement #growth #success #mindset #study #live", "description": "God is with you. Don’t lose faith. It might feel things are not going according to what you have planned but it’s because things are going according to God’s plan.\n\nWarning ⚠️: This video is subjected to strict copyrights by Rooted Aspirant. Reuse of any clips or content will lead to legal consequences.\n\n\n✨ Creative Transformation & Original Production: This Short is uniquely curated, scripted, and edited by me to deliver an inspiring educational and motivational message. It may include my originally recorded real-life footage, custo
+CANDIDATE: {"video_id": "ppfNErS6tKc", "title": "The Water Never Gets Warmer #discipline #selfimprovement #motivation #consistency #mindset #habits", "description": "Same dock. Same cold lake. One jumped. One waited for it to warm up.\n\nHe hit the water, cold for 5 seconds, and swam to the island. Fire. Treasure.\nHis buddy stood on the dock. \"5 more minutes…\"\n\n3 hours later the lake froze. Still cold. Still not in.\n\nThe water never gets warmer. Just jump.\nStart it in Built.\n\n#discipline #selfimprovement #motivation #consistency #mindset #hardwork #nevergiveup #keepgoing #success #grind #habits #dailyhabits #habittracker #focus #motivationalvideo #animation #growthmindset #levelup #trustthepr
+CANDIDATE: {"video_id": "02H4gK6CdCc", "title": "Same Shift, Only One Quit #discipline #selfimprovement #motivation #consistency #mindset #habits", "description": "Same job. Same boss. Same dream. Only one quit on Day 3.\n\nThey both wanted the empty shop across the street.\nOne said \"I'm too tired\" and picked up his phone.\nThe other kept working the double shifts and ticked off one small step a day.\n\nDay 365, he laid his apron on the counter and walked out.\n\nDiamonds are only built under pressure.\nOne day at a time. Track it with Built.\n\n#discipline #selfimprovement #motivation #consistency #mindset #hardwork #nevergiveup #keepgoing #success #grind #habits #dailyhabits #habittracker #focus #
+CANDIDATE: {"video_id": "BiSLKAO97qM", "title": "The Rich vs Poor Money Mindset #realestate #entrepreneur #business #wealthwizard #investing", "description": "rich vs poor mindset, rich people habits, money mindset, how to build wealth, financial education, personal finance, investing for beginners, wealth building tips, financial freedom, finance shorts Your mindset can change your financial future. Stop chasing expensive things and start building real wealth! #RichMindset #Finance #MoneyMindset #BuildWealth #FinancialFreedom #PersonalFinance #MoneyTips #Investing #SuccessMindset #shortsindia", "channel_id": "UCeNY-hIK5CYqqr_gegGJ1Cg", "channel_name": "Itx Finance", "published_at": "2026-11-13T00:00:0
+
+--- RESEARCH WORKSPACES ---
+DIRECTORY: data\research
+FILE COUNT: 535
+RELEVANT FILE: data\research\topics_20261104_111739.json 11373 bytes
+RELEVANT FILE: data\research\topics_20261104_111739.csv 5146 bytes
+RELEVANT FILE: data\research\latest_topics.json 11373 bytes
+RELEVANT FILE: data\research\latest_topics.csv 5146 bytes
+RELEVANT FILE: data\research\youtube_research_20261104_165524.json 25484 bytes
+RELEVANT FILE: data\research\latest_youtube_research.json 25484 bytes
+RELEVANT FILE: data\research\youtube_research_20261104_165524.csv 11550 bytes
+RELEVANT FILE: data\research\latest_youtube_research.csv 11550 bytes
+RELEVANT FILE: data\research\youtube_research_v21_20261104_170522.json 25445 bytes
+RELEVANT FILE: data\research\latest_youtube_research_v21.json 25445 bytes
+RELEVANT FILE: data\research\youtube_research_v21_20261104_170522.csv 10604 bytes
+RELEVANT FILE: data\research\latest_youtube_research_v21.csv 10604 bytes
+RELEVANT FILE: data\research\short_candidates_20261104_170522.csv 4239 bytes
+RELEVANT FILE: data\research\latest_short_candidates.csv 4239 bytes
+RELEVANT FILE: data\research\long_form_20261104_170522.csv 6603 bytes
+RELEVANT FILE: data\research\latest_long_form.csv 6603 bytes
+RELEVANT FILE: data\research\topic_intelligence_20261105_103248.json 15804 bytes
+RELEVANT FILE: data\research\video_performance_20261105_103248.csv 11520 bytes
+RELEVANT FILE: data\research\category_ranking_20261105_103248.csv 498 bytes
+RELEVANT FILE: data\research\format_analysis_20261105_103248.csv 199 bytes
+RELEVANT FILE: data\research\age_analysis_20261105_103248.csv 163 bytes
+RELEVANT FILE: data\research\top10_topic_directions_20261105_103248.csv 1081 bytes
+RELEVANT FILE: data\research\latest_topic_intelligence.json 15804 bytes
+RELEVANT FILE: data\research\youtube_research_v23_20261105_113957.json 86253 bytes
+RELEVANT FILE: data\research\youtube_research_v23_20261105_113957.csv 33167 bytes
+RELEVANT FILE: data\research\category_analysis_v23_20261105_113957.csv 463 bytes
+RELEVANT FILE: data\research\top10_topic_candidates_v23_20261105_113957.csv 1064 bytes
+RELEVANT FILE: data\research\short_candidates_v23_20261105_113957.csv 18116 bytes
+RELEVANT FILE: data\research\long_form_v23_20261105_113957.csv 15299 bytes
+RELEVANT FILE: data\research\latest_youtube_research_v23.json 86253 bytes
+RELEVANT FILE: data\research\latest_youtube_research_v23.csv 33167 bytes
+RELEVANT FILE: data\research\latest_category_analysis_v23.csv 463 bytes
+RELEVANT FILE: data\research\latest_top10_topic_candidates_v23.csv 1064 bytes
+RELEVANT FILE: data\research\latest_short_candidates_v23.csv 18116 bytes
+RELEVANT FILE: data\research\latest_long_form_v23.csv 15299 bytes
+RELEVANT FILE: data\research\research_quality_audit_v24_20261105_114250.json 40161 bytes
+RELEVANT FILE: data\research\video_quality_audit_v24_20261105_114250.csv 35620 bytes
+RELEVANT FILE: data\research\category_audit_v24_20261105_114250.csv 621 bytes
+RELEVANT FILE: data\research\competitor_channels_v24_20261105_114250.csv 6805 bytes
+RELEVANT FILE: data\research\category_overlap_v24_20261105_114250.csv 378 bytes
+RELEVANT FILE: data\research\format_audit_v24_20261105_114250.csv 158 bytes
+RELEVANT FILE: data\research\provisional_topics_v24_20261105_114250.csv 2024 bytes
+RELEVANT FILE: data\research\quality_issues_v24_20261105_114250.csv 728 bytes
+RELEVANT FILE: data\research\latest_research_quality_audit_v24.json 40161 bytes
+RELEVANT FILE: data\research\latest_video_quality_audit_v24.csv 35620 bytes
+RELEVANT FILE: data\research\latest_category_audit_v24.csv 621 bytes
+RELEVANT FILE: data\research\latest_competitor_channels_v24.csv 6805 bytes
+RELEVANT FILE: data\research\latest_category_overlap_v24.csv 378 bytes
+RELEVANT FILE: data\research\latest_format_audit_v24.csv 158 bytes
+RELEVANT FILE: data\research\latest_provisional_topics_v24.csv 2024 bytes
+RELEVANT FILE: data\research\latest_quality_issues_v24.csv 728 bytes
+RELEVANT FILE: data\research\research_quality_audit_v241_20261105_114714.json 40998 bytes
+RELEVANT FILE: data\research\video_quality_audit_v241_20261105_114714.csv 35628 bytes
+RELEVANT FILE: data\research\quality_issues_v241_20261105_114714.csv 847 bytes
+RELEVANT FILE: data\research\category_audit_v241_20261105_114714.csv 559 bytes
+RELEVANT FILE: data\research\competitor_channels_v241_20261105_114714.csv 9879 bytes
+RELEVANT FILE: data\research\category_overlap_v241_20261105_114714.csv 378 bytes
+RELEVANT FILE: data\research\format_audit_v241_20261105_114714.csv 158 bytes
+RELEVANT FILE: data\research\provisional_topics_v241_20261105_114714.csv 1775 bytes
+RELEVANT FILE: data\research\latest_research_quality_audit_v241.json 40998 bytes
+RELEVANT FILE: data\research\latest_video_quality_audit_v241.csv 35628 bytes
+RELEVANT FILE: data\research\latest_quality_issues_v241.csv 847 bytes
+RELEVANT FILE: data\research\latest_category_audit_v241.csv 559 bytes
+RELEVANT FILE: data\research\latest_competitor_channels_v241.csv 9879 bytes
+RELEVANT FILE: data\research\latest_category_overlap_v241.csv 378 bytes
+RELEVANT FILE: data\research\latest_format_audit_v241.csv 158 bytes
+RELEVANT FILE: data\research\latest_provisional_topics_v241.csv 1775 bytes
+RELEVANT FILE: data\research\topics_20261107_054834.json 11373 bytes
+RELEVANT FILE: data\research\topics_20261107_054834.csv 5146 bytes
+RELEVANT FILE: data\research\topic_ideas.yaml 2044 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\youtube_universe.db 405504 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\youtube_universe.db.before_v31_20261105_122633.bak 20480 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\universe_report_v31_20261105_122730.json 2147 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\current_scan_videos_v31_20261105_122730.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\master_universe_videos_v31_20261105_122730.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\category_analysis_v31_20261105_122730.csv 231 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\channel_analysis_v31_20261105_122730.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\search_audit_v31_20261105_122730.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_universe_report_v31.json 13869 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_current_scan_videos_v31.csv 90859 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_master_universe_videos_v31.csv 200586 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_category_analysis_v31.csv 231 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_channel_analysis_v31.csv 4481 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\latest_search_audit_v31.csv 246 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\universe_report_v31_20261105_122857.json 11385 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\current_scan_videos_v31_20261105_122857.csv 101526 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\master_universe_videos_v31_20261105_122857.csv 105772 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\category_analysis_v31_20261105_122857.csv 231 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\channel_analysis_v31_20261105_122857.csv 2475 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\search_audit_v31_20261105_122857.csv 154 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\universe_report_v31_20261105_123152.json 13869 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\current_scan_videos_v31_20261105_123152.csv 90859 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\master_universe_videos_v31_20261105_123152.csv 200586 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\category_analysis_v31_20261105_123152.csv 231 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\channel_analysis_v31_20261105_123152.csv 4481 bytes
+RELEVANT FILE: data\research\youtube_universe_v30\search_audit_v31_20261105_123152.csv 246 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\youtube_universe.db 405504 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\universe_report_v32_20261105_154137.json 345338 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\current_scan_videos_v32_20261105_154137.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\master_universe_videos_v32_20261105_154137.csv 203021 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\category_analysis_v32_20261105_154137.csv 290 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\channel_analysis_v32_20261105_154137.csv 6273 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\search_audit_v32_20261105_154137.csv 246 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\duration_analysis_v32_20261105_154137.csv 126 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_universe_report_v32.json 345338 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_current_scan_videos_v32.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_master_universe_videos_v32.csv 203021 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_category_analysis_v32.csv 290 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_channel_analysis_v32.csv 6273 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_search_audit_v32.csv 246 bytes
+RELEVANT FILE: data\research\youtube_universe_v32\latest_duration_analysis_v32.csv 126 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\youtube_universe.db 405504 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261106_120606.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261106_120606.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261106_120606.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261106_120606.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261106_120606.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261106_120606.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_master_scored_videos_v33.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_high_relevance_videos_v33.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_relevance_review_v33.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_low_relevance_videos_v33.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_relevance_audit_v33.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_relevance_report_v33.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261106_120607.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261106_120607.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261106_120607.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261106_120607.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261106_120607.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261106_120607.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261106_120721.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261106_120721.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261106_120721.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261106_120721.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_performance_report_v33.json 1481 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_master_performance_v33.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_performance_outliers_v33.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_human_review_v33.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_performance_not_evaluated_v33.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261106_120906.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261106_120906.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261106_120906.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261106_120906.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261106_120906.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261106_120906.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261106_120906.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_format_report_v33.json 1922 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_format_master_v33.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_format_human_review_v33.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261106_121113.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261106_121113.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261106_121113.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_content_quality_master_v33.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_content_quality_not_evaluated_v33.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_content_quality_transcripts_available_v33.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_content_quality_report_v33.json 1300 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261106_121207.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261106_121207.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261106_121207.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261106_121207.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261106_121207.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261106_121207.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_candidate_ranking_v33.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_top_candidates_v33.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_ranking_review_v33.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_low_priority_candidates_v33.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_ranking_not_evaluated_v33.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_ranking_human_review_v33.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_candidate_ranking_report_v33.json 1534 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_human_review_queue_v33.csv 15192 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_approved_topics_v33.csv 753 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_rejected_topics_v33.csv 339 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_hold_topics_v33.csv 339 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_pending_review_v33.csv 31802 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_human_review_audit_v33.csv 12753 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_human_review_report_v33.json 1010 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_audit_v33.csv 762983 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_approved_v33.csv 11337 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_hold_v33.csv 3565 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_rejected_v33.csv 3565 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_pending_v33.csv 755211 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_research_priority_v33.csv 764620 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_duplicate_groups_v33.csv 2189 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_final_audit_report_v33.json 1177 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_research_package_queue_v33.csv 15644 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_research_package_report_v33.json 801 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_research_workbench_queue_v33.csv 17129 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_research_workbench_report_v33.json 1093 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_decisions_v33.csv 12753 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_master_dashboard_v33.csv 36440 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_master_dashboard_report_v33.json 3253 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_master_dashboard_v33.md 1848 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\automated_approval_decisions_v1.csv 1304 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261106_144856.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261106_144856.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261106_144856.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261106_144856.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261106_144858.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261106_144858.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261106_144858.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261106_144858.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261106_144858.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261106_144858.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261106_144858.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261106_144858.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261106_144858.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261106_144858.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261106_144858.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261106_144858.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261106_144858.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261106_144858.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261106_144858.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261106_144858.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261106_145100.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261106_145100.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261106_145100.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261106_145100.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261106_145100.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261106_145100.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261106_145102.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261106_145102.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261106_145102.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261106_145102.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261106_145104.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261106_145104.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261106_145104.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261106_145104.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261106_145104.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261106_145104.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261106_145104.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261106_145104.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261106_145104.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261106_145104.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261106_145105.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261106_145105.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261106_145105.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261106_145105.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261106_145105.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261106_145105.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261107_112323.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261107_112323.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261107_112323.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261107_112323.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261107_112323.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261107_112323.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261107_112338.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261107_112338.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261107_112338.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261107_112351.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261107_112351.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261107_112351.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261107_112351.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261107_112351.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261107_112351.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261107_112405.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261107_112405.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261107_112405.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261107_112405.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261107_112405.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261107_112405.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261107_112405.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261107_112418.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261107_112418.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261107_112418.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261107_112418.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261107_112728.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261107_112728.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261107_112728.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_review_decisions_v33.csv 314 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\latest_automated_approval_report_v1.json 1548 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\automated_approval_audit_v1.json 1077 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_124300.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_124300.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_124300.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_124300.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_124300.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_124300.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_124303.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_124303.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_124303.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_124303.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_124306.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_124306.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_124306.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_124306.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_124306.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_124306.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_124306.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_124308.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_124308.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_124308.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_124308.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_124308.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_124308.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_124308.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_124308.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_124308.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_125130.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_125130.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_125130.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_125130.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_125130.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_125130.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_125131.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_125131.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_125131.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_125131.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_125133.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_125133.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_125133.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_125133.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_125133.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_125133.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_125133.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_125133.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_125133.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_125133.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_125134.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_125134.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_125134.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_125134.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_125134.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_125134.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_125500.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_125500.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_125500.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_125500.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_125500.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_125500.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_125501.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_125501.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_125501.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_125501.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_125503.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_125503.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_125503.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_125503.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_125503.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_125503.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_125503.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_125504.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_125504.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_125504.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_125504.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_125504.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_125504.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_125504.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_125504.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_125504.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_125522.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_125522.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_125522.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_125522.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_125522.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_125522.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_125524.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_125524.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_125524.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_125524.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_125526.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_125526.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_125526.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_125526.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_125526.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_125526.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_125526.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_125526.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_125526.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_125526.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_125527.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_125527.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_125527.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_125527.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_125527.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_125527.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_130751.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_130751.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_130751.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_130751.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_130751.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_130751.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_130752.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_130752.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_130752.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_130752.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_130754.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_130754.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_130754.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_130754.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_130754.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_130754.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_130754.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_130754.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_130754.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_130754.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_130754.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_130754.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_130754.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_130754.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_130754.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_130754.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_132117.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_132117.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_132117.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_132117.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_132117.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_132117.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_132122.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_132122.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_132122.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_132122.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_132124.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_132124.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_132124.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_132124.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_132124.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_132124.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_132124.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_132124.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_132124.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_132124.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_132124.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_132124.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_132124.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_132124.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_132124.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_132124.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_151416.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_151416.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_151416.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_151416.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_151416.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_151416.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_151419.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_151419.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_151419.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_151419.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_151422.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_151422.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_151422.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_151422.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_151422.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_151422.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_151422.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_151423.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_151423.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_151423.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_151423.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_151423.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_151423.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_151423.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_151423.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_151423.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_videos_v33_20261110_155929.csv 226293 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\high_relevance_videos_v33_20261110_155929.csv 24860 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_review_v33_20261110_155929.csv 141873 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_relevance_videos_v33_20261110_155929.csv 60410 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_audit_v33_20261110_155929.csv 28384 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\relevance_report_v33_20261110_155929.json 1505 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\master_scored_v33_20261110_155932.csv 235531 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_outliers_v33_20261110_155932.csv 14475 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\human_review_v33_20261110_155932.csv 93528 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\performance_not_evaluated_v33_20261110_155932.csv 3 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_master_v33_20261110_155935.csv 244786 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\shorts_candidate_v33_20261110_155935.csv 17929 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\short_form_v33_20261110_155935.csv 2397 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\medium_form_v33_20261110_155935.csv 418 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\documentary_v33_20261110_155935.csv 966 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\very_long_form_v33_20261110_155935.csv 338 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\format_human_review_v33_20261110_155935.csv 0 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_master_v33_20261110_155935.csv 20103 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_not_evaluated_v33_20261110_155935.csv 19503 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\content_quality_transcripts_available_v33_20261110_155935.csv 78 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\candidate_ranking_master_v33_20261110_155936.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\top_candidates_v33_20261110_155936.csv 3958 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_review_candidates_v33_20261110_155936.csv 15447 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\low_priority_candidates_v33_20261110_155936.csv 9527 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_not_evaluated_v33_20261110_155936.csv 255 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\ranking_human_review_v33_20261110_155936.csv 28422 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\youtube_universe.db 9494528 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\universe_report_v32_20261113_125430.json 587612 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\current_scan_videos_v32_20261113_125430.csv 694605 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\master_universe_videos_v32_20261113_125430.csv 752854 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\category_analysis_v32_20261113_125430.csv 291 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\channel_analysis_v32_20261113_125430.csv 29513 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\search_audit_v32_20261113_125430.csv 1068 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\duration_analysis_v32_20261113_125430.csv 130 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_universe_report_v32.json 661287 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_current_scan_videos_v32.csv 3643902 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_master_universe_videos_v32.csv 4673725 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_category_analysis_v32.csv 372 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_channel_analysis_v32.csv 180014 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_search_audit_v32.csv 5944 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\latest_duration_analysis_v32.csv 135 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\universe_report_v32_20261113_125550.json 661287 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\current_scan_videos_v32_20261113_125550.csv 3643902 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\master_universe_videos_v32_20261113_125550.csv 4673725 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\category_analysis_v32_20261113_125550.csv 372 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\channel_analysis_v32_20261113_125550.csv 180014 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\search_audit_v32_20261113_125550.csv 5944 bytes
+RELEVANT FILE: data\research\youtube_universe_v35_us\duration_analysis_v32_20261113_125550.csv 135 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_122702.md 5592 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_122746.md 5715 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_123124.md 5715 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_123822.md 5715 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_144900.md 5778 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_144901.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261106_145106.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_112215.md 5778 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_112613.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_112628.md 5778 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_112743.md 5778 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_113652.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114154.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114523.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114723.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114726.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114828.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261107_114916.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_124310.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_125135.md 5761 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_125136.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_125506.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_125528.md 5761 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_125529.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_130756.md 5761 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_130757.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_132126.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_151425.md 5761 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_151426.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_packages_v33\research_package_E1irX9cDX8U_20261110_155938.md 5237 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_workspace_v33\research_review_decisions_v33.csv 57 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_workspace_v33\E1irX9cDX8U\sources.csv 3403 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_workspace_v33\E1irX9cDX8U\claims.csv 2969 bytes
+RELEVANT FILE: data\research\youtube_universe_v33\research_workspace_v33\E1irX9cDX8U\evidence.csv 1799 bytes
+DIRECTORY: production\runs
+FILE COUNT: 147
+RELEVANT FILE: production\runs\E1irX9cDX8U\research_consistency_report.json 4047 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\script_input_brief.md 2905 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_145632\long_video_script_draft.md 4403 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_145632\short_video_script_draft.md 840 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_145632\script_qa_report.json 4153 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150126\long_video_script_draft.md 8136 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150126\short_video_script_draft.md 938 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150126\script_qa_report.json 3956 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150210\long_video_script_draft.md 8126 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150210\short_video_script_draft.md 938 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150210\script_qa_report.json 3816 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150313\long_video_script_draft.md 8149 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150313\short_video_script_draft.md 938 bytes
+RELEVANT FILE: production\runs\E1irX9cDX8U\drafts\20261106_150313\script_qa_report.json 4358 bytes
+
+--- PRODUCTION CODE AUDIT ---
+
+FILE: production\automated_fact_check_v1.py
+L8: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L9: WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+L281: "production_approved": False,
+L282: "render_authorized": False,
+L283: "upload_authorized": False,
+
+FILE: production\automated_fact_check_v2.py
+L3: import argparse
+L126: parser = argparse.ArgumentParser(
+L129: parser.add_argument("--topic-id", default="E1irX9cDX8U")
+L487: "production_approved": False,
+L488: "render_authorized": False,
+L489: "upload_authorized": False,
+
+FILE: production\automated_visual_engine_v1.py
+L4: import hashlib, json, random, argparse, sys
+L324: "production_approved": False,
+L325: "render_authorized": False,
+L326: "upload_authorized": False,
+L327: "public_upload_authorized": False,
+L337: "production_approved": False,
+L338: "render_authorized": False,
+L339: "upload_authorized": False,
+L371: parser = argparse.ArgumentParser()
+
+FILE: production\automated_voiceover_engine_v1.py
+L3: import argparse
+L91: parser = argparse.ArgumentParser()
+L92: parser.add_argument("--topic-id", default="E1irX9cDX8U")
+L119: if integrated.get("production_approved") is not False:
+L222: "Technical audio checks do not prove correct pronunciation of every Roman Hinglish word.",
+L227: "production_approved": False,
+L228: "render_authorized": False,
+L229: "upload_authorized": False,
+L230: "public_upload_authorized": False
+
+FILE: production\central_production_gate_v1.py
+L3: import argparse
+L44: parser = argparse.ArgumentParser(
+L111: safety.get("production_approved") is False
+L112: and safety.get("render_authorized") is False
+L113: and safety.get("upload_authorized") is False
+L402: "production_approved": False,
+L403: "render_authorized": False,
+L404: "upload_authorized": False,
+
+FILE: production\creative_package_v1.py
+L8: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L253: "for Hindi text, no logos, no fake medical symbols, no extra "
+L317: "topic_id": "E1irX9cDX8U",
+L336: "production_approved": False,
+L337: "render_authorized": False,
+L338: "upload_authorized": False,
+
+FILE: production\draft_generator_v1.py
+L9: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L10: WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+L128: "Language: Conversational Roman Hinglish",
+L193: "topic_id": "E1irX9cDX8U",
+L217: "production_approved": False,
+L218: "render_authorized": False,
+L219: "upload_authorized": False,
+
+FILE: production\draft_generator_v2.py
+L9: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L10: WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+L74: "Language: Conversational Roman Hinglish",
+L145: "topic_id": "E1irX9cDX8U",
+L163: "production_approved": False,
+L164: "render_authorized": False,
+L165: "upload_authorized": False,
+
+FILE: production\fact_review_v1.py
+L9: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L10: WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+L215: "topic_id": "E1irX9cDX8U",
+L223: "production_approved": False,
+L224: "render_authorized": False,
+L225: "upload_authorized": False,
+
+FILE: production\orchestrator_v1.py
+L4: import argparse
+L16: DATA_DIR = ROOT / "data" / "research" / "youtube_universe_v33"
+L66: destination = BACKUP_ROOT / run_id / "youtube_universe_v33"
+L189: parser = argparse.ArgumentParser(
+
+FILE: production\phase2_integrated_gate_v1.py
+L3: import argparse
+L59: if script.get("production_approved") is not False:
+L62: if script.get("render_authorized") is not False:
+L65: if script.get("upload_authorized") is not False:
+L71: if visual.get("production_approved") is not False:
+L74: if visual.get("render_authorized") is not False:
+L77: if visual.get("upload_authorized") is not False:
+L248: "production_approved",
+L249: "render_authorized",
+L250: "upload_authorized",
+L251: "public_upload_authorized",
+L294: parser = argparse.ArgumentParser()
+L363: "production_approved": False,
+L364: "render_authorized": False,
+L365: "upload_authorized": False,
+L366: "public_upload_authorized": False,
+L384: print("PRODUCTION APPROVED:", report["production_approved"])
+L385: print("RENDER AUTHORIZED:", report["render_authorized"])
+L386: print("UPLOAD AUTHORIZED:", report["upload_authorized"])
+
+FILE: production\phase2_pipeline_v1.py
+L3: import argparse
+L13: DEFAULT_TOPIC_ID = "E1irX9cDX8U"
+L87: for key in ("production_approved", "render_authorized", "upload_authorized"):
+L107: "production_approved": False,
+L108: "render_authorized": False,
+L109: "upload_authorized": False,
+L115: bad_qa["safety"] = dict(qa["safety"], upload_authorized=True)
+L156: "production_approved": False,
+L157: "render_authorized": False,
+L158: "upload_authorized": False,
+L291: report["production_approved"] = False
+L292: report["render_authorized"] = False
+L293: report["upload_authorized"] = False
+L323: parser = argparse.ArgumentParser()
+
+FILE: production\premium_originality_gate_v1.py
+L5: import argparse
+L109: parser = argparse.ArgumentParser(
+
+FILE: production\premium_originality_gate_v1_1.py
+L9: import argparse
+L178: parser = argparse.ArgumentParser(
+
+FILE: production\premium_originality_gate_v1_2.py
+L8: import argparse
+L249: parser = argparse.ArgumentParser(
+L537: f"SCRIPT_CORPUS_INSUFFICIENT:{kind}"
+L539: status = "HOLD_NO_CROSS_TOPIC_COMPARISON"
+
+FILE: production\premium_originality_gate_v1_3.py
+L8: import argparse
+L259: parser = argparse.ArgumentParser(
+L552: f"SCRIPT_CORPUS_INSUFFICIENT:{kind}"
+L554: status = "HOLD_NO_CROSS_TOPIC_COMPARISON"
+
+FILE: production\premium_visual_provider_adapter_v1.py
+L14: import argparse
+L267: parser = argparse.ArgumentParser(
+
+FILE: production\procedural_visual_generator_v1.py
+L12: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+
+FILE: production\research_to_script_v1.py
+L9: WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+L10: OUTPUT = ROOT / "production/runs/E1irX9cDX8U"
+L103: "topic_id": "E1irX9cDX8U",
+L121: "production_approved": False,
+L122: "youtube_upload_authorized": False,
+L181: "- Use conversational Roman Hinglish.",
+
+FILE: production\script_qa_v1.py
+L6: import argparse
+L98: parser = argparse.ArgumentParser(description="Automated script QA for a research topic")
+L99: parser.add_argument("--topic-id", default="E1irX9cDX8U")
+L191: safety.get("production_approved") is False,
+L197: safety.get("upload_authorized") is False,
+L275: "production_approved": False,
+L276: "render_authorized": False,
+L277: "upload_authorized": False,
+
+FILE: production\visual_asset_pipeline_v1.py
+L4: import argparse
+L11: RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+L216: "topic_id": "E1irX9cDX8U",
+L226: "production_approved": False,
+L227: "render_authorized": False,
+L228: "upload_authorized": False,
+L387: package["approval"]["production_approved"] = False
+L388: package["approval"]["render_authorized"] = False
+L389: package["approval"]["upload_authorized"] = False
+L406: parser = argparse.ArgumentParser()
+
+--- APPROVAL / MANIFEST STATE ---
+
+--- COMPLETE TEST SUITE ---
+EXIT CODE: 0
+......................                                                   [100%]
+22 passed in 0.52s

@@ -1,0 +1,4338 @@
+﻿========== FILE: G:\youtube automation\app\approval_engine_v1.py ==========
+from pathlib import Path
+from datetime import datetime
+from urllib.parse import urlparse
+import csv
+import json
+import hashlib
+import os
+import sys
+import tempfile
+
+BASE = Path("data/research/youtube_universe_v33")
+WORKSPACE = BASE / "research_workspace_v33"
+
+TOPIC_DECISIONS = BASE / "human_review_decisions_v33.csv"
+HUMAN_RESEARCH_DECISIONS = BASE / "research_review_decisions_v33.csv"
+
+DECISIONS_OUT = BASE / "automated_approval_decisions_v1.csv"
+REPORT_OUT = BASE / "latest_automated_approval_report_v1.json"
+AUDIT_OUT = BASE / "automated_approval_audit_v1.json"
+
+PILOT_ID = "E1irX9cDX8U"
+RULESET_VERSION = "1.0.1"
+
+DECISION_FIELDS = [
+    "decision_id", "video_id", "stage", "decision", "ruleset_version",
+    "decided_at", "reason_codes", "reason_details", "source_count",
+    "reviewed_source_count", "claim_count", "supported_claim_count",
+    "evidence_count", "reviewed_evidence_count", "conflict_count",
+    "input_fingerprint",
+]
+
+
+def current_timestamp():
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def read_csv(path):
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"Required file missing: {path}")
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def clean(row, key):
+    return str(row.get(key, "") or "").strip()
+
+
+def duplicate_values(rows, key):
+    seen = set()
+    duplicates = set()
+    for row in rows:
+        value = clean(row, key)
+        if not value:
+            continue
+        if value in seen:
+            duplicates.add(value)
+        seen.add(value)
+    return sorted(duplicates)
+
+
+def valid_locator(value):
+    value = str(value or "").strip()
+    if value.lower().startswith("doi:"):
+        return len(value) > 8
+    parsed = urlparse(value)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def fingerprint(sources, claims, evidence):
+    payload = {"sources": sources, "claims": claims, "evidence": evidence}
+    raw = json.dumps(
+        payload, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def evaluate_research(video_id):
+    folder = WORKSPACE / video_id
+    paths = {
+        "sources": folder / "sources.csv",
+        "claims": folder / "claims.csv",
+        "evidence": folder / "evidence.csv",
+    }
+    missing = [str(path) for path in paths.values() if not path.is_file()]
+    if missing:
+        missing_fingerprint = fingerprint([], [], [{"missing_files": missing}])
+        return {
+            "decision": "HOLD",
+            "reasons": ["RESEARCH_FILES_MISSING"],
+            "details": missing,
+            "counts": {
+                "source_count": 0, "reviewed_source_count": 0,
+                "claim_count": 0, "supported_claim_count": 0,
+                "evidence_count": 0, "reviewed_evidence_count": 0,
+                "conflict_count": 0,
+            },
+            "fingerprint": missing_fingerprint,
+        }
+
+    sources = read_csv(paths["sources"])
+    claims = read_csv(paths["claims"])
+    evidence = read_csv(paths["evidence"])
+    reasons, details = [], []
+
+    counts = {
+        "source_count": len(sources),
+        "reviewed_source_count": 0,
+        "claim_count": len(claims),
+        "supported_claim_count": 0,
+        "evidence_count": len(evidence),
+        "reviewed_evidence_count": 0,
+        "conflict_count": 0,
+    }
+
+    if not sources or not claims or not evidence:
+        reasons.append("RESEARCH_RECORDS_MISSING")
+
+    for rows, key, label in (
+        (sources, "source_id", "SOURCE"),
+        (claims, "claim_id", "CLAIM"),
+        (evidence, "evidence_id", "EVIDENCE"),
+    ):
+        duplicates = duplicate_values(rows, key)
+        if duplicates:
+            reasons.append(f"DUPLICATE_{label}_IDS")
+            details.append(f"{label} duplicate IDs: {', '.join(duplicates)}")
+        if any(not clean(row, key) for row in rows):
+            reasons.append(f"MISSING_{label}_ID")
+
+    source_map = {
+        clean(row, "source_id"): row
+        for row in sources if clean(row, "source_id")
+    }
+    claim_map = {
+        clean(row, "claim_id"): row
+        for row in claims if clean(row, "claim_id")
+    }
+
+    reviewed_sources = set()
+    for row in sources:
+        sid = clean(row, "source_id")
+        status = clean(row, "source_review_status").upper()
+        if status != "REVIEWED":
+            reasons.append("SOURCE_NOT_REVIEWED")
+            details.append(f"{sid}: source status is {status or 'MISSING'}")
+            continue
+        if (
+            not clean(row, "title")
+            or not (clean(row, "author") or clean(row, "organization"))
+            or not valid_locator(clean(row, "url_or_doi"))
+        ):
+            reasons.append("SOURCE_METADATA_INVALID")
+            details.append(f"{sid}: incomplete source metadata")
+            continue
+        if sid:
+            reviewed_sources.add(sid)
+
+    counts["reviewed_source_count"] = len(reviewed_sources)
+    evidence_by_claim = {}
+
+    for row in evidence:
+        eid = clean(row, "evidence_id")
+        cid = clean(row, "claim_id")
+        sid = clean(row, "source_id")
+        relation = clean(row, "evidence_relation").upper()
+        status = clean(row, "review_status").upper()
+
+        if cid not in claim_map:
+            reasons.append("EVIDENCE_CLAIM_REFERENCE_INVALID")
+            details.append(f"{eid}: unknown claim {cid}")
+            continue
+        if sid not in source_map:
+            reasons.append("EVIDENCE_SOURCE_REFERENCE_INVALID")
+            details.append(f"{eid}: unknown source {sid}")
+            continue
+        if relation not in ("SUPPORTS", "CONTRADICTS", "MIXED", "CONTEXT"):
+            reasons.append("INVALID_EVIDENCE_RELATION")
+            details.append(f"{eid}: {relation or 'MISSING'}")
+            continue
+        if status != "REVIEWED":
+            reasons.append("EVIDENCE_NOT_REVIEWED")
+            details.append(f"{eid}: evidence status is {status or 'MISSING'}")
+            continue
+        if sid not in reviewed_sources:
+            reasons.append("EVIDENCE_SOURCE_NOT_VALIDATED")
+            details.append(f"{eid}: linked source is not validated")
+            continue
+        if not clean(row, "evidence_summary"):
+            reasons.append("EVIDENCE_SUMMARY_MISSING")
+            details.append(f"{eid}: evidence summary missing")
+        if not valid_locator(clean(row, "source_locator")):
+            reasons.append("EVIDENCE_LOCATOR_INVALID")
+            details.append(f"{eid}: invalid evidence locator")
+
+        evidence_by_claim.setdefault(cid, []).append(row)
+        counts["reviewed_evidence_count"] += 1
+        if relation in ("CONTRADICTS", "MIXED"):
+            counts["conflict_count"] += 1
+
+    explicit_rejections = []
+    for cid, claim in claim_map.items():
+        status = clean(claim, "claim_status").upper()
+        text = clean(claim, "claim_text")
+        limitations = clean(claim, "limitations")
+        linked = evidence_by_claim.get(cid, [])
+        supports = [
+            item for item in linked
+            if clean(item, "evidence_relation").upper() == "SUPPORTS"
+            and clean(item, "review_status").upper() == "REVIEWED"
+            and clean(item, "evidence_summary")
+            and valid_locator(clean(item, "source_locator"))
+        ]
+        conflicts = [
+            item for item in linked
+            if clean(item, "evidence_relation").upper() in ("CONTRADICTS", "MIXED")
+        ]
+
+        if status in ("UNSUPPORTED", "REJECTED", "FALSE"):
+            explicit_rejections.append(cid)
+            continue
+        if not text:
+            reasons.append("CLAIM_TEXT_MISSING")
+            details.append(f"{cid}: empty claim text")
+        if not limitations:
+            reasons.append("CLAIM_LIMITATIONS_MISSING")
+            details.append(f"{cid}: limitations missing")
+        if not supports:
+            reasons.append("CLAIM_WITHOUT_REVIEWED_SUPPORT")
+            details.append(f"{cid}: no complete reviewed supporting evidence")
+        if conflicts:
+            reasons.append("CLAIM_HAS_CONFLICTING_EVIDENCE")
+            details.append(f"{cid}: conflicting or mixed evidence")
+        if status != "SUPPORTED":
+            reasons.append("CLAIM_NOT_SUPPORTED")
+            details.append(f"{cid}: claim status is {status or 'MISSING'}")
+        else:
+            counts["supported_claim_count"] += 1
+
+    if explicit_rejections:
+        decision = "AUTO_REJECT"
+        reasons.append("EXPLICIT_UNSUPPORTED_CLAIMS")
+        details.append("Explicitly rejected claims: " + ", ".join(explicit_rejections))
+    elif reasons:
+        decision = "HOLD"
+    else:
+        # Metadata and manually entered REVIEWED labels cannot prove that
+        # the source content was independently checked. Fail closed.
+        decision = "HOLD"
+        reasons.append("SOURCE_CONTENT_NOT_INDEPENDENTLY_VERIFIED")
+        details.append(
+            "Source URLs and manually entered review statuses do not "
+            "establish independent verification of source content."
+        )
+
+    return {
+        "decision": decision,
+        "reasons": sorted(set(reasons)),
+        "details": details,
+        "counts": counts,
+        "fingerprint": fingerprint(sources, claims, evidence),
+    }
+
+
+def _read_decision_history(path):
+    path = Path(path)
+    if not path.exists():
+        return [], False
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        headers = reader.fieldnames
+        if headers is None:
+            return [], True
+        if headers != DECISION_FIELDS:
+            raise ValueError(
+                "Decision history CSV header mismatch; refusing to rewrite "
+                f"or append. Found: {headers}"
+            )
+        return list(reader), True
+
+
+def record_decision(row, path=None):
+    """Append once; on duplicate, do not open the history file for writing."""
+    target = Path(path or DECISIONS_OUT)
+    existing, file_exists = _read_decision_history(target)
+
+    duplicate = next(
+        (
+            old for old in existing
+            if clean(old, "video_id") == clean(row, "video_id")
+            and clean(old, "stage") == clean(row, "stage")
+            and clean(old, "decision") == clean(row, "decision")
+            and clean(old, "input_fingerprint") == clean(row, "input_fingerprint")
+        ),
+        None,
+    )
+    if duplicate:
+        return clean(duplicate, "decision_id"), "SKIPPED_IDENTICAL_DECISION"
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    new_file = not target.exists() or target.stat().st_size == 0
+    mode = "a"
+    append_encoding = "utf-8-sig" if new_file else "utf-8"
+    with target.open(mode, encoding=append_encoding, newline="") as handle:
+        writer = csv.DictWriter(
+            handle, fieldnames=DECISION_FIELDS, extrasaction="raise"
+        )
+        if new_file:
+            writer.writeheader()
+        writer.writerow(row)
+        handle.flush()
+        os.fsync(handle.fileno())
+    return clean(row, "decision_id"), "APPENDED_NEW_DECISION"
+
+
+def atomic_write_json(path, payload):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temp_name = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", newline="\n",
+            dir=str(target.parent), prefix=target.name + ".",
+            suffix=".tmp", delete=False
+        ) as handle:
+            temp_name = handle.name
+            json.dump(payload, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, target)
+    finally:
+        if temp_name and os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def build_row(result, decision_id, timestamp):
+    counts = result["counts"]
+    return {
+        "decision_id": decision_id,
+        "video_id": PILOT_ID,
+        "stage": "RESEARCH",
+        "decision": result["decision"],
+        "ruleset_version": RULESET_VERSION,
+        "decided_at": timestamp,
+        "reason_codes": "|".join(result["reasons"]),
+        "reason_details": " | ".join(result["details"]),
+        "source_count": counts.get("source_count", 0),
+        "reviewed_source_count": counts.get("reviewed_source_count", 0),
+        "claim_count": counts.get("claim_count", 0),
+        "supported_claim_count": counts.get("supported_claim_count", 0),
+        "evidence_count": counts.get("evidence_count", 0),
+        "reviewed_evidence_count": counts.get("reviewed_evidence_count", 0),
+        "conflict_count": counts.get("conflict_count", 0),
+        "input_fingerprint": result["fingerprint"],
+    }
+
+
+def main():
+    timestamp = current_timestamp()
+    print("=" * 68)
+    print("AUTOMATED APPROVAL ENGINE V1")
+    print("=" * 68)
+
+    if not TOPIC_DECISIONS.is_file():
+        raise FileNotFoundError(TOPIC_DECISIONS)
+    topic_rows = read_csv(TOPIC_DECISIONS)
+    topic_map = {
+        clean(row, "video_id"): row
+        for row in topic_rows if clean(row, "video_id")
+    }
+    topic = topic_map.get(PILOT_ID)
+    if not topic:
+        raise RuntimeError("Pilot topic decision record not found")
+
+    topic_status = clean(topic, "decision").upper()
+    if topic_status != "APPROVE":
+        raise RuntimeError(
+            "Pilot topic is not approved in existing topic records. "
+            "Research engine will not bypass this prerequisite."
+        )
+
+    result = evaluate_research(PILOT_ID)
+    historical_human = read_csv(HUMAN_RESEARCH_DECISIONS)
+    human_record = next(
+        (row for row in historical_human if clean(row, "video_id") == PILOT_ID),
+        None,
+    )
+
+    proposed_id = f"AA1_{PILOT_ID}_{datetime.now().strftime('%Y%m%d_%H%M%S_%f')}"
+    row = build_row(result, proposed_id, timestamp)
+    decision_id, history_action = record_decision(row)
+
+    report = {
+        "engine": "AUTOMATED_APPROVAL_ENGINE_V1",
+        "ruleset_version": RULESET_VERSION,
+        "generated_at": timestamp,
+        "decision_id": decision_id,
+        "video_id": PILOT_ID,
+        "topic_gate": {
+            "status": "PASS",
+            "source": "existing_human_topic_decision",
+            "decision": topic_status,
+        },
+        "research_gate": {
+            "decision": result["decision"],
+            "reason_codes": result["reasons"],
+            "reason_details": result["details"],
+            "counts": result["counts"],
+            "input_fingerprint": result["fingerprint"],
+            "historical_human_decision": (
+                clean(human_record, "research_decision") if human_record else "NO_RECORD"
+            ),
+        },
+        "script_gate": {
+            "decision": "HOLD",
+            "reason": "Script artifact not yet registered and evaluated",
+        },
+        "production_gate": {
+            "decision": "HOLD",
+            "reason": "Actual rendered assets and production QA not evaluated",
+        },
+        "publishing_gate": {
+            "decision": "HOLD",
+            "reason": "No separate publishing authorization configured",
+        },
+        "database_modified": False,
+        "existing_human_records_modified": False,
+        "youtube_api_calls": 0,
+        "rendering_started": False,
+        "publishing_authorized": False,
+        "decision_history_action": history_action,
+    }
+    atomic_write_json(REPORT_OUT, report)
+
+    audit = {
+        "decision_id": decision_id,
+        "created_at": timestamp,
+        "ruleset_version": RULESET_VERSION,
+        "input_fingerprint": result["fingerprint"],
+        "input_files": [
+            str(WORKSPACE / PILOT_ID / "sources.csv"),
+            str(WORKSPACE / PILOT_ID / "claims.csv"),
+            str(WORKSPACE / PILOT_ID / "evidence.csv"),
+            str(TOPIC_DECISIONS),
+            str(HUMAN_RESEARCH_DECISIONS),
+        ],
+        "decision": result["decision"],
+        "reason_codes": result["reasons"],
+        "reason_details": result["details"],
+        "human_decision_preserved": True,
+        "decision_history_action": history_action,
+        "database_modified": False,
+        "youtube_api_calls": 0,
+    }
+    atomic_write_json(AUDIT_OUT, audit)
+
+    print("Pilot:", PILOT_ID)
+    print("Topic prerequisite:", topic_status)
+    print("Research decision:", result["decision"])
+    print("History action:", history_action)
+    print("Decision ID:", decision_id)
+    print("Reasons:", ", ".join(result["reasons"]))
+    print("Counts:", json.dumps(result["counts"], ensure_ascii=False))
+    print("PASS: human records read-only; DB/API/render/upload untouched")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print("ENGINE ERROR:", str(exc))
+        sys.exit(1)
+
+========== FILE: G:\youtube automation\app\youtube_universe_apply_pilot_research_v33.py ==========
+import csv
+import shutil
+from pathlib import Path
+from datetime import datetime
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "data" / "research" / "youtube_universe_v33"
+
+VIDEO_ID = "E1irX9cDX8U"
+TODAY = "2026-11-06"
+
+HUMAN_FILE = BASE / "human_review_decisions_v33.csv"
+RESEARCH_DECISIONS_FILE = BASE / "research_review_decisions_v33.csv"
+
+WORKSPACE = BASE / "research_workspace_v33" / VIDEO_ID
+SOURCES_FILE = WORKSPACE / "sources.csv"
+CLAIMS_FILE = WORKSPACE / "claims.csv"
+EVIDENCE_FILE = WORKSPACE / "evidence.csv"
+
+BACKUP_DIR = ROOT / "backups" / "pilot_research_20261106"
+
+SOURCE_FIELDS = [
+    "source_id", "title", "author", "organization", "published_date",
+    "source_type", "url_or_doi", "accessed_date",
+    "source_review_status", "notes"
+]
+
+CLAIM_FIELDS = [
+    "claim_id", "claim_text", "claim_type", "importance",
+    "claim_status", "limitations", "reviewer_notes"
+]
+
+EVIDENCE_FIELDS = [
+    "evidence_id", "claim_id", "source_id", "evidence_relation",
+    "evidence_summary", "source_locator", "review_status", "notes"
+]
+
+RESEARCH_DECISION_FIELDS = [
+    "video_id", "research_decision", "reviewer_notes", "decided_at"
+]
+
+
+def read_csv(path):
+    if not path.exists():
+        return [], []
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        return list(reader), list(reader.fieldnames or [])
+
+
+def write_csv(path, rows, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".tmp")
+
+    with temp.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(
+            f,
+            fieldnames=fields,
+            extrasaction="ignore"
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+    temp.replace(path)
+
+
+def backup(path):
+    if path.exists():
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, BACKUP_DIR / path.name)
+
+
+def merge_by_id(path, fields, new_rows, key):
+    rows, existing_fields = read_csv(path)
+
+    if existing_fields:
+        for field in fields:
+            if field not in existing_fields:
+                existing_fields.append(field)
+        output_fields = existing_fields
+    else:
+        output_fields = fields
+
+    existing_ids = {
+        str(row.get(key, "")).strip()
+        for row in rows
+    }
+
+    added = 0
+    for new_row in new_rows:
+        record_id = str(new_row.get(key, "")).strip()
+        if record_id and record_id not in existing_ids:
+            rows.append(new_row)
+            existing_ids.add(record_id)
+            added += 1
+
+    backup(path)
+    write_csv(path, rows, output_fields)
+    return added, len(rows)
+
+
+def main():
+    print("=" * 65)
+    print("YOUTUBE UNIVERSE V3.3")
+    print("PILOT RESEARCH DATA IMPORT")
+    print("=" * 65)
+
+    if not HUMAN_FILE.exists():
+        raise FileNotFoundError(
+            f"Human review decisions file missing: {HUMAN_FILE}"
+        )
+
+    human_rows, human_fields = read_csv(HUMAN_FILE)
+
+    if "video_id" not in human_fields or "decision" not in human_fields:
+        raise ValueError(
+            "Human decisions CSV must contain video_id and decision columns."
+        )
+
+    target_rows = [
+        row for row in human_rows
+        if row.get("video_id", "").strip() == VIDEO_ID
+    ]
+
+    if len(target_rows) != 1:
+        raise ValueError(
+            f"Expected exactly one decision row for {VIDEO_ID}; "
+            f"found {len(target_rows)}. No changes made."
+        )
+
+    target = target_rows[0]
+    old_decision = target.get("decision", "").strip().upper()
+
+    if old_decision not in ("", "PENDING", "APPROVE"):
+        raise ValueError(
+            f"Existing decision is {old_decision}. "
+            "Refusing to overwrite it."
+        )
+
+    target["decision"] = "APPROVE"
+
+    if "decision_reason" in human_fields:
+        target["decision_reason"] = (
+            "User explicitly approved this topic for pilot research."
+        )
+
+    if "reviewer_notes" in human_fields:
+        target["reviewer_notes"] = (
+            "Pilot research approved by user on 2026-11-06."
+        )
+
+    if "decided_at" in human_fields:
+        target["decided_at"] = "2026-11-06"
+
+    backup(HUMAN_FILE)
+    write_csv(HUMAN_FILE, human_rows, human_fields)
+
+    WORKSPACE.mkdir(parents=True, exist_ok=True)
+
+    sources = [
+        {
+            "source_id": "S01",
+            "title": "When Thinking Impairs Sleep: Trait, Daytime and Nighttime Repetitive Thinking in Insomnia",
+            "author": "Lancee J, Eisma MC, van Zanten KB, Topper M",
+            "organization": "University of Amsterdam; Utrecht University",
+            "published_date": "2017-01",
+            "source_type": "Primary study",
+            "url_or_doi": "https://doi.org/10.1080/15402002.2015.1083022",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "Two studies: 139 and 64 participants. Abstract reviewed. Nighttime sleep-related worry was consistently associated with sleep impairment. Not proof that all people overthink more at night."
+        },
+        {
+            "source_id": "S02",
+            "title": "Bedtime repetitive negative thinking moderates the relationship between psychological stress and insomnia",
+            "author": "Benham G",
+            "organization": "University of Texas Rio Grande Valley",
+            "published_date": "2021-12",
+            "source_type": "Primary study",
+            "url_or_doi": "https://doi.org/10.1002/smi.3055",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "Study of 507 undergraduates. Observational findings; association/moderation does not establish causation or generalize automatically to everyone."
+        },
+        {
+            "source_id": "S03",
+            "title": "Cognitive factors and processes in models of insomnia: A systematic review",
+            "author": "Tang NKY, Saconi B, Jansson-Frojmark M, Ong JC, Carney CE",
+            "organization": "University of Warwick and collaborating institutions",
+            "published_date": "2023-12",
+            "source_type": "Systematic review",
+            "url_or_doi": "https://doi.org/10.1111/jsr.13923",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "Review identified 12 theoretical models for synthesis and multiple cognitive factors. Insomnia is multifactorial; no single factor explains every case."
+        },
+        {
+            "source_id": "S04",
+            "title": "Sleep loss and emotion: A systematic review and meta-analysis of over 50 years of experimental research",
+            "author": "Palmer CA, Bower JL, Cho KW, Clementi MA, Lau S, Oosterhoff B, Alfano CA",
+            "organization": "Montana State University and collaborating institutions",
+            "published_date": "2024-04",
+            "source_type": "Systematic review and meta-analysis",
+            "url_or_doi": "https://doi.org/10.1037/bul0000410",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "154 studies; N=5717. Sleep loss reduced positive affect and increased anxiety symptoms. Negative affect findings were mixed."
+        },
+        {
+            "source_id": "S05",
+            "title": "Does cognitive behaviour therapy for insomnia reduce repetitive negative thinking and sleep-related worry beliefs? A systematic review and meta-analysis",
+            "author": "Ballesio A, Bacaro V, Vacca M, Chirico A, Lucidi F, Riemann D, Baglioni C, Lombardo C",
+            "organization": "Collaborating sleep and psychology research institutions",
+            "published_date": "2021-02",
+            "source_type": "Systematic review and meta-analysis",
+            "url_or_doi": "https://doi.org/10.1016/j.smrv.2020.101378",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "15 randomized controlled trials. CBT-I showed moderate-to-large effects on worry; effects on rumination were small and not reliable."
+        },
+        {
+            "source_id": "S06",
+            "title": "Behavioral and psychological treatments for chronic insomnia disorder in adults: An American Academy of Sleep Medicine clinical practice guideline",
+            "author": "Edinger JD et al.",
+            "organization": "American Academy of Sleep Medicine",
+            "published_date": "2021-02",
+            "source_type": "Clinical practice guideline",
+            "url_or_doi": "https://doi.org/10.5664/jcsm.8986",
+            "accessed_date": TODAY,
+            "source_review_status": "REVIEWED",
+            "notes": "AASM guideline strongly recommends multicomponent CBT-I for chronic insomnia in adults. Sleep hygiene alone is not recommended as a standalone treatment."
+        }
+    ]
+
+    claims = [
+        {
+            "claim_id": "C01",
+            "claim_text": "Among people with sleep problems, nighttime sleep-related worry was consistently associated with sleep impairment in the two studies reported by Lancee and colleagues. The same study did not find equally consistent associations for trait and daytime repetitive thinking.",
+            "claim_type": "EMPIRICAL_ASSOCIATION",
+            "importance": "HIGH",
+            "claim_status": "SUPPORTED",
+            "limitations": "Evidence comes from people with sleep problems and does not prove that everyone experiences more overthinking at night.",
+            "reviewer_notes": "Supported by S01 abstract; retain population and association qualifiers."
+        },
+        {
+            "claim_id": "C02",
+            "claim_text": "In a sample of 507 undergraduate students, bedtime repetitive negative thinking moderated the relationship between perceived psychological stress and insomnia severity.",
+            "claim_type": "EMPIRICAL_ASSOCIATION",
+            "importance": "HIGH",
+            "claim_status": "SUPPORTED",
+            "limitations": "The sample was undergraduate students. The observational association does not establish that repetitive thinking causes insomnia.",
+            "reviewer_notes": "Supported by S02 abstract; do not present as universal causal law."
+        },
+        {
+            "claim_id": "C03",
+            "claim_text": "Worry, rumination, negatively valenced thoughts and cognitive arousal appear across theoretical models of insomnia, while insomnia itself has multifactorial causes.",
+            "claim_type": "SYSTEMATIC_REVIEW_FINDING",
+            "importance": "HIGH",
+            "claim_status": "SUPPORTED",
+            "limitations": "The review examined theoretical models; it does not mean every person with insomnia has all these cognitive factors.",
+            "reviewer_notes": "Supported by S03."
+        },
+        {
+            "claim_id": "C04",
+            "claim_text": "Experimental sleep loss was associated with reduced positive affect and increased anxiety symptoms; findings for negative affect varied by the type of sleep loss and outcome measured.",
+            "claim_type": "META_ANALYSIS_FINDING",
+            "importance": "HIGH",
+            "claim_status": "SUPPORTED",
+            "limitations": "This is evidence about effects of sleep loss on emotional functioning, not proof that nighttime thinking is caused by sleep loss.",
+            "reviewer_notes": "Preserve the mixed-results qualification for negative affect."
+        },
+        {
+            "claim_id": "C05",
+            "claim_text": "For adults with chronic insomnia disorder, the American Academy of Sleep Medicine strongly recommends multicomponent cognitive behavioral therapy for insomnia (CBT-I); sleep hygiene alone is not recommended as a standalone treatment.",
+            "claim_type": "CLINICAL_GUIDELINE",
+            "importance": "HIGH",
+            "claim_status": "SUPPORTED",
+            "limitations": "Guideline concerns adults with chronic insomnia disorder. It is not individualized medical advice.",
+            "reviewer_notes": "Supported by S06."
+        },
+        {
+            "claim_id": "C06",
+            "claim_text": "A systematic review and meta-analysis of 15 randomized trials found CBT-I had moderate-to-large effects on worry, while its effects on rumination were small and not reliable.",
+            "claim_type": "TREATMENT_META_ANALYSIS",
+            "importance": "MEDIUM",
+            "claim_status": "SUPPORTED",
+            "limitations": "The evidence base was described as small and developing; do not claim CBT-I eliminates all forms of overthinking.",
+            "reviewer_notes": "Supported by S05 abstract."
+        }
+    ]
+
+    evidence = [
+        {
+            "evidence_id": "E01",
+            "claim_id": "C01",
+            "source_id": "S01",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "Two studies examined repetitive thinking in people with sleep problems. Nighttime sleep-related worry was consistently associated with sleep impairment.",
+            "source_locator": "https://pubmed.ncbi.nlm.nih.gov/26651373/",
+            "review_status": "REVIEWED",
+            "notes": "Abstract reviewed; sample sizes 139 and 64."
+        },
+        {
+            "evidence_id": "E02",
+            "claim_id": "C02",
+            "source_id": "S02",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "In 507 undergraduates, bedtime repetitive negative thinking moderated the association between perceived stress and insomnia severity.",
+            "source_locator": "https://pubmed.ncbi.nlm.nih.gov/33904245/",
+            "review_status": "REVIEWED",
+            "notes": "Observational study; avoid causal language."
+        },
+        {
+            "evidence_id": "E03",
+            "claim_id": "C03",
+            "source_id": "S03",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "Systematic review synthesized 12 theoretical models and identified recurring cognitive factors, including worry and rumination. The review describes insomnia as multifactorial.",
+            "source_locator": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10909484/",
+            "review_status": "REVIEWED",
+            "notes": "Open-access systematic review."
+        },
+        {
+            "evidence_id": "E04",
+            "claim_id": "C04",
+            "source_id": "S04",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "Meta-analysis included 154 studies and 5,717 participants. Sleep loss reduced positive affect and increased anxiety symptoms; negative-affect findings were mixed.",
+            "source_locator": "https://pubmed.ncbi.nlm.nih.gov/38127505/",
+            "review_status": "REVIEWED",
+            "notes": "Do not extend findings to claim that sleep loss directly causes nighttime overthinking."
+        },
+        {
+            "evidence_id": "E05",
+            "claim_id": "C05",
+            "source_id": "S06",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "AASM guideline gives a strong recommendation for multicomponent CBT-I for chronic insomnia in adults and advises against sleep hygiene as a single-component treatment.",
+            "source_locator": "https://doi.org/10.5664/jcsm.8986",
+            "review_status": "REVIEWED",
+            "notes": "Clinical practice guideline."
+        },
+        {
+            "evidence_id": "E06",
+            "claim_id": "C06",
+            "source_id": "S05",
+            "evidence_relation": "SUPPORTS",
+            "evidence_summary": "Meta-analysis of 15 randomized controlled trials found moderate-to-large effects on worry and small, non-reliable effects on rumination.",
+            "source_locator": "https://pubmed.ncbi.nlm.nih.gov/32992228/",
+            "review_status": "REVIEWED",
+            "notes": "Use cautious language; evidence base is limited."
+        }
+    ]
+
+    source_added, source_total = merge_by_id(
+        SOURCES_FILE, SOURCE_FIELDS, sources, "source_id"
+    )
+    claim_added, claim_total = merge_by_id(
+        CLAIMS_FILE, CLAIM_FIELDS, claims, "claim_id"
+    )
+    evidence_added, evidence_total = merge_by_id(
+        EVIDENCE_FILE, EVIDENCE_FIELDS, evidence, "evidence_id"
+    )
+
+    # Create a PENDING research decision only if no decision exists.
+    research_rows, research_fields = read_csv(RESEARCH_DECISIONS_FILE)
+
+    if not research_fields:
+        research_fields = RESEARCH_DECISION_FIELDS
+
+    if "video_id" not in research_fields or "research_decision" not in research_fields:
+        raise ValueError("Research decision CSV has an unexpected schema.")
+
+    existing_decision = [
+        row for row in research_rows
+        if row.get("video_id", "").strip() == VIDEO_ID
+    ]
+
+    if not existing_decision:
+        new_decision = {
+            "video_id": VIDEO_ID,
+            "research_decision": "PENDING",
+            "reviewer_notes": "Research package prepared; awaiting user's final review.",
+            "decided_at": ""
+        }
+        research_rows.append(new_decision)
+        backup(RESEARCH_DECISIONS_FILE)
+        write_csv(RESEARCH_DECISIONS_FILE, research_rows, research_fields)
+        research_decision_status = "PENDING (created)"
+    else:
+        research_decision_status = existing_decision[0].get(
+            "research_decision", "UNKNOWN"
+        )
+
+    print("\nPILOT TOPIC")
+    print("Video ID:", VIDEO_ID)
+    print("Human topic decision: APPROVE")
+
+    print("\nRESEARCH DATA IMPORT")
+    print("Sources added:", source_added, "| Total:", source_total)
+    print("Claims added:", claim_added, "| Total:", claim_total)
+    print("Evidence rows added:", evidence_added, "| Total:", evidence_total)
+
+    print("\nRESEARCH DECISION:", research_decision_status)
+    print("Final research acceptance: NOT AUTOMATICALLY APPROVED")
+
+    print("\nFILES")
+    print("PASS", SOURCES_FILE)
+    print("PASS", CLAIMS_FILE)
+    print("PASS", EVIDENCE_FILE)
+    print("PASS", RESEARCH_DECISIONS_FILE)
+    print("BACKUP DIRECTORY:", BACKUP_DIR)
+
+    print("\nDATABASE MODIFIED: NO")
+    print("YOUTUBE API CALLS: 0")
+    print("STATUS: IMPORT COMPLETED")
+
+
+if __name__ == "__main__":
+    main()
+========== FILE: G:\youtube automation\app\youtube_universe_correct_pilot_research_v33.py ==========
+import csv
+import shutil
+from pathlib import Path
+from datetime import datetime
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "data" / "research" / "youtube_universe_v33"
+VID = "E1irX9cDX8U"
+
+WORK = BASE / "research_workspace_v33" / VID
+BACKUP = ROOT / "backups" / "pilot_research_correction_20261106"
+
+def update_csv(filename, updates, key):
+    path = WORK / filename
+
+    if not path.exists():
+        raise FileNotFoundError(path)
+
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        fields = reader.fieldnames
+        rows = list(reader)
+
+    if not fields:
+        raise ValueError(f"Missing CSV headers: {filename}")
+
+    if key not in fields:
+        raise ValueError(f"Missing key column {key}: {filename}")
+
+    BACKUP.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(path, BACKUP / filename)
+
+    changed = 0
+
+    for row in rows:
+        record_id = row.get(key, "").strip()
+
+        if record_id in updates:
+            row.update(updates[record_id])
+            changed += 1
+
+    temp = path.with_suffix(".csv.tmp")
+
+    with temp.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=fields, extrasaction="ignore"
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+    temp.replace(path)
+
+    print(f"PASS {filename}: {changed} records corrected")
+
+    return changed
+
+
+source_updates = {
+    "S01": {
+        "notes": (
+            "PubMed abstract independently checked. Two studies: "
+            "139 and 64 participants. Only nighttime sleep-related "
+            "worry was consistently associated with sleep impairment. "
+            "Abstract-level verification; not a full-text appraisal."
+        )
+    },
+    "S02": {
+        "notes": (
+            "Wiley journal abstract independently checked. "
+            "507 undergraduate participants. Stress and insomnia "
+            "relationship was moderated by bedtime repetitive negative "
+            "thinking, with different patterns in insomnia and "
+            "non-insomnia subgroups. Observational; not causal. "
+            "Abstract-level verification."
+        )
+    },
+    "S03": {
+        "notes": (
+            "PubMed and open-access PMC record checked. 12 articles "
+            "were included in synthesis; review identified 9 distinct "
+            "insomnia models and 20 cognitive factors (39 including "
+            "sub-factors). Abstract/full bibliographic record checked."
+        )
+    },
+    "S04": {
+        "notes": (
+            "PubMed abstract independently checked. Meta-analysis: "
+            "154 studies, 1,338 effect sizes, N=5,717. Sleep loss "
+            "reduced positive affect and increased anxiety symptoms; "
+            "negative-affect findings were mixed. Abstract-level "
+            "verification."
+        )
+    },
+    "S05": {
+        "notes": (
+            "PubMed abstract independently checked. 15 randomized "
+            "controlled trials. CBT-I effects on worry Hedges g "
+            "approximately -0.41 to -0.71; rumination effect g=-0.13 "
+            "and not reliable. Abstract-level verification."
+        )
+    },
+    "S06": {
+        "notes": (
+            "American Academy of Sleep Medicine clinical practice "
+            "guideline checked. Strong recommendation for multicomponent "
+            "CBT-I for chronic insomnia in adults; conditional "
+            "recommendation against sleep hygiene as standalone treatment. "
+            "Guideline-level verification."
+        )
+    }
+}
+
+claim_updates = {
+    "C01": {
+        "claim_text": (
+            "In two studies of people with sleep problems (139 and "
+            "64 participants), nighttime sleep-related worry was "
+            "consistently associated with sleep impairment. Trait "
+            "rumination and trait worry were not associated with "
+            "sleep impairment in Study 1."
+        ),
+        "limitations": (
+            "Evidence concerns people with sleep problems. It does "
+            "not establish that everyone overthinks more at night."
+        )
+    },
+    "C02": {
+        "claim_text": (
+            "In a sample of 507 undergraduates, bedtime repetitive "
+            "negative thinking moderated the relationship between "
+            "perceived stress and insomnia severity. The pattern "
+            "differed between participants above and below the "
+            "insomnia threshold."
+        ),
+        "limitations": (
+            "Observational study in undergraduates. The relationship "
+            "does not establish causation or universal applicability."
+        )
+    },
+    "C03": {
+        "claim_text": (
+            "A systematic review included 12 articles in its synthesis, "
+            "identified nine distinct theoretical models of insomnia, "
+            "and extracted 20 cognitive factors and processes "
+            "(39 when sub-factors were counted)."
+        ),
+        "limitations": (
+            "This review maps theoretical models; it does not mean "
+            "every person with insomnia experiences all identified "
+            "cognitive factors."
+        ),
+        "reviewer_notes": (
+            "Corrected after checking PubMed and open-access full "
+            "bibliographic record. 12 refers to included articles, "
+            "not 12 models."
+        )
+    },
+    "C04": {
+        "claim_text": (
+            "A systematic review and meta-analysis covering 154 studies "
+            "and 5,717 participants found that experimental sleep loss "
+            "reduced positive affect and increased anxiety symptoms. "
+            "Findings for negative affect were mixed."
+        ),
+        "limitations": (
+            "This evidence concerns effects of sleep loss on emotion. "
+            "It does not prove that sleep loss causes nighttime "
+            "overthinking."
+        )
+    },
+    "C05": {
+        "limitations": (
+            "The recommendation concerns adults with chronic insomnia "
+            "disorder. It is not individualized medical advice."
+        )
+    },
+    "C06": {
+        "claim_text": (
+            "A systematic review and meta-analysis of 15 randomized "
+            "trials found CBT-I had moderate-to-large effects on worry "
+            "(Hedges g approximately -0.41 to -0.71), while its effect "
+            "on rumination was small and not reliable (g approximately "
+            "-0.13)."
+        ),
+        "limitations": (
+            "Evidence base is limited and developing. Do not claim "
+            "CBT-I eliminates all forms of overthinking."
+        )
+    }
+}
+
+evidence_updates = {
+    "E01": {
+        "evidence_summary": (
+            "PubMed abstract reports two studies with 139 and 64 "
+            "participants. Only nighttime sleep-related worry was "
+            "consistently associated with sleep impairment."
+        )
+    },
+    "E02": {
+        "evidence_summary": (
+            "Wiley journal abstract reports 507 undergraduates. "
+            "Bedtime repetitive negative thinking moderated the "
+            "stress-insomnia relationship, with differing subgroup "
+            "patterns."
+        )
+    },
+    "E03": {
+        "evidence_summary": (
+            "Systematic review: 12 articles included in synthesis, "
+            "nine distinct insomnia models identified, and 20 cognitive "
+            "factors extracted (39 including sub-factors)."
+        )
+    },
+    "E04": {
+        "evidence_summary": (
+            "Meta-analysis: 154 studies, 1,338 effect sizes, N=5,717. "
+            "Sleep loss reduced positive affect and increased anxiety; "
+            "negative-affect findings were mixed."
+        )
+    },
+    "E05": {
+        "evidence_summary": (
+            "AASM guideline strongly recommends multicomponent CBT-I "
+            "for chronic insomnia in adults. Sleep hygiene alone is "
+            "not recommended as a standalone treatment."
+        )
+    },
+    "E06": {
+        "evidence_summary": (
+            "Meta-analysis of 15 randomized trials: moderate-to-large "
+            "effects on worry (g approximately -0.41 to -0.71), but "
+            "small, non-reliable effects on rumination (g approximately "
+            "-0.13)."
+        )
+    }
+}
+
+print("=" * 60)
+print("PILOT RESEARCH EVIDENCE CORRECTION")
+print("=" * 60)
+
+update_csv("sources.csv", source_updates, "source_id")
+update_csv("claims.csv", claim_updates, "claim_id")
+update_csv("evidence.csv", evidence_updates, "evidence_id")
+
+print("\nBACKUPS:", BACKUP)
+print("DATABASE MODIFIED: NO")
+print("YOUTUBE API CALLS: 0")
+print("STATUS: CORRECTIONS SAVED")
+========== FILE: G:\youtube automation\app\youtube_universe_research_workbench_v33.py ==========
+
+from pathlib import Path
+from datetime import datetime
+from urllib.parse import urlparse
+import csv
+import json
+import re
+import sys
+
+BASE = Path("data/research/youtube_universe_v33")
+WORKSPACE = BASE / "research_workspace_v33"
+TEMPLATES = WORKSPACE / "_templates"
+PACKAGES = BASE / "research_packages_v33"
+
+AUDIT_FILE = BASE / "latest_final_audit_v33.csv"
+DECISIONS_FILE = BASE / "human_review_decisions_v33.csv"
+RESEARCH_DECISIONS_FILE = BASE / "research_review_decisions_v33.csv"
+
+QUEUE_FILE = BASE / "latest_research_workbench_queue_v33.csv"
+REPORT_FILE = BASE / "latest_research_workbench_report_v33.json"
+
+NOW = datetime.now().astimezone()
+STAMP = NOW.strftime("%Y%m%d_%H%M%S")
+
+SOURCE_FIELDS = [
+    "source_id", "title", "author", "organization", "published_date",
+    "source_type", "url_or_doi", "accessed_date",
+    "source_review_status", "notes"
+]
+
+CLAIM_FIELDS = [
+    "claim_id", "claim_text", "claim_type", "importance",
+    "claim_status", "limitations", "reviewer_notes"
+]
+
+EVIDENCE_FIELDS = [
+    "evidence_id", "claim_id", "source_id", "evidence_relation",
+    "evidence_summary", "source_locator", "review_status", "notes"
+]
+
+RESEARCH_DECISION_FIELDS = [
+    "video_id", "research_decision", "reviewer_notes", "decided_at"
+]
+
+QUEUE_FIELDS = [
+    "video_id", "title", "topic_decision", "workspace_status",
+    "source_count", "reviewed_source_count", "claim_count",
+    "supported_claim_count", "conflict_count", "research_gate",
+    "research_package"
+]
+
+
+def read_csv(path):
+    if not path.exists():
+        raise FileNotFoundError(f"Required file missing: {path}")
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def write_csv(path, rows, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def create_template_if_missing(path, fields):
+    if not path.exists():
+        write_csv(path, [], fields)
+        return True
+    return False
+
+
+def value(row, key, default=""):
+    return str(row.get(key, default) or "").strip()
+
+
+def safe_name(text):
+    text = re.sub(r"[^A-Za-z0-9_-]+", "_", str(text))
+    return text[:70] or "unknown"
+
+
+def valid_source_locator(locator):
+    locator = locator.strip()
+    if not locator:
+        return False
+    if locator.lower().startswith("doi:"):
+        return len(locator) > 8
+    parsed = urlparse(locator)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def make_workspace(video_id):
+    folder = WORKSPACE / safe_name(video_id)
+    folder.mkdir(parents=True, exist_ok=True)
+
+    created = []
+    files = {
+        "sources.csv": SOURCE_FIELDS,
+        "claims.csv": CLAIM_FIELDS,
+        "evidence.csv": EVIDENCE_FIELDS,
+    }
+
+    for filename, fields in files.items():
+        if create_template_if_missing(folder / filename, fields):
+            created.append(filename)
+
+    return folder, created
+
+
+def analyze_workspace(folder):
+    sources = read_csv(folder / "sources.csv")
+    claims = read_csv(folder / "claims.csv")
+    evidence = read_csv(folder / "evidence.csv")
+
+    source_map = {
+        value(row, "source_id"): row
+        for row in sources if value(row, "source_id")
+    }
+    claim_map = {
+        value(row, "claim_id"): row
+        for row in claims if value(row, "claim_id")
+    }
+
+    reviewed_sources = 0
+    source_errors = []
+    for source in sources:
+        source_id = value(source, "source_id")
+        status = value(source, "source_review_status").upper()
+        locator = value(source, "url_or_doi")
+
+        if status == "REVIEWED":
+            if not valid_source_locator(locator):
+                source_errors.append(
+                    f"{source_id}: REVIEWED source has invalid URL/DOI"
+                )
+            elif not value(source, "title") or not (
+                value(source, "author") or value(source, "organization")
+            ):
+                source_errors.append(
+                    f"{source_id}: title and author/organization required"
+                )
+            else:
+                reviewed_sources += 1
+
+    evidence_by_claim = {}
+    evidence_errors = []
+    conflicts = []
+
+    for item in evidence:
+        evidence_id = value(item, "evidence_id")
+        claim_id = value(item, "claim_id")
+        source_id = value(item, "source_id")
+        relation = value(item, "evidence_relation").upper()
+        review_status = value(item, "review_status").upper()
+
+        if claim_id not in claim_map:
+            evidence_errors.append(
+                f"{evidence_id}: claim_id does not exist"
+            )
+            continue
+        if source_id not in source_map:
+            evidence_errors.append(
+                f"{evidence_id}: source_id does not exist"
+            )
+            continue
+
+        evidence_by_claim.setdefault(claim_id, []).append(item)
+
+        if relation not in ("SUPPORTS", "CONTRADICTS", "MIXED", "CONTEXT"):
+            evidence_errors.append(
+                f"{evidence_id}: invalid evidence_relation"
+            )
+        if review_status == "REVIEWED":
+            if value(source_map[source_id], "source_review_status").upper() != "REVIEWED":
+                evidence_errors.append(
+                    f"{evidence_id}: linked source is not REVIEWED"
+                )
+
+    supported_claims = 0
+    unresolved_claims = 0
+    claim_errors = []
+    claim_results = []
+
+    for claim_id, claim in claim_map.items():
+        status = value(claim, "claim_status").upper()
+        linked = evidence_by_claim.get(claim_id, [])
+
+        reviewed_support = [
+            item for item in linked
+            if value(item, "evidence_relation").upper() == "SUPPORTS"
+            and value(item, "review_status").upper() == "REVIEWED"
+            and value(
+                source_map.get(value(item, "source_id"), {}),
+                "source_review_status"
+            ).upper() == "REVIEWED"
+        ]
+
+        reviewed_contradictions = [
+            item for item in linked
+            if value(item, "evidence_relation").upper()
+            in ("CONTRADICTS", "MIXED")
+            and value(item, "review_status").upper() == "REVIEWED"
+        ]
+
+        if reviewed_contradictions:
+            conflicts.append({
+                "claim_id": claim_id,
+                "claim_text": value(claim, "claim_text"),
+                "conflicting_evidence_count": len(reviewed_contradictions),
+                "status": status or "NOT_REVIEWED",
+            })
+
+        if status == "SUPPORTED" and reviewed_support and not reviewed_contradictions:
+            supported_claims += 1
+        else:
+            unresolved_claims += 1
+
+        if not value(claim, "claim_text"):
+            claim_errors.append(f"{claim_id}: claim_text is empty")
+
+        claim_results.append({
+            "claim_id": claim_id,
+            "claim_text": value(claim, "claim_text"),
+            "claim_status": status or "NOT_REVIEWED",
+            "supporting_evidence": len(reviewed_support),
+            "conflicting_evidence": len(reviewed_contradictions),
+            "limitations": value(claim, "limitations"),
+        })
+
+    errors = source_errors + evidence_errors + claim_errors
+
+    gate_reasons = []
+    if not sources:
+        gate_reasons.append("No research sources added")
+    if not claims:
+        gate_reasons.append("No factual claims added")
+    if not evidence:
+        gate_reasons.append("No evidence mapped to claims")
+    if unresolved_claims:
+        gate_reasons.append("One or more claims are unresolved")
+    if conflicts:
+        gate_reasons.append("Conflicting or mixed evidence requires review")
+    if errors:
+        gate_reasons.append("Data validation errors exist")
+
+    return {
+        "sources": sources,
+        "claims": claims,
+        "evidence": evidence,
+        "source_count": len(sources),
+        "reviewed_source_count": reviewed_sources,
+        "claim_count": len(claims),
+        "supported_claim_count": supported_claims,
+        "unresolved_claim_count": unresolved_claims,
+        "conflicts": conflicts,
+        "claim_results": claim_results,
+        "validation_errors": errors,
+        "gate_reasons": gate_reasons,
+        "research_ready": (
+            bool(sources)
+            and bool(claims)
+            and bool(evidence)
+            and unresolved_claims == 0
+            and not conflicts
+            and not errors
+        ),
+    }
+
+
+def build_package(video, decision, folder, analysis, research_decision):
+    video_id = value(video, "video_id")
+    title = value(video, "title", "Untitled topic")
+
+    source_lines = []
+    for source in analysis["sources"]:
+        source_lines.append(
+            f"| {value(source, 'source_id')} | "
+            f"{value(source, 'title')} | "
+            f"{value(source, 'author') or value(source, 'organization')} | "
+            f"{value(source, 'url_or_doi')} | "
+            f"{value(source, 'source_review_status')} |"
+        )
+
+    claim_lines = []
+    for claim in analysis["claim_results"]:
+        claim_lines.append(
+            f"| {claim['claim_id']} | {claim['claim_text']} | "
+            f"{claim['claim_status']} | {claim['supporting_evidence']} | "
+            f"{claim['conflicting_evidence']} | {claim['limitations']} |"
+        )
+
+    conflict_lines = [
+        f"- {item['claim_id']}: {item['claim_text']} "
+        f"(conflicting evidence: {item['conflicting_evidence_count']})"
+        for item in analysis["conflicts"]
+    ]
+
+    error_lines = [
+        f"- {item}" for item in analysis["validation_errors"]
+    ]
+    reason_lines = [
+        f"- {item}" for item in analysis["gate_reasons"]
+    ]
+
+    research_ready = analysis["research_ready"]
+    approved = research_decision in ("APPROVE", "APPROVE_RESEARCH") and research_ready
+    package_status = (
+        "RESEARCH_APPROVED_FOR_SCRIPT_BRIEF"
+        if approved else "RESEARCH_DRAFT_NOT_READY"
+    )
+
+    return f"""# Research Package â€” {title}
+
+## Package control
+
+- Video ID: `{video_id}`
+- Topic decision: `{value(decision, 'decision').upper()}`
+- Research decision: `{research_decision or 'PENDING'}`
+- Research gate: `{'PASS' if research_ready else 'BLOCKED'}`
+- Package status: `{package_status}`
+- Generated: `{NOW.isoformat(timespec='seconds')}`
+
+## Topic and research objective
+
+**Topic:** {title}
+
+Research the exact central claim, its scientific or documentary basis,
+real-world relevance, limitations, counter-evidence and practical value.
+
+## Source register
+
+| Source ID | Title | Author / organization | URL / DOI | Review status |
+|---|---|---|---|---|
+{chr(10).join(source_lines) if source_lines else '| No sources added | | | | |'}
+
+A source is marked REVIEWED only after a person has opened and assessed it.
+A URL alone is not proof that the source supports a claim.
+
+## Claim register
+
+| Claim ID | Claim | Status | Supporting evidence | Conflicting evidence | Limitations |
+|---|---|---|---:|---:|---|
+{chr(10).join(claim_lines) if claim_lines else '| No claims added | | | | | |'}
+
+## Evidence conflicts
+
+{chr(10).join(conflict_lines) if conflict_lines else 'No reviewed conflicting evidence recorded.'}
+
+## Data validation
+
+{chr(10).join(error_lines) if error_lines else 'No structural validation errors.'}
+
+## Research gate reasons
+
+{chr(10).join(reason_lines) if reason_lines else 'All research checks passed.'}
+
+## Research summary
+
+- Sources: {analysis['source_count']}
+- Reviewed sources: {analysis['reviewed_source_count']}
+- Claims: {analysis['claim_count']}
+- Supported claims: {analysis['supported_claim_count']}
+- Unresolved claims: {analysis['unresolved_claim_count']}
+- Conflicts: {len(analysis['conflicts'])}
+
+## Script brief
+
+- Language: Conversational Roman Hinglish
+- Style: Clear, realistic documentary narration
+- Hook: Use a relatable situation or a focused question.
+- Main body: Explain the concept using only supported claims.
+- Counterpoint: Include relevant limitations and disagreement.
+- Ending: Give a practical takeaway without exaggerated promises.
+
+Do not copy the reference video's script, wording or distinctive structure.
+Every factual claim in a future script must map to a reviewed source and evidence record.
+
+## Final production gate
+
+- Topic approval: {'PASS' if value(decision, 'decision').upper() == 'APPROVE' else 'BLOCKED'}
+- Research readiness: {'PASS' if research_ready else 'BLOCKED'}
+- Research human approval: {'PASS' if research_decision in ('APPROVE', 'APPROVE_RESEARCH') else 'BLOCKED'}
+- Script approval: NOT_STARTED
+- Production approval: BLOCKED
+
+**Final status: {package_status}**
+"""
+
+
+def main():
+    print("=" * 65)
+    print("YOUTUBE UNIVERSE V3.3")
+    print("RESEARCH & SOURCE VERIFICATION WORKBENCH")
+    print("=" * 65)
+
+    for path in (AUDIT_FILE, DECISIONS_FILE):
+        if not path.exists():
+            raise FileNotFoundError(f"Required input missing: {path}")
+
+    WORKSPACE.mkdir(parents=True, exist_ok=True)
+    TEMPLATES.mkdir(parents=True, exist_ok=True)
+    PACKAGES.mkdir(parents=True, exist_ok=True)
+
+    audit_rows = read_csv(AUDIT_FILE)
+    decisions = read_csv(DECISIONS_FILE)
+
+    # Preserve this file and all existing reviewer decisions.
+    create_template_if_missing(
+        RESEARCH_DECISIONS_FILE, RESEARCH_DECISION_FIELDS
+    )
+
+    research_decisions = read_csv(RESEARCH_DECISIONS_FILE)
+    research_decision_map = {
+        value(row, "video_id"): row
+        for row in research_decisions if value(row, "video_id")
+    }
+    decision_map = {
+        value(row, "video_id"): row
+        for row in decisions if value(row, "video_id")
+    }
+
+    audit_map = {
+        value(row, "video_id"): row
+        for row in audit_rows if value(row, "video_id")
+    }
+
+    queue = []
+    generated_packages = 0
+    approved_topics = 0
+    blocked_topics = 0
+    ready_topics = 0
+    all_validation_errors = []
+
+    for video_id, video in audit_map.items():
+        decision = decision_map.get(video_id, {})
+        topic_status = value(decision, "decision", "MISSING").upper()
+
+        if topic_status != "APPROVE":
+            blocked_topics += 1
+            queue.append({
+                "video_id": video_id,
+                "title": value(video, "title"),
+                "topic_decision": topic_status,
+                "workspace_status": "BLOCKED_TOPIC_NOT_APPROVED",
+                "source_count": 0,
+                "reviewed_source_count": 0,
+                "claim_count": 0,
+                "supported_claim_count": 0,
+                "conflict_count": 0,
+                "research_gate": "BLOCKED",
+                "research_package": "",
+            })
+            continue
+
+        approved_topics += 1
+        folder, created = make_workspace(video_id)
+
+        analysis = analyze_workspace(folder)
+        research_decision = value(
+            research_decision_map.get(video_id, {}),
+            "research_decision"
+        ).upper()
+
+        if analysis["research_ready"]:
+            ready_topics += 1
+
+        all_validation_errors.extend(
+            [f"{video_id}: {err}" for err in analysis["validation_errors"]]
+        )
+
+        package_name = (
+            f"research_package_{safe_name(video_id)}_{STAMP}.md"
+        )
+        package_path = PACKAGES / package_name
+        package_path.write_text(
+            build_package(video, decision, folder, analysis, research_decision),
+            encoding="utf-8"
+        )
+        generated_packages += 1
+
+        gate_pass = (
+            analysis["research_ready"]
+            and research_decision in ("APPROVE", "APPROVE_RESEARCH")
+        )
+
+        queue.append({
+            "video_id": video_id,
+            "title": value(video, "title"),
+            "topic_decision": topic_status,
+            "workspace_status": (
+                "WORKSPACE_READY" if created else "WORKSPACE_EXISTS"
+            ),
+            "source_count": analysis["source_count"],
+            "reviewed_source_count": analysis["reviewed_source_count"],
+            "claim_count": analysis["claim_count"],
+            "supported_claim_count": analysis["supported_claim_count"],
+            "conflict_count": len(analysis["conflicts"]),
+            "research_gate": "PASS" if gate_pass else "BLOCKED",
+            "research_package": str(package_path),
+        })
+
+    # Preserve visibility of decision records that are not in the audit.
+    for video_id, decision in decision_map.items():
+        if video_id not in audit_map:
+            queue.append({
+                "video_id": video_id,
+                "title": value(decision, "title"),
+                "topic_decision": value(decision, "decision"),
+                "workspace_status": "BLOCKED_AUDIT_RECORD_MISSING",
+                "source_count": 0,
+                "reviewed_source_count": 0,
+                "claim_count": 0,
+                "supported_claim_count": 0,
+                "conflict_count": 0,
+                "research_gate": "BLOCKED",
+                "research_package": "",
+            })
+
+    write_csv(QUEUE_FILE, queue, QUEUE_FIELDS)
+
+    report = {
+        "engine": "YOUTUBE_UNIVERSE_V3.3_RESEARCH_WORKBENCH",
+        "generated_at": NOW.isoformat(),
+        "audit_records": len(audit_rows),
+        "human_decision_records": len(decisions),
+        "research_decision_records": len(research_decisions),
+        "approved_topics": approved_topics,
+        "blocked_topics": blocked_topics,
+        "workspaces_created_or_checked": approved_topics,
+        "research_ready_topics": ready_topics,
+        "research_packages_generated": generated_packages,
+        "packages_are_production_approved": False,
+        "validation_errors": all_validation_errors,
+        "database_modified": False,
+        "youtube_api_calls": 0,
+        "automatic_source_verification": False,
+        "automatic_claim_verification": False,
+        "human_research_approval_required": True,
+        "script_generation_allowed_only_after_research_gate": True,
+        "outputs": {
+            "workspace": str(WORKSPACE),
+            "queue": str(QUEUE_FILE),
+            "report": str(REPORT_FILE),
+            "packages": str(PACKAGES),
+        },
+        "status": "COMPLETED",
+    }
+
+    REPORT_FILE.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8"
+    )
+
+    print("\nINPUT COUNTS")
+    print("Audit:", len(audit_rows))
+    print("Topic decisions:", len(decisions))
+    print("Research decisions:", len(research_decisions))
+
+    print("\nWORKBENCH SUMMARY")
+    print("Approved topics:", approved_topics)
+    print("Blocked topics:", blocked_topics)
+    print("Research-ready topics:", ready_topics)
+    print("Research packages generated:", generated_packages)
+    print("Validation errors:", len(all_validation_errors))
+
+    print("\nOUTPUT VERIFICATION")
+    for path in (QUEUE_FILE, REPORT_FILE, WORKSPACE, PACKAGES):
+        exists = path.exists()
+        print(("PASS" if exists else "FAIL"), path)
+
+    print("\nDATABASE MODIFIED: NO")
+    print("YOUTUBE API CALLS: 0")
+    print("AUTOMATIC SOURCE VERIFICATION: NO")
+    print("AUTOMATIC CLAIM VERIFICATION: NO")
+    print("AUTOMATIC PRODUCTION APPROVAL: NO")
+    print("STATUS: COMPLETED")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as exc:
+        print("\nERROR:", str(exc))
+        sys.exit(1)
+
+========== FILE: G:\youtube automation\production\automated_fact_check_v1.py ==========
+from pathlib import Path
+from datetime import datetime
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def latest_draft():
+    files = list((RUN_DIR / "drafts").glob("*/draft_manifest.json"))
+    if not files:
+        raise RuntimeError("No draft manifest found.")
+    return max(files, key=lambda p: p.stat().st_mtime)
+
+
+def extract_long(text):
+    sections = {}
+    heading = None
+    lines = []
+
+    def save():
+        if heading and heading.upper() != "DRAFT NOTES":
+            sections[heading] = "\n".join(lines).strip()
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            save()
+            heading = line[3:].strip()
+            lines = []
+        elif heading and not line.strip().lower().startswith("claim mapping:"):
+            lines.append(line)
+
+    save()
+    return sections
+
+
+def extract_long_mapping(text):
+    mapping = {}
+    heading = None
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+        elif line.strip().lower().startswith("claim mapping:") and heading:
+            mapping[heading] = re.findall(r"\bC\d{2}\b", line.upper())
+
+    return mapping
+
+
+def extract_short(text):
+    lines = []
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#") or line.startswith("-"):
+            continue
+        if line.strip().lower().startswith("claim mapping:"):
+            continue
+        lines.append(line.strip())
+    return "\n".join(lines)
+
+
+def add(checks, name, passed, detail, severity="BLOCKER"):
+    checks.append({
+        "name": name,
+        "passed": bool(passed),
+        "severity": severity,
+        "detail": str(detail),
+    })
+
+
+def main():
+    manifest_path = latest_draft()
+    draft_dir = manifest_path.parent
+    manifest = read_json(manifest_path)
+
+    audit = read_json(RUN_DIR / "research_consistency_report.json")
+    claims_rows = read_csv(WORKSPACE / "claims.csv")
+    evidence_rows = read_csv(WORKSPACE / "evidence.csv")
+    source_rows = read_csv(WORKSPACE / "sources.csv")
+
+    long_path = draft_dir / manifest["long_script"]["file"]
+    short_path = draft_dir / manifest["short_script"]["file"]
+
+    long_text = long_path.read_text(encoding="utf-8")
+    short_text = short_path.read_text(encoding="utf-8")
+
+    long_sections = extract_long(long_text)
+    long_mapping = extract_long_mapping(long_text)
+    short_narration = extract_short(short_text)
+
+    claims = {r["claim_id"]: r for r in claims_rows}
+    sources = {r["source_id"]: r for r in source_rows}
+    audit_claims = {r["claim_id"]: r for r in audit.get("claim_results", [])}
+
+    checks = []
+    used_claims = set()
+
+    add(
+        checks,
+        "RESEARCH_GATE",
+        audit.get("overall_status") == "READY_FOR_CONTROLLED_DRAFT",
+        audit.get("overall_status", "MISSING"),
+    )
+
+    add(
+        checks,
+        "DRAFT_TOPIC_MATCH",
+        manifest.get("topic_id") == audit.get("topic_id"),
+        f"Draft={manifest.get('topic_id')}; audit={audit.get('topic_id')}",
+    )
+
+    for heading, claim_ids in long_mapping.items():
+        passage = long_sections.get(heading, "")
+
+        add(
+            checks,
+            f"LONG_SECTION_MAPPING_{heading}",
+            bool(passage) and bool(claim_ids),
+            f"Passage present={bool(passage)}; claims={claim_ids}",
+        )
+
+        for claim_id in claim_ids:
+            used_claims.add(claim_id)
+
+    short_ids = set(manifest.get("short_script", {}).get("claim_ids", []))
+    used_claims.update(short_ids)
+
+    add(
+        checks,
+        "SHORT_SCRIPT_MAPPING",
+        bool(short_ids) and bool(short_narration),
+        f"Claims={sorted(short_ids)}; narration present={bool(short_narration)}",
+    )
+
+    for claim_id in sorted(used_claims):
+        claim = claims.get(claim_id)
+        audited = audit_claims.get(claim_id)
+
+        add(
+            checks,
+            f"{claim_id}_EXISTS",
+            claim is not None and audited is not None,
+            "Claim exists in CSV and audit." if claim and audited else "Claim missing from CSV or audit.",
+        )
+
+        if not claim or not audited:
+            continue
+
+        add(
+            checks,
+            f"{claim_id}_AUDIT_ELIGIBILITY",
+            audited.get("status") == "ELIGIBLE_FOR_DRAFT",
+            f"Audit status={audited.get('status')}",
+        )
+
+        add(
+            checks,
+            f"{claim_id}_LIMITATIONS_RECORDED",
+            bool(claim.get("limitations", "").strip()) and bool(audited.get("limitations", "").strip()),
+            "Limitations must exist in both research CSV and audit.",
+        )
+
+        linked_ids = set(audited.get("evidence_ids", []))
+        linked_evidence = [
+            e for e in evidence_rows
+            if e.get("evidence_id") in linked_ids
+            and e.get("claim_id") == claim_id
+        ]
+
+        add(
+            checks,
+            f"{claim_id}_EVIDENCE_LINK",
+            bool(linked_ids) and bool(linked_evidence),
+            f"Audit evidence IDs={sorted(linked_ids)}; matched CSV rows={len(linked_evidence)}",
+        )
+
+        valid_evidence = []
+        for ev in linked_evidence:
+            source = sources.get(ev.get("source_id"), {})
+            evidence_ok = (
+                ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                and ev.get("review_status", "").upper() == "REVIEWED"
+                and bool(ev.get("evidence_summary", "").strip())
+                and bool(ev.get("source_locator", "").strip())
+            )
+            source_ok = (
+                source.get("source_review_status", "").upper() == "REVIEWED"
+                and bool(source.get("title", "").strip())
+                and bool(source.get("url_or_doi", "").strip())
+            )
+
+            if evidence_ok and source_ok:
+                valid_evidence.append(ev["evidence_id"])
+
+        add(
+            checks,
+            f"{claim_id}_SOURCE_EVIDENCE_STATUS",
+            bool(valid_evidence),
+            f"Valid reviewed evidence rows={valid_evidence}",
+        )
+
+        passages = []
+        for heading, ids in long_mapping.items():
+            if claim_id in ids and long_sections.get(heading):
+                passages.append(long_sections[heading])
+
+        if claim_id in short_ids and short_narration:
+            passages.append(short_narration)
+
+        add(
+            checks,
+            f"{claim_id}_SCRIPT_PASSAGE_EXISTS",
+            bool(passages),
+            f"Mapped passages={len(passages)}",
+        )
+
+        # Deterministic warning for obvious causal overstatement
+        claim_type = claim.get("claim_type", "").upper()
+        combined = " ".join(passages).lower()
+
+        if claim_type == "EMPIRICAL_ASSOCIATION":
+            causal_patterns = [
+                r"\bcauses?\s+(?:insomnia|sleep impairment|sleep problems?)",
+                r"\bleads?\s+to\s+(?:insomnia|sleep impairment)",
+                r"\bresults?\s+in\s+(?:insomnia|sleep impairment)",
+                r"\boverthinking\s+is\s+the\s+cause\b",
+                r"\b(?:insomnia|sleep problems?)\s+ki wajah se overthinking\b",
+            ]
+            risky = [p for p in causal_patterns if re.search(p, combined)]
+
+            add(
+                checks,
+                f"{claim_id}_CAUSAL_LANGUAGE",
+                not risky,
+                f"Potential causal overstatement patterns={risky}",
+            )
+
+    blockers = [
+        c for c in checks
+        if not c["passed"] and c["severity"] == "BLOCKER"
+    ]
+    warnings = [
+        c for c in checks
+        if not c["passed"] and c["severity"] == "WARNING"
+    ]
+
+    status = "FAIL" if blockers else "HOLD" if warnings else "PASS"
+
+    report = {
+        "report_version": "1.0",
+        "checker": "deterministic_evidence_traceability",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "topic_id": audit.get("topic_id"),
+        "draft_directory": str(draft_dir),
+        "status": status,
+        "claims_checked": len(used_claims),
+        "passed_checks": sum(c["passed"] for c in checks),
+        "total_checks": len(checks),
+        "blockers": blockers,
+        "warnings": warnings,
+        "checks": checks,
+        "limitations": [
+            "This module validates evidence traceability and configured wording risks.",
+            "It does not independently retrieve or semantically verify source documents.",
+            "A PASS is not proof of scientific truth or independent peer review.",
+            "No production, rendering or upload authorization is granted.",
+        ],
+        "safety": {
+            "fact_review_approved": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+
+    out = draft_dir / "automated_fact_check_report.json"
+    out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("AUTOMATED FACT CHECK v1")
+    print("=" * 55)
+    print("Draft:", draft_dir)
+    print("Status:", status)
+    print("Claims checked:", len(used_claims))
+    print("Checks:", report["passed_checks"], "/", report["total_checks"])
+
+    for item in checks:
+        label = "PASS" if item["passed"] else item["severity"]
+        print(f"{label:8} | {item['name']} | {item['detail']}")
+
+    print("Report:", out)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+========== FILE: G:\youtube automation\production\automated_fact_check_v2.py ==========
+from pathlib import Path
+from datetime import datetime
+import argparse
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def locate_workspace(topic_id):
+    matches = list((ROOT / "data" / "research").rglob("claims.csv"))
+    for claims_path in matches:
+        if claims_path.parent.name == topic_id:
+            required = [
+                claims_path,
+                claims_path.parent / "evidence.csv",
+                claims_path.parent / "sources.csv",
+            ]
+            if all(path.exists() for path in required):
+                return claims_path.parent
+    raise FileNotFoundError(
+        f"Research workspace with claims/evidence/sources not found for {topic_id}"
+    )
+
+
+def latest_draft(run_dir):
+    manifests = list((run_dir / "drafts").glob("*/draft_manifest.json"))
+    if not manifests:
+        raise FileNotFoundError(f"No draft manifest found under {run_dir / 'drafts'}")
+    return max(manifests, key=lambda path: path.stat().st_mtime)
+
+
+def add(checks, name, passed, detail, severity="BLOCKER"):
+    checks.append({
+        "name": name,
+        "passed": bool(passed),
+        "severity": severity,
+        "detail": str(detail),
+    })
+
+
+def parse_long(text):
+    sections = {}
+    mappings = {}
+    heading = None
+    body = []
+
+    def save():
+        if heading and heading.upper() != "DRAFT NOTES":
+            sections[heading] = "\n".join(body).strip()
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            save()
+            heading = line[3:].strip()
+            body = []
+        elif heading:
+            if line.strip().lower().startswith("claim mapping:"):
+                mappings[heading] = re.findall(r"\bC\d{2}\b", line.upper())
+            elif heading.upper() != "DRAFT NOTES":
+                body.append(line)
+
+    save()
+    return sections, mappings
+
+
+def parse_short(text, manifest):
+    narration = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#") or stripped.startswith("-"):
+            continue
+        if stripped.lower().startswith("claim mapping:"):
+            continue
+        narration.append(stripped)
+    claim_ids = set(manifest.get("short_script", {}).get("claim_ids", []))
+    return "\n".join(narration), claim_ids
+
+
+def normalize_numbers(text):
+    return {
+        token.replace(",", "")
+        for token in re.findall(r"-?\d[\d,]*(?:\.\d+)?", text or "")
+    }
+
+
+def numeric_fact_phrases(text):
+    patterns = [
+        r"\b\d[\d,]*(?:\.\d+)?\s*(?:participants?|undergraduates?|students?|studies|trials|"
+        r"randomized controlled trials|effect sizes|adults?|publications?|models?|"
+        r"cognitive factors)\b",
+        r"\bN\s*=\s*\d[\d,]*(?:\.\d+)?",
+        r"\bHedges\s*g\s*(?:of|=|~|approximately)?\s*-?\d+(?:\.\d+)?",
+        r"\bg\s*=\s*-?\d+(?:\.\d+)?",
+    ]
+    found = []
+    for pattern in patterns:
+        found.extend(re.findall(pattern, text or "", flags=re.I))
+    return found
+
+
+def causal_patterns():
+    return [
+        r"\bcauses?\s+(?:insomnia|sleep impairment|sleep problems?|overthinking)\b",
+        r"\bleads?\s+to\s+(?:insomnia|sleep impairment|sleep problems?)\b",
+        r"\bresults?\s+in\s+(?:insomnia|sleep impairment|sleep problems?)\b",
+        r"\b(?:overthinking|worry|rumination)\s+(?:directly\s+)?causes?\b",
+        r"\bproves?\s+that\b",
+        r"\b(?:insomnia|sleep problems?)\s+ki wajah se overthinking\b",
+        r"\boverthinking\s+ki wajah se\s+(?:insomnia|sleep problems?)\b",
+        r"\bisse\s+insomnia\s+hoti\s+hai\b",
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Deterministic claim/evidence/script consistency gate (v2.4)."
+    )
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    args = parser.parse_args()
+
+    topic_id = args.topic_id
+    run_dir = ROOT / "production" / "runs" / topic_id
+    audit_path = run_dir / "research_consistency_report.json"
+    if not audit_path.exists():
+        raise FileNotFoundError(audit_path)
+
+    workspace = locate_workspace(topic_id)
+    manifest_path = latest_draft(run_dir)
+    draft_dir = manifest_path.parent
+    manifest = read_json(manifest_path)
+    audit = read_json(audit_path)
+
+    long_path = draft_dir / manifest["long_script"]["file"]
+    short_path = draft_dir / manifest["short_script"]["file"]
+    long_text = long_path.read_text(encoding="utf-8-sig")
+    short_text = short_path.read_text(encoding="utf-8-sig")
+
+    sections, mappings = parse_long(long_text)
+    short_narration, short_ids = parse_short(short_text, manifest)
+
+    claims = {row["claim_id"]: row for row in read_csv(workspace / "claims.csv")}
+    evidence_rows = read_csv(workspace / "evidence.csv")
+    sources = {row["source_id"]: row for row in read_csv(workspace / "sources.csv")}
+    audit_claims = {
+        row["claim_id"]: row
+        for row in audit.get("claim_results", [])
+        if row.get("claim_id")
+    }
+
+    checks = []
+    used_ids = set(short_ids)
+    mapped_passages = {}
+
+    add(
+        checks, "RESEARCH_GATE",
+        audit.get("overall_status") == "READY_FOR_CONTROLLED_DRAFT",
+        audit.get("overall_status", "MISSING"),
+    )
+    add(
+        checks, "TOPIC_ID_MATCH",
+        manifest.get("topic_id") == topic_id == audit.get("topic_id"),
+        f"Requested={topic_id}; manifest={manifest.get('topic_id')}; audit={audit.get('topic_id')}",
+    )
+
+    # Phase 3: Strict Held-Claim Quarantine check
+    held_claims = {
+        cid for cid, ac in audit_claims.items()
+        if ac.get("status") == "HOLD"
+    }
+
+    narrative_headings = [
+        heading for heading in sections
+        if heading.upper() not in {"DRAFT NOTES", "CLAIM MAPPING"}
+    ]
+    add(
+        checks, "LONG_SECTION_MAPPING_COVERAGE",
+        bool(narrative_headings)
+        and all(heading in mappings and mappings[heading] for heading in narrative_headings),
+        f"Mapped sections={sum(bool(mappings.get(h)) for h in narrative_headings)}/{len(narrative_headings)}",
+    )
+
+    for heading, ids in mappings.items():
+        passage = sections.get(heading, "")
+
+        # Check that no held claim is in this mapping
+        mapped_held = set(ids) & held_claims
+        add(
+            checks, f"SECTION_{heading}_NO_HELD_CLAIMS",
+            not bool(mapped_held),
+            f"Held claims present in section mapping: {sorted(mapped_held)}",
+            "BLOCKER"
+        )
+
+        add(
+            checks, f"SECTION_{heading}_HAS_TEXT_AND_CLAIMS",
+            bool(passage.strip()) and bool(ids),
+            f"Text present={bool(passage.strip())}; mapped claims={ids}",
+        )
+        for claim_id in ids:
+            used_ids.add(claim_id)
+            mapped_passages.setdefault(claim_id, []).append(
+                {
+                    "format": "long",
+                    "section": heading,
+                    "text": passage,
+                    "claim_ids": list(ids),
+                }
+            )
+
+    short_held = short_ids & held_claims
+    add(
+        checks, "SHORT_SCRIPT_NO_HELD_CLAIMS",
+        not bool(short_held),
+        f"Held claims present in short script: {sorted(short_held)}",
+        "BLOCKER"
+    )
+
+    add(
+        checks, "SHORT_SCRIPT_MAPPING",
+        bool(short_ids) and bool(short_narration.strip()),
+        f"Claim IDs={sorted(short_ids)}; narration present={bool(short_narration.strip())}",
+    )
+    for claim_id in short_ids:
+        mapped_passages.setdefault(claim_id, []).append(
+            {
+                "format": "short",
+                "section": "Short narration",
+                "text": short_narration,
+                "claim_ids": sorted(short_ids),
+            }
+        )
+
+    for claim_id in sorted(used_ids):
+        claim = claims.get(claim_id)
+        audited = audit_claims.get(claim_id)
+
+        add(
+            checks, f"{claim_id}_EXISTS",
+            claim is not None and audited is not None,
+            "Claim found in CSV and research audit." if claim and audited
+            else "Claim missing from CSV or research audit.",
+        )
+        if not claim or not audited:
+            continue
+
+        add(
+            checks, f"{claim_id}_ELIGIBLE",
+            audited.get("status") == "ELIGIBLE_FOR_DRAFT",
+            f"Audit status={audited.get('status')}",
+        )
+
+        limitation = (claim.get("limitations") or "").strip()
+        audit_limitation = (audited.get("limitations") or "").strip()
+        add(
+            checks, f"{claim_id}_LIMITATIONS_RECORDED",
+            bool(limitation and audit_limitation),
+            f"CSV limitation present={bool(limitation)}; audit limitation present={bool(audit_limitation)}",
+        )
+
+        evidence_ids = set(audited.get("evidence_ids", []))
+        linked = [
+            row for row in evidence_rows
+            if row.get("evidence_id") in evidence_ids
+            and row.get("claim_id") == claim_id
+        ]
+        add(
+            checks, f"{claim_id}_EVIDENCE_LINK",
+            bool(evidence_ids) and bool(linked),
+            f"Audit IDs={sorted(evidence_ids)}; matching evidence rows={len(linked)}",
+        )
+
+        valid_context = []
+        independent_sources = set()
+        for ev in linked:
+            source = sources.get(ev.get("source_id"), {})
+            if (
+                ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                and ev.get("review_status", "").upper() == "REVIEWED"
+                and source.get("source_review_status", "").upper() == "REVIEWED"
+                and ev.get("evidence_summary", "").strip()
+                and source.get("title", "").strip()
+                and source.get("url_or_doi", "").strip()
+            ):
+                independent_sources.add(ev.get("source_id"))
+                valid_context.append(
+                    " ".join([
+                        ev.get("evidence_summary", ""),
+                        ev.get("notes", ""),
+                        source.get("title", ""),
+                        source.get("notes", ""),
+                    ])
+                )
+
+        add(
+            checks, f"{claim_id}_REVIEWED_SOURCE_EVIDENCE",
+            bool(valid_context),
+            f"Valid reviewed evidence records={len(valid_context)}",
+        )
+
+        # Phase 3: Enhanced independent source verification
+        add(
+            checks, f"{claim_id}_INDEPENDENT_SOURCE_APPRAISAL",
+            len(independent_sources) >= 1,
+            f"Verified independent sources backing claim: {sorted(independent_sources)}",
+        )
+
+        passages = mapped_passages.get(claim_id, [])
+        add(
+            checks, f"{claim_id}_HAS_MAPPED_PASSAGE",
+            bool(passages),
+            f"Mapped passages={len(passages)}",
+        )
+        if not passages or not valid_context:
+            continue
+
+        claim_type = (claim.get("claim_type") or "").upper()
+        passage_text = " ".join(item["text"] for item in passages)
+        passage_lower = passage_text.lower()
+
+        def context_for_passage(item):
+            mapped_ids = set(item.get("claim_ids") or [claim_id])
+            mapped_ids.add(claim_id)
+            context_parts = []
+
+            for mapped_id in sorted(mapped_ids):
+                mapped_claim = claims.get(mapped_id, {})
+                mapped_audit = audit_claims.get(mapped_id, {})
+                context_parts.append(mapped_claim.get("claim_text", ""))
+
+                mapped_evidence_ids = set(
+                    mapped_audit.get("evidence_ids", [])
+                )
+
+                for mapped_ev in evidence_rows:
+                    if (
+                        mapped_ev.get("evidence_id") not in mapped_evidence_ids
+                        or mapped_ev.get("claim_id") != mapped_id
+                    ):
+                        continue
+
+                    mapped_source = sources.get(
+                        mapped_ev.get("source_id"), {}
+                    )
+
+                    if (
+                        mapped_ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                        and mapped_ev.get("review_status", "").upper() == "REVIEWED"
+                        and mapped_source.get("source_review_status", "").upper() == "REVIEWED"
+                        and mapped_ev.get("evidence_summary", "").strip()
+                        and mapped_source.get("title", "").strip()
+                        and mapped_source.get("url_or_doi", "").strip()
+                    ):
+                        context_parts.extend([
+                            mapped_ev.get("evidence_summary", ""),
+                            mapped_ev.get("notes", ""),
+                            mapped_source.get("title", ""),
+                            mapped_source.get("notes", ""),
+                        ])
+
+            return " ".join(context_parts)
+
+        if claim_type == "EMPIRICAL_ASSOCIATION":
+            risky = [
+                pattern for pattern in causal_patterns()
+                if re.search(pattern, passage_lower, flags=re.I)
+            ]
+            add(
+                checks, f"{claim_id}_CAUSAL_OVERSTATEMENT",
+                not risky,
+                f"Potentially risky patterns={risky}",
+            )
+
+        unsupported_numeric = []
+        unsupported_populations = []
+
+        population_terms = [
+            "undergraduate", "undergraduates", "students", "children",
+            "adolescents", "older adults", "adults", "patients",
+            "people with insomnia", "people with sleep problems",
+        ]
+
+        population_aliases = {
+            "students": ("student", "students", "undergraduate", "undergraduates"),
+            "undergraduate": ("undergraduate", "undergraduates", "student", "students"),
+            "undergraduates": ("undergraduate", "undergraduates", "student", "students"),
+        }
+
+        for passage_item in passages:
+            item_text = passage_item.get("text", "")
+            item_lower = item_text.lower()
+            item_context = context_for_passage(passage_item)
+            item_context_lower = item_context.lower()
+            section_name = passage_item.get("section", "passage")
+
+            for phrase in numeric_fact_phrases(item_text):
+                phrase_numbers = normalize_numbers(phrase)
+                context_numbers = normalize_numbers(item_context)
+
+                if not phrase_numbers.issubset(context_numbers):
+                    unsupported_numeric.append(
+                        f"{section_name}: {phrase}"
+                    )
+
+            item_populations = [
+                term for term in population_terms if term in item_lower
+            ]
+
+            for term in item_populations:
+                aliases = population_aliases.get(term, (term,))
+                if not any(alias in item_context_lower for alias in aliases):
+                    unsupported_populations.append(
+                        f"{section_name}: {term}"
+                    )
+
+        add(
+            checks, f"{claim_id}_NUMERIC_FACT_TRACEABILITY",
+            not unsupported_numeric,
+            f"Unmatched study/statistical quantities={unsupported_numeric}",
+            "WARNING",
+        )
+
+        add(
+            checks, f"{claim_id}_POPULATION_TRACEABILITY",
+            not unsupported_populations,
+            f"Population terms absent from passage-mapped evidence={unsupported_populations}",
+            "WARNING",
+        )
+
+        if claim_type == "EMPIRICAL_ASSOCIATION":
+            qualification_terms = [
+                "association", "associated", "not causal", "does not prove",
+                "doesn't prove", "not prove", "not mean", "not universal",
+                "cannot conclude", "cannot be concluded",
+            ]
+            has_qualification = any(term in passage_lower for term in qualification_terms)
+            add(
+                checks, f"{claim_id}_ASSOCIATION_QUALIFICATION",
+                has_qualification,
+                "Association/correlation qualification detected in mapped passage."
+                if has_qualification else "No configured association qualification phrase detected.",
+                "WARNING",
+            )
+
+    blockers = [
+        item for item in checks
+        if not item["passed"] and item["severity"] == "BLOCKER"
+    ]
+    warnings = [
+        item for item in checks
+        if not item["passed"] and item["severity"] == "WARNING"
+    ]
+    status = "FAIL" if blockers else "HOLD" if warnings else "PASS"
+
+    report = {
+        "report_version": "2.4",
+        "checker": "deterministic_claim_evidence_consistency",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "topic_id": topic_id,
+        "draft_directory": str(draft_dir),
+        "status": status,
+        "claims_checked": len(used_ids),
+        "passed_checks": sum(item["passed"] for item in checks),
+        "total_checks": len(checks),
+        "blockers": blockers,
+        "warnings": warnings,
+        "checks": checks,
+        "limitations": [
+            "This is a deterministic consistency and traceability gate (v2.4) with strict held-claim quarantine.",
+            "It validates independent source appraisal and review status.",
+            "Numeric and population checks use configured text matching and may require review when phrasing differs.",
+            "A PASS is not proof of scientific truth.",
+            "No production, rendering, or upload authorization is granted.",
+        ],
+        "safety": {
+            "fact_review_approved": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+
+    output = draft_dir / "automated_fact_check_v2_report.json"
+    output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    print("AUTOMATED FACT CHECK v2.4")
+    print("=" * 60)
+    print("Topic:", topic_id)
+    print("Draft:", draft_dir)
+    print("Status:", status)
+    print("Claims checked:", len(used_ids))
+    print("Checks:", report["passed_checks"], "/", report["total_checks"])
+    print("Blockers:", len(blockers))
+    print("Warnings:", len(warnings))
+    for item in checks:
+        label = "PASS" if item["passed"] else item["severity"]
+        print(f"{label:8} | {item['name']} | {item['detail']}")
+    print("Report:", output)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+========== FILE: G:\youtube automation\production\draft_generator_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def load_research():
+    report_path = RUN_DIR / "research_consistency_report.json"
+
+    if not report_path.exists():
+        raise FileNotFoundError("Research consistency report missing.")
+
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+
+    if report.get("overall_status") != "READY_FOR_CONTROLLED_DRAFT":
+        raise RuntimeError("Research gate is not ready for controlled drafting.")
+
+    claims = {
+        x["claim_id"]: x
+        for x in read_csv(WORKSPACE / "claims.csv")
+    }
+    sources = {
+        x["source_id"]: x
+        for x in read_csv(WORKSPACE / "sources.csv")
+    }
+    evidence = read_csv(WORKSPACE / "evidence.csv")
+
+    eligible = {
+        x["claim_id"]
+        for x in report["claim_results"]
+        if x["status"] == "ELIGIBLE_FOR_DRAFT"
+    }
+
+    held = {
+        x["claim_id"]
+        for x in report["claim_results"]
+        if x["status"] == "HOLD"
+    }
+
+    if "C03" not in held:
+        raise RuntimeError("Expected C03 to remain held. Recheck research audit.")
+
+    for claim_id in eligible:
+        if claim_id not in claims:
+            raise RuntimeError(f"Claim missing: {claim_id}")
+
+    return report, claims, sources, evidence, eligible, held
+
+
+def references_for(claim_ids, evidence, sources):
+    result = []
+
+    for claim_id in claim_ids:
+        for item in evidence:
+            if item["claim_id"] != claim_id:
+                continue
+
+            source = sources.get(item["source_id"])
+            if not source:
+                continue
+
+            result.append({
+                "claim_id": claim_id,
+                "evidence_id": item["evidence_id"],
+                "source_id": item["source_id"],
+                "title": source["title"],
+                "url": source["url_or_doi"],
+                "source_type": source["source_type"],
+                "review_note": source["notes"],
+                "limitation": item["notes"],
+            })
+
+    return result
+
+
+def long_script():
+    return [
+        ("HOOK", "Kabhi aisa hua hai ki din bhar sab normal tha, lekin jaise hi aap sone ke liye bed par gaye, dimaag mein purani baatein aur kal ki tension chalne lagi? Ek conversation dobara yaad aati hai. Ek decision par doubt hota hai. Aur neend aane ke bajaye thoughts ka loop shuru ho jata hai. Lekin kya iska matlab hai ki har insaan raat ko zyada overthink karta hai? Research isse thoda zyada complicated batati hai.", ["C01", "C02"]),
+        ("CONTEXT", "Sabse pehle ek difference samajhna zaroori hai. Normal thinking aur repetitive negative thinking ek hi cheez nahi hain. Normal thinking mein hum kisi problem ko samajhne ya solve karne ki koshish karte hain. Repetitive negative thinking mein wahi concern baar-baar dimaag mein laut sakta hai, bina kisi clear solution ke. Is video mein hum isi pattern aur sleep ke beech ke research evidence ko samjhenge.", ["C01", "C02"]),
+        ("STUDY ONE", "Ek study mein researchers ne sleep problems wale participants ko examine kiya. Research mein do studies thi, jinmein 139 aur 64 participants shamil the. Findings mein nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Lekin trait worry aur trait rumination ka result har jagah same nahi tha. Iska matlab ye nahi ki har insaan raat ko hi zyada overthink karta hai. Evidence specifically sleep problems wale logon se aaya tha.", ["C01"]),
+        ("STUDY TWO", "Ek doosri study mein 507 undergraduate students ko examine kiya gaya. Researchers ne dekha ki bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko moderate karti thi. Participants ke insomnia threshold ke hisaab se pattern bhi alag tha. Lekin ye observational research thi. Isse ye prove nahi hota ki bedtime overthinking hi insomnia ka cause hai, ya har age group mein same pattern hoga.", ["C02"]),
+        ("WHY IT MATTERS", "Sleep aur emotions ka connection bhi important hai. Ek systematic review aur meta-analysis ne 154 studies aur 5,717 participants ke data ko examine kiya. Experimental sleep loss ke baad positive emotions mein reduction aur anxiety symptoms mein increase dekha gaya. Negative affect ke results mixed the. Dhyan rahe, ye sleep loss ke emotional effects ka evidence hai. Ye directly prove nahi karta ki sleep loss nighttime overthinking cause karta hai.", ["C04"]),
+        ("PRACTICAL CONTEXT", "Agar kisi ko chronic insomnia disorder hai, toh sirf generic advice jaise jaldi so jao ya phone side mein rakh do, hamesha sufficient treatment nahi hoti. American Academy of Sleep Medicine adults with chronic insomnia ke liye multicomponent CBT-I ki strong recommendation deti hai. Sleep hygiene alone ko standalone treatment ke roop mein recommend nahi kiya gaya. Ye general information hai, individual diagnosis ya treatment plan nahi.", ["C05"]),
+        ("WHAT TREATMENT EVIDENCE SAYS", "CBT-I par ek systematic review aur meta-analysis mein 15 randomized trials examine kiye gaye. Worry par moderate-to-large effects report hue, jabki rumination par effect small tha aur reliable nahi tha. Isliye CBT-I ko overthinking ka guaranteed cure kehna galat hoga. Worry aur rumination alag patterns ho sakte hain, aur research unke results ko bhi alag dikhati hai.", ["C06"]),
+        ("TAKEAWAY", "Toh agli baar jab raat ko thoughts repeat hone lagen, khud ko weak ya unusual label mat kijiye. Pehle notice kijiye ki aap kisi problem ka solution dhoondh rahe hain, ya wahi negative thought bina progress ke repeat ho raha hai. Agar sleep problem persistent hai aur daily life affect kar rahi hai, qualified healthcare professional se baat karna sensible step hai. Research humein ek useful distinction deti hai: nighttime worry aur sleep problems connected ho sakte hain, lekin har case ka reason ek jaisa nahi hota.", ["C01", "C02", "C05", "C06"]),
+    ]
+
+
+def short_script():
+    return [
+        ("HOOK", "Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai?"),
+        ("EVIDENCE", "Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila. Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya."),
+        ("QUALIFICATION", "Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai."),
+        ("TAKEAWAY", "Agar sleep problem lagataar chal rahi hai, professional help lena better hai. Har repetitive thought ko apni weakness mat samjho."),
+    ]
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+
+def main():
+    report, claims, sources, evidence, eligible, held = load_research()
+
+    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    output = RUN_DIR / "drafts" / timestamp
+    output.mkdir(parents=True, exist_ok=False)
+
+    long_sections = long_script()
+    short_sections = short_script()
+
+    def render_long():
+        lines = [
+            "# Long-form documentary script â€” controlled draft",
+            "",
+            "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
+            "Language: Conversational Roman Hinglish",
+            "Status: DRAFT ONLY â€” NOT PRODUCTION APPROVED",
+            "",
+        ]
+
+        all_claims = set()
+
+        for heading, narration, claim_ids in long_sections:
+            all_claims.update(claim_ids)
+            lines.extend([
+                f"## {heading}",
+                "",
+                narration,
+                "",
+                f"Claim mapping: {', '.join(claim_ids)}",
+                "",
+            ])
+
+        lines.extend([
+            "## Draft notes",
+            "",
+            "- Narration is a deterministic baseline, not an AI-polished final script.",
+            "- Add original examples and visual storytelling only after review.",
+            "- Do not turn associations into causal claims.",
+            "- Do not use held claim C03.",
+            "- The current evidence package may not support a complete eight-minute documentary without further research.",
+            "",
+        ])
+
+        return "\n".join(lines), sorted(all_claims)
+
+    def render_short():
+        lines = [
+            "# 45-second Short â€” controlled draft",
+            "",
+            "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
+            "Status: DRAFT ONLY â€” NOT PRODUCTION APPROVED",
+            "",
+        ]
+
+        for heading, narration in short_sections:
+            lines.extend([f"## {heading}", "", narration, ""])
+
+        lines.extend([
+            "## Claim mapping",
+            "",
+            "C01, C02, C05",
+            "",
+        ])
+
+        return "\n".join(lines), ["C01", "C02", "C05"]
+
+    long_text, long_claim_ids = render_long()
+    short_text, short_claim_ids = render_short()
+
+    long_path = output / "long_video_script_draft.md"
+    short_path = output / "short_video_script_draft.md"
+
+    long_path.write_text(long_text, encoding="utf-8")
+    short_path.write_text(short_text, encoding="utf-8")
+
+    used_claim_ids = sorted(set(long_claim_ids + short_claim_ids))
+    refs = references_for(used_claim_ids, evidence, sources)
+
+    manifest = {
+        "topic_id": "E1irX9cDX8U",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "generator": "deterministic_template_v1",
+        "input_audit_status": report["overall_status"],
+        "eligible_claim_ids": sorted(eligible),
+        "held_claim_ids": sorted(held),
+        "used_claim_ids": used_claim_ids,
+        "excluded_claim_ids": sorted(held),
+        "long_script": {
+            "file": long_path.name,
+            "word_count": word_count(long_text),
+            "estimated_minutes_at_130_wpm": round(word_count(long_text) / 130, 2),
+            "claim_ids": long_claim_ids,
+        },
+        "short_script": {
+            "file": short_path.name,
+            "word_count": word_count(short_text),
+            "estimated_seconds_at_130_wpm": round(word_count(short_text) / 130 * 60),
+            "claim_ids": short_claim_ids,
+        },
+        "references": refs,
+        "safety": {
+            "original_research_files_modified": False,
+            "historical_human_decisions_modified": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+
+    manifest_path = output / "draft_manifest.json"
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("CONTROLLED SCRIPT DRAFTS CREATED")
+    print("=" * 55)
+    print("Output:", output)
+    print("Long script words:", manifest["long_script"]["word_count"])
+    print("Long estimated minutes:", manifest["long_script"]["estimated_minutes_at_130_wpm"])
+    print("Short script words:", manifest["short_script"]["word_count"])
+    print("Short estimated seconds:", manifest["short_script"]["estimated_seconds_at_130_wpm"])
+    print("Claims used:", ", ".join(used_claim_ids))
+    print("Held claims excluded:", ", ".join(sorted(held)))
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+========== FILE: G:\youtube automation\production\draft_generator_v2.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+
+LONG_SECTIONS = [
+    ("HOOK", """Raat ke 11:30 baj rahe hain. Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Lekin dimaag abhi bhi active hai. Din mein kisi se hui baat yaad aa rahi hai. Kal ka kaam pending hai. Ek purana decision dobara question ban gaya hai. Aap khud se kehte hain, bas paanch minute sochunga. Lekin wahi thought baar-baar laut aata hai. Kabhi aisa experience hua hai? Is situation ko hum casually overthinking bol dete hain. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai. Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai.""", ["C01", "C02"]),
+
+    ("CONTEXT", """Sabse pehle do cheezon ko alag samajhna zaroori hai. Sochna apne aap mein problem nahi hai. Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Dono terms related hain, lekin identical nahi. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai. Is video mein hum wahi distinction maintain karenge.""", ["C01", "C02", "C06"]),
+
+    ("STUDY ONE", """Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta.""", ["C01"]),
+
+    ("STUDY TWO", """Ek doosri study mein 507 undergraduate students ko include kiya gaya. Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai. Is tarah ka association apne aap cause prove nahi karta. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta.""", ["C02"]),
+
+    ("ILLUSTRATIVE EXAMPLE", """Ek hypothetical example lete hain. Maan lijiye, Riya ko office mein manager ne ek short message bheja: â€œKal baat karte hain.â€ Riya ko exact context nahi pata. Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ye example kisi study ka participant ya documented case nahi hai. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ek useful question ho sakta hai: â€œKya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?â€ Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi.""", ["C01", "C02"]),
+
+    ("SLEEP AND EMOTION", """Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Negative affect ke results mixed the. Is finding ko sahi boundary mein samajhna important hai. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein.""", ["C04"]),
+
+    ("TREATMENT EVIDENCE", """Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. Guideline sleep hygiene ko akela standalone treatment banane ke against conditional recommendation bhi deti hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye. Ye video diagnosis nahi karta aur kisi viewer ko personal treatment prescribe nahi kar raha. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai.""", ["C05"]),
+
+    ("WHAT CBT-I EVIDENCE SAYS", """CBT-I par ek systematic review aur meta-analysis ne 15 randomized controlled trials ko examine kiya. Review mein worry ke liye moderate-to-large effects report hue, jinke Hedges g estimates approximately minus 0.41 se minus 0.71 ke beech the. Rumination ke liye effect chhota tha, approximately minus 0.13, aur reliable nahi maana gaya. Is difference ko ignore nahi karna chahiye. Worry par result dekhkar ye kehna galat hoga ki CBT-I har tarah ki repetitive thinking ko eliminate kar deti hai. Worry aur rumination ke results same strength ke nahi hain. Research ka honest summary ye hai ki CBT-I chronic insomnia ke liye recommended treatment hai, aur available review worry mein benefit suggest karta hai; rumination ke result par certainty kam hai.""", ["C05", "C06"]),
+
+    ("TAKEAWAY", """Toh jab raat ko thoughts repeat hon, pehla step khud ko judge karna nahi, pattern ko notice karna ho sakta hai. Kya aap kisi specific problem ka next action identify kar rahe hain? Ya bina naye information ke wahi negative possibilities repeat ho rahi hain? Agar koi practical step hai, use short note mein likh sakte hain aur suitable time par address kar sakte hain. Agar problem persistent hai, sleep ko regularly disturb kar rahi hai, ya din ke kaam par effect daal rahi hai, toh professional help consider karein. Har late-night thought ko disorder samajhna bhi sahi nahi, aur chronic sleep difficulty ko sirf willpower ki kami kehna bhi sahi nahi. Research ek nuanced picture deti hai: sleep-related worry kuch sleep-problem groups mein impairment se associated ho sakti hai, lekin har insaan aur har situation ka reason same nahi hota.""", ["C01", "C02", "C05"]),
+]
+
+SHORT_SECTIONS = [
+    ("HOOK", "Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai?"),
+    ("EVIDENCE", "Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila. Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya."),
+    ("QUALIFICATION", "Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai."),
+    ("TAKEAWAY", "Agar sleep problem lagataar chal rahi hai, professional help lena better hai. Har repetitive thought ko apni weakness mat samjho."),
+]
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+def main():
+    audit_path = RUN_DIR / "research_consistency_report.json"
+    audit = json.loads(audit_path.read_text(encoding="utf-8"))
+
+    if audit.get("overall_status") != "READY_FOR_CONTROLLED_DRAFT":
+        raise RuntimeError("Research gate is not ready.")
+
+    eligible = {
+        x["claim_id"] for x in audit["claim_results"]
+        if x["status"] == "ELIGIBLE_FOR_DRAFT"
+    }
+    held = {
+        x["claim_id"] for x in audit["claim_results"]
+        if x["status"] == "HOLD"
+    }
+
+    if "C03" not in held:
+        raise RuntimeError("C03 hold status changed. Recheck research before drafting.")
+
+    claims = {x["claim_id"]: x for x in read_csv(WORKSPACE / "claims.csv")}
+    sources = {x["source_id"]: x for x in read_csv(WORKSPACE / "sources.csv")}
+    evidence = read_csv(WORKSPACE / "evidence.csv")
+
+    used = set()
+    long_lines = [
+        "# Long-form documentary script â€” controlled draft v2",
+        "",
+        "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
+        "Language: Conversational Roman Hinglish",
+        "Status: DRAFT ONLY â€” NOT PRODUCTION APPROVED",
+        "",
+    ]
+
+    for heading, narration, claim_ids in LONG_SECTIONS:
+        if not set(claim_ids).issubset(eligible):
+            raise RuntimeError(f"Ineligible claim used in section: {heading}")
+        used.update(claim_ids)
+        long_lines += [
+            f"## {heading}", "", narration, "",
+            f"Claim mapping: {', '.join(claim_ids)}", "",
+        ]
+
+    long_lines += [
+        "## Draft notes", "",
+        "- The Riya scenario is hypothetical, not a reported study case.",
+        "- Study findings retain their stated populations and limitations.",
+        "- Association is not described as causation.",
+        "- C03 is excluded from factual narration.",
+        "- This draft is not a substitute for independent fact review.",
+        "",
+    ]
+
+    short_used = {"C01", "C02"}
+    short_lines = [
+        "# Short-form script â€” controlled draft v2", "",
+        "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
+        "Status: DRAFT ONLY â€” NOT PRODUCTION APPROVED", "",
+    ]
+
+    for heading, narration in SHORT_SECTIONS:
+        short_lines += [f"## {heading}", "", narration, ""]
+
+    short_lines += [
+        "Claim mapping: C01, C02", "",
+        "## Draft notes", "",
+        "- Short narration uses the same research limitations.",
+        "- Not production approved.", "",
+    ]
+
+    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    out = RUN_DIR / "drafts" / timestamp
+    out.mkdir(parents=True, exist_ok=False)
+
+    long_text = "\n".join(long_lines)
+    short_text = "\n".join(short_lines)
+
+    (out / "long_video_script_draft.md").write_text(long_text, encoding="utf-8")
+    (out / "short_video_script_draft.md").write_text(short_text, encoding="utf-8")
+
+    used_all = sorted(used | short_used)
+    refs = []
+
+    for claim_id in used_all:
+        for ev in evidence:
+            if ev["claim_id"] != claim_id:
+                continue
+            src = sources.get(ev["source_id"])
+            if src:
+                refs.append({
+                    "claim_id": claim_id,
+                    "evidence_id": ev["evidence_id"],
+                    "source_id": ev["source_id"],
+                    "title": src["title"],
+                    "url": src["url_or_doi"],
+                    "source_review_note": src["notes"],
+                    "evidence_note": ev["notes"],
+                })
+
+    manifest = {
+        "topic_id": "E1irX9cDX8U",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "generator": "controlled_editorial_template_v2",
+        "research_audit_status": audit["overall_status"],
+        "eligible_claim_ids": sorted(eligible),
+        "held_claim_ids": sorted(held),
+        "long_script": {
+            "file": "long_video_script_draft.md",
+            "narration_words": word_count("\n".join(x[1] for x in LONG_SECTIONS)),
+            "claim_ids": sorted(used),
+        },
+        "short_script": {
+            "file": "short_video_script_draft.md",
+            "narration_words": word_count("\n".join(x[1] for x in SHORT_SECTIONS)),
+            "claim_ids": sorted(short_used),
+        },
+        "references": refs,
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+    }
+
+    (out / "draft_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("CONTROLLED SCRIPT DRAFTS V2 CREATED")
+    print("=" * 55)
+    print("Output:", out)
+    print("Long narration words:", manifest["long_script"]["narration_words"])
+    print("Long estimated minutes:", round(manifest["long_script"]["narration_words"] / 130, 2))
+    print("Short narration words:", manifest["short_script"]["narration_words"])
+    print("Short estimated seconds:", round(manifest["short_script"]["narration_words"] / 130 * 60))
+    print("Long claims:", ", ".join(manifest["long_script"]["claim_ids"]))
+    print("Short claims:", ", ".join(manifest["short_script"]["claim_ids"]))
+    print("Held claims excluded:", ", ".join(sorted(held)))
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+if __name__ == "__main__":
+    main()
+
+========== FILE: G:\youtube automation\production\fact_review_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
+WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def first(row, names, default="Not recorded"):
+    for name in names:
+        value = row.get(name)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return default
+
+
+def latest_draft():
+    folders = [
+        p for p in (RUN_DIR / "drafts").iterdir()
+        if p.is_dir() and (p / "draft_manifest.json").exists()
+    ]
+    if not folders:
+        raise RuntimeError("No generated draft with a manifest was found.")
+    return max(folders, key=lambda p: p.name)
+
+
+def parse_long_sections(text):
+    sections = {}
+    current_heading = None
+    narration_lines = []
+
+    def save():
+        if current_heading and narration_lines:
+            body = "\n".join(narration_lines).strip()
+            if body:
+                sections[current_heading] = body
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            save()
+            current_heading = line[3:].strip()
+            narration_lines = []
+            continue
+
+        if current_heading is None:
+            continue
+
+        if line.strip().lower().startswith("claim mapping:"):
+            continue
+
+        if current_heading.lower() in {"draft notes", "claim mapping"}:
+            continue
+
+        if line.strip():
+            narration_lines.append(line.strip())
+
+    save()
+    return sections
+
+
+def parse_mapping(text):
+    mapping = {}
+    current_heading = None
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            current_heading = line[3:].strip()
+            continue
+
+        match = re.match(r"\s*Claim mapping:\s*(.*)", line, re.I)
+        if match and current_heading:
+            ids = re.findall(r"\bC\d{2}\b", match.group(1).upper())
+            mapping[current_heading] = ids
+
+    return mapping
+
+
+def main():
+    draft_dir = latest_draft()
+    manifest = read_json(draft_dir / "draft_manifest.json")
+    audit = read_json(RUN_DIR / "research_consistency_report.json")
+
+    claims_rows = read_csv(WORKSPACE / "claims.csv")
+    sources_rows = read_csv(WORKSPACE / "sources.csv")
+    evidence_rows = read_csv(WORKSPACE / "evidence.csv")
+
+    claims = {
+        first(r, ["claim_id", "id"]): r
+        for r in claims_rows
+    }
+    sources = {
+        first(r, ["source_id", "id"]): r
+        for r in sources_rows
+    }
+
+    long_text = (draft_dir / "long_video_script_draft.md").read_text(
+        encoding="utf-8"
+    )
+    short_text = (draft_dir / "short_video_script_draft.md").read_text(
+        encoding="utf-8"
+    )
+
+    long_sections = parse_long_sections(long_text)
+    long_mapping = parse_mapping(long_text)
+
+    short_narration = "\n".join(
+        line.strip()
+        for line in short_text.splitlines()
+        if line.strip()
+        and not line.startswith("#")
+        and not line.lower().startswith("claim mapping:")
+        and not line.startswith("-")
+    )
+
+    eligible = set(manifest.get("eligible_claim_ids", []))
+    held = set(manifest.get("held_claim_ids", []))
+
+    claim_ids = sorted(set(manifest["long_script"]["claim_ids"]) |
+                       set(manifest["short_script"]["claim_ids"]))
+
+    review_items = []
+
+    for claim_id in claim_ids:
+        claim = claims.get(claim_id, {})
+        related_evidence = [
+            e for e in evidence_rows
+            if first(e, ["claim_id"]) == claim_id
+        ]
+
+        source_items = []
+        for evidence in related_evidence:
+            source_id = first(evidence, ["source_id"])
+            source = sources.get(source_id, {})
+
+            source_items.append({
+                "evidence_id": first(evidence, ["evidence_id", "id"]),
+                "source_id": source_id,
+                "source_title": first(source, ["title", "source_title"]),
+                "source_url_or_doi": first(
+                    source, ["url_or_doi", "url", "doi"]
+                ),
+                "source_status": first(
+                    source, ["review_status", "status"]
+                ),
+                "source_notes": first(source, ["notes", "review_notes"]),
+                "evidence_notes": first(
+                    evidence, ["notes", "evidence_note", "description"]
+                ),
+            })
+
+        mapped_sections = [
+            heading for heading, ids in long_mapping.items()
+            if claim_id in ids
+        ]
+
+        passages = []
+        for heading in mapped_sections:
+            if heading in long_sections:
+                passages.append({
+                    "format": "long",
+                    "section": heading,
+                    "text": long_sections[heading],
+                })
+
+        if claim_id in manifest["short_script"]["claim_ids"]:
+            passages.append({
+                "format": "short",
+                "section": "Short narration",
+                "text": short_narration,
+            })
+
+        review_items.append({
+            "claim_id": claim_id,
+            "research_claim": first(
+                claim,
+                ["claim_text", "claim_statement", "statement", "claim"]
+            ),
+            "research_status": first(claim, ["status", "claim_status"]),
+            "limitations": first(
+                claim, ["limitations", "limitation", "notes"]
+            ),
+            "eligible_for_draft": claim_id in eligible,
+            "held_by_research_gate": claim_id in held,
+            "script_passages": passages,
+            "evidence_and_sources": source_items,
+            "human_review": {
+                "source_identity_confirmed": False,
+                "population_and_sample_checked": False,
+                "finding_matches_source": False,
+                "limitations_preserved": False,
+                "script_wording_is_not_overstated": False,
+                "reviewer_notes": "",
+                "reviewer_name": "",
+                "reviewed_at": "",
+                "decision": "PENDING",
+            },
+        })
+
+    report = {
+        "report_version": "1.0",
+        "created_at": datetime.now().astimezone().isoformat(),
+        "topic_id": "E1irX9cDX8U",
+        "draft_folder": str(draft_dir),
+        "research_gate": audit.get("overall_status", "UNKNOWN"),
+        "review_status": "PENDING_HUMAN_REVIEW",
+        "claims_in_review": len(review_items),
+        "claims": review_items,
+        "approval": {
+            "fact_review_approved": False,
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+        },
+        "instructions": [
+            "Open each source and confirm the exact study or guideline.",
+            "Check sample, population, findings and stated limitations.",
+            "Compare the source with every mapped script passage.",
+            "Do not approve a claim merely because a source URL exists.",
+            "Keep uncertain or unsupported claims on HOLD.",
+            "Do not change original research CSVs from this report.",
+        ],
+    }
+
+    json_path = draft_dir / "fact_review_report.json"
+    md_path = draft_dir / "fact_review_checklist.md"
+
+    json_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    lines = [
+        "# Independent Fact Review Checklist",
+        "",
+        f"- Topic: {report['topic_id']}",
+        f"- Draft: {draft_dir.name}",
+        f"- Research gate: {report['research_gate']}",
+        "- Review status: PENDING HUMAN REVIEW",
+        "- Production approval: NOT GRANTED",
+        "- Upload authorization: NOT GRANTED",
+        "",
+        "## Review instructions",
+        "",
+        "For every claim, open the cited source and verify the actual finding,",
+        "sample, population, limitations and exact script wording.",
+        "A source URL alone is not proof of a claim.",
+        "",
+    ]
+
+    for item in review_items:
+        lines += [
+            f"## {item['claim_id']}",
+            "",
+            f"**Research claim:** {item['research_claim']}",
+            "",
+            f"**Research status:** {item['research_status']}",
+            f"**Limitations:** {item['limitations']}",
+            f"**Eligible for draft:** {item['eligible_for_draft']}",
+            f"**Held by research gate:** {item['held_by_research_gate']}",
+            "",
+            "### Mapped script passages",
+            "",
+        ]
+
+        if item["script_passages"]:
+            for passage in item["script_passages"]:
+                lines += [
+                    f"**{passage['format'].upper()} â€” {passage['section']}**",
+                    "",
+                    passage["text"],
+                    "",
+                ]
+        else:
+            lines += ["No mapped passage found.", ""]
+
+        lines += ["### Sources and evidence", ""]
+
+        if item["evidence_and_sources"]:
+            for source in item["evidence_and_sources"]:
+                lines += [
+                    f"- Evidence: {source['evidence_id']}",
+                    f"- Source: {source['source_id']} â€” {source['source_title']}",
+                    f"- URL/DOI: {source['source_url_or_doi']}",
+                    f"- Source notes: {source['source_notes']}",
+                    f"- Evidence notes: {source['evidence_notes']}",
+                    "",
+                ]
+        else:
+            lines += ["- No linked evidence row found.", ""]
+
+        lines += [
+            "### Reviewer checklist",
+            "",
+            "- [ ] Source identity confirmed",
+            "- [ ] Population and sample checked",
+            "- [ ] Finding matches source",
+            "- [ ] Limitations preserved",
+            "- [ ] Script wording is not overstated",
+            "- Reviewer notes:",
+            "- Reviewer name:",
+            "- Review date:",
+            "- Decision: PENDING / APPROVE / HOLD / REJECT",
+            "",
+        ]
+
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+
+    print("FACT REVIEW PACKET CREATED")
+    print("=" * 55)
+    print("Draft:", draft_dir)
+    print("Claims:", len(review_items))
+    print("JSON:", json_path)
+    print("Checklist:", md_path)
+    print("Review status: PENDING HUMAN REVIEW")
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+========== FILE: G:\youtube automation\production\gemini_draft_generator_v1.py ==========
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+
+import requests
+
+ROOT = Path(__file__).resolve().parent.parent
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+API_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
+TOPIC_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+LONG_REQUIRED = {"HOOK", "CONTEXT", "TAKEAWAY"}
+SHORT_REQUIRED = {"HOOK", "EVIDENCE", "QUALIFICATION", "TAKEAWAY"}
+
+
+def validate_topic_id(topic_id):
+    if not isinstance(topic_id, str) or not TOPIC_RE.fullmatch(topic_id):
+        raise ValueError("Invalid topic ID.")
+    return topic_id
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def read_csv(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def locate_workspace(topic_id):
+    for claims_path in (ROOT / "data" / "research").rglob("claims.csv"):
+        if claims_path.parent.name == topic_id:
+            folder = claims_path.parent
+            if all((folder / name).is_file() for name in
+                   ("claims.csv", "sources.csv", "evidence.csv")):
+                return folder
+    raise FileNotFoundError(f"Complete research workspace missing for {topic_id}")
+
+
+def collect_research(topic_id):
+    run_dir = ROOT / "production" / "runs" / topic_id
+    audit_path = run_dir / "research_consistency_report.json"
+    if not audit_path.is_file():
+        raise FileNotFoundError(f"Research audit missing: {audit_path}")
+
+    audit = read_json(audit_path)
+    if audit.get("topic_id") != topic_id:
+        raise RuntimeError("Research audit topic ID mismatch.")
+    if audit.get("overall_status") != "READY_FOR_CONTROLLED_DRAFT":
+        raise RuntimeError("Research gate is not READY_FOR_CONTROLLED_DRAFT.")
+
+    workspace = locate_workspace(topic_id)
+    claims = {x["claim_id"]: x for x in read_csv(workspace / "claims.csv")}
+    sources = {x["source_id"]: x for x in read_csv(workspace / "sources.csv")}
+    evidence = read_csv(workspace / "evidence.csv")
+
+    eligible = []
+    held = []
+    references = []
+
+    for result in audit.get("claim_results", []):
+        cid = result.get("claim_id")
+        if not cid:
+            continue
+        if result.get("status") == "HOLD":
+            held.append(cid)
+            continue
+        if result.get("status") != "ELIGIBLE_FOR_DRAFT":
+            continue
+        if cid not in claims:
+            raise RuntimeError(f"Eligible claim {cid} missing from claims.csv.")
+
+        linked = []
+        evidence_ids = set(result.get("evidence_ids", []))
+        for ev in evidence:
+            if ev.get("claim_id") != cid or ev.get("evidence_id") not in evidence_ids:
+                continue
+            src = sources.get(ev.get("source_id"), {})
+            if (
+                ev.get("evidence_relation", "").upper() == "SUPPORTS"
+                and ev.get("review_status", "").upper() == "REVIEWED"
+                and src.get("source_review_status", "").upper() == "REVIEWED"
+                and ev.get("evidence_summary", "").strip()
+                and src.get("title", "").strip()
+                and src.get("url_or_doi", "").strip()
+            ):
+                item = {
+                    "evidence_id": ev["evidence_id"],
+                    "summary": ev["evidence_summary"],
+                    "evidence_notes": ev.get("notes", ""),
+                    "source_id": ev["source_id"],
+                    "source_title": src["title"],
+                    "source_type": src.get("source_type", ""),
+                    "source_url": src["url_or_doi"],
+                    "source_notes": src.get("notes", ""),
+                }
+                linked.append(item)
+                references.append({"claim_id": cid, **item})
+
+        if not linked:
+            raise RuntimeError(f"Eligible claim {cid} has no reviewed supporting evidence.")
+
+        eligible.append({
+            "claim_id": cid,
+            "claim_text": claims[cid].get("claim_text", ""),
+            "claim_type": claims[cid].get("claim_type", ""),
+            "limitations": claims[cid].get("limitations", ""),
+            "importance": claims[cid].get("importance", ""),
+            "evidence": linked,
+        })
+
+    if not eligible:
+        raise RuntimeError("No eligible, evidence-backed claims found.")
+
+    return audit, eligible, sorted(set(held)), references
+
+
+def call_gemini(topic_id, eligible, held):
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
+        raise RuntimeError("GEMINI_API_KEY missing.")
+
+    prompt = f"""
+You are a careful US-audience documentary scriptwriter.
+Write in natural, clear American English for US viewers interested in
+human psychology, money, power and self-improvement.
+
+TOPIC ID: {topic_id}
+
+RESEARCH CLAIMS (the only factual basis you may use):
+{json.dumps(eligible, ensure_ascii=False)}
+
+HELD CLAIM IDS — NEVER USE:
+{json.dumps(held)}
+
+Return ONLY valid JSON with this exact structure:
+{{
+  "long_video": {{
+    "title": "specific documentary title",
+    "sections": [
+      {{"heading":"HOOK","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"CONTEXT","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"...","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"TAKEAWAY","narration":"...","claim_ids":["C01"],"visual_direction":"..."}}
+    ]
+  }},
+  "short_video": {{
+    "title": "...",
+    "sections": [
+      {{"heading":"HOOK","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"EVIDENCE","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"QUALIFICATION","narration":"...","claim_ids":["C01"],"visual_direction":"..."}},
+      {{"heading":"TAKEAWAY","narration":"...","claim_ids":["C01"],"visual_direction":"..."}}
+    ]
+  }},
+  "thumbnail_concepts": [
+    {{"concept":"...","composition":"..."}},
+    {{"concept":"...","composition":"..."}}
+  ],
+  "title_ideas": ["...", "...", "..."]
+}}
+
+Rules:
+- Every section must map only claims that directly support its factual statements.
+- Every claim ID must be from the eligible claims list. Never use held claims.
+- Do not invent statistics, study details, quotations, people, events, or sources.
+- Keep each claim's population, limitations and uncertainty intact.
+- Association is not causation. Do not turn observational findings into causal claims.
+- Clearly distinguish hypothetical examples from real research.
+- Long-form length is determined by completeness and natural pacing.
+  There is NO fixed 8-minute or fixed word-count requirement.
+- Short-form script must be concise, understandable and self-contained.
+- Long sections must include HOOK, CONTEXT and TAKEAWAY.
+- Short sections must include HOOK, EVIDENCE, QUALIFICATION and TAKEAWAY.
+- Use distinct, specific visual directions for each scene.
+- Avoid generic filler, repetition, sensational medical claims and fake certainty.
+- Do not include markdown fences or commentary outside the JSON.
+"""
+
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.45,
+            "responseMimeType": "application/json",
+            "maxOutputTokens": 8192,
+        },
+    }
+
+    last_error = None
+    for attempt in range(2):
+        try:
+            response = requests.post(
+                API_URL,
+                params={"key": key},
+                json=body,
+                timeout=(15, 120),
+            )
+            if response.status_code in (429, 400, 401, 403, 404):
+                raise RuntimeError(
+                    f"GEMINI_API_ERROR_{response.status_code}: "
+                    f"{response.text[:700]}"
+                )
+            if response.status_code in (500, 502, 503, 504):
+                last_error = f"GEMINI_TRANSIENT_{response.status_code}"
+                if attempt == 0:
+                    time.sleep(3)
+                    continue
+                raise RuntimeError(last_error)
+
+            response.raise_for_status()
+            payload = response.json()
+            text = payload["candidates"][0]["content"]["parts"][0]["text"]
+            result = json.loads(text)
+            return result
+
+        except (requests.Timeout, requests.ConnectionError) as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            if attempt == 0:
+                time.sleep(3)
+                continue
+            raise RuntimeError("Gemini connection failed: " + last_error) from exc
+
+    raise RuntimeError("Gemini generation failed: " + str(last_error))
+
+
+def validate_output(data, eligible, held):
+    if not isinstance(data, dict):
+        raise ValueError("Gemini output is not a JSON object.")
+
+    allowed = {x["claim_id"] for x in eligible}
+    held = set(held)
+
+    for key, required in (
+        ("long_video", LONG_REQUIRED),
+        ("short_video", SHORT_REQUIRED),
+    ):
+        obj = data.get(key) or {}
+        sections = obj.get("sections")
+        if not isinstance(sections, list) or not sections:
+            raise ValueError(f"{key} sections missing.")
+
+        headings = set()
+        for section in sections:
+            heading = str(section.get("heading", "")).strip().upper()
+            narration = str(section.get("narration", "")).strip()
+            ids = set(section.get("claim_ids") or [])
+            if not heading or not narration or not ids:
+                raise ValueError(f"Invalid {key} section: {heading}")
+            if not ids.issubset(allowed):
+                raise ValueError(f"Ineligible claim mapping in {key}/{heading}: {ids-allowed}")
+            if ids & held:
+                raise ValueError(f"Held claim used in {key}/{heading}.")
+            section["heading"] = heading
+            headings.add(heading)
+
+        missing = required - headings
+        if missing:
+            raise ValueError(f"{key} missing required sections: {sorted(missing)}")
+
+    thumbs = data.get("thumbnail_concepts")
+    if not isinstance(thumbs, list) or len(thumbs) < 2:
+        raise ValueError("At least two thumbnail concepts are required.")
+
+    for title in data.get("title_ideas", []):
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("Invalid title idea.")
+
+    return data
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+
+def build_draft(topic_id, audit, eligible, held, references, data):
+    run_dir = ROOT / "production" / "runs" / topic_id
+    stamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
+    out = run_dir / "drafts" / stamp
+    out.mkdir(parents=True, exist_ok=False)
+
+    long_obj = data["long_video"]
+    short_obj = data["short_video"]
+
+    long_lines = [
+        "# Long-form documentary script",
+        "",
+        f"Topic: {long_obj.get('title', topic_id)}",
+        "Language: American English",
+        "Status: DRAFT ONLY — NOT PRODUCTION APPROVED",
+        "",
+    ]
+    short_lines = [
+        "# Short-form documentary script",
+        "",
+        f"Topic: {short_obj.get('title', topic_id)}",
+        "Language: American English",
+        "Status: DRAFT ONLY — NOT PRODUCTION APPROVED",
+        "",
+    ]
+
+    long_scenes, short_scenes = [], []
+    long_claims, short_claims = set(), set()
+
+    for index, section in enumerate(long_obj["sections"], 1):
+        heading = section["heading"]
+        narration = section["narration"].strip()
+        ids = sorted(set(section["claim_ids"]))
+        long_claims.update(ids)
+        long_lines.extend([
+            f"## {heading}", "", narration, "",
+            "Claim mapping: " + ", ".join(ids), "",
+        ])
+        long_scenes.append({
+            "scene_id": f"L{index:02d}",
+            "section": heading,
+            "claim_ids": ids,
+            "visual_direction": section.get("visual_direction", ""),
+            "narration_excerpt": narration[:650],
+        })
+
+    for index, section in enumerate(short_obj["sections"], 1):
+        heading = section["heading"]
+        narration = section["narration"].strip()
+        ids = sorted(set(section["claim_ids"]))
+        short_claims.update(ids)
+        short_lines.extend([
+            f"## {heading}", "", narration, "",
+            "Claim mapping: " + ", ".join(ids), "",
+        ])
+        short_scenes.append({
+            "scene_id": f"S{index:02d}",
+            "section": heading,
+            "claim_ids": ids,
+            "visual_direction": section.get("visual_direction", ""),
+            "narration_excerpt": narration[:500],
+        })
+
+    long_lines.extend([
+        "## Draft notes", "",
+        "- Generated from the topic's reviewed research workspace.",
+        "- Claim mappings are explicit and held claims are excluded.",
+        "- This is an automated draft, not a scientific guarantee.",
+        "- Human review is not represented as completed.",
+        "",
+    ])
+    short_lines.extend([
+        "## Draft notes", "",
+        "- Generated from the same reviewed research evidence.",
+        "- Held claims are excluded; factual claims retain qualifications.",
+        "- This is an automated draft, not a scientific guarantee.",
+        "",
+    ])
+
+    long_text = "\n".join(long_lines)
+    short_text = "\n".join(short_lines)
+    (out / "long_video_script_draft.md").write_text(long_text, encoding="utf-8")
+    (out / "short_video_script_draft.md").write_text(short_text, encoding="utf-8")
+
+    creative = {
+        "topic_id": topic_id,
+        "generator": "gemini_draft_generator_v1",
+        "long_video": {
+            "title": long_obj.get("title", ""),
+            "scenes": long_scenes,
+            "thumbnail_concepts": data["thumbnail_concepts"],
+        },
+        "short_video": {
+            "title": short_obj.get("title", ""),
+            "scenes": short_scenes,
+        },
+    }
+    (out / "creative_package.json").write_text(
+        json.dumps(creative, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    manifest = {
+        "topic_id": topic_id,
+        "created_at": datetime.now().astimezone().isoformat(),
+        "generator": "gemini_draft_generator_v1",
+        "model": MODEL,
+        "research_audit_status": audit.get("overall_status"),
+        "eligible_claim_ids": sorted(x["claim_id"] for x in eligible),
+        "held_claim_ids": held,
+        "long_script": {
+            "file": "long_video_script_draft.md",
+            "narration_words": word_count(
+                "\n".join(x["narration"] for x in long_obj["sections"])
+            ),
+            "claim_ids": sorted(long_claims),
+        },
+        "short_script": {
+            "file": "short_video_script_draft.md",
+            "narration_words": word_count(
+                "\n".join(x["narration"] for x in short_obj["sections"])
+            ),
+            "claim_ids": sorted(short_claims),
+        },
+        "references": references,
+        "title_ideas": data.get("title_ideas", []),
+        "creative_package": "creative_package.json",
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "public_upload_authorized": False,
+        },
+    }
+    (out / "draft_manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    return out, manifest
+
+
+def self_test():
+    assert validate_topic_id("E1irX9cDX8U")
+    try:
+        validate_topic_id("../escape")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Path traversal was not rejected.")
+    assert word_count("This is a test.") == 4
+    assert LONG_REQUIRED.issubset({"HOOK", "CONTEXT", "TAKEAWAY"})
+    print("[PASS] Gemini generator self-tests: 4 checks")
+    return 0
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    parser.add_argument("--self-test", action="store_true")
+    args = parser.parse_args()
+
+    if args.self_test:
+        return self_test()
+
+    topic_id = validate_topic_id(args.topic_id)
+    audit, eligible, held, references = collect_research(topic_id)
+    data = call_gemini(topic_id, eligible, held)
+    data = validate_output(data, eligible, held)
+    out, manifest = build_draft(topic_id, audit, eligible, held, references, data)
+
+    print("GEMINI TOPIC-BASED DRAFT GENERATION")
+    print("=" * 55)
+    print("Topic:", topic_id)
+    print("Model:", MODEL)
+    print("Draft:", out)
+    print("Long narration words:", manifest["long_script"]["narration_words"])
+    print("Short narration words:", manifest["short_script"]["narration_words"])
+    print("Eligible claims:", ", ".join(manifest["eligible_claim_ids"]))
+    print("Held claims excluded:", ", ".join(held) or "None")
+    print("Creative package: CREATED")
+    print("Production approval: False")
+    print("Render authorization: False")
+    print("Upload authorization: False")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print("[HOLD]", type(exc).__name__ + ":", str(exc))
+        raise SystemExit(1)
+
+========== FILE: G:\youtube automation\production\research_to_script_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import csv
+import json
+import re
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+OUTPUT = ROOT / "production/runs/E1irX9cDX8U"
+
+FILES = {
+    "sources": WORKSPACE / "sources.csv",
+    "claims": WORKSPACE / "claims.csv",
+    "evidence": WORKSPACE / "evidence.csv",
+}
+
+
+def read_csv(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def clean(value):
+    return (value or "").strip()
+
+
+def audit():
+    sources = read_csv(FILES["sources"])
+    claims = read_csv(FILES["claims"])
+    evidence = read_csv(FILES["evidence"])
+
+    source_map = {clean(x.get("source_id")): x for x in sources}
+    claim_map = {clean(x.get("claim_id")): x for x in claims}
+
+    claim_results = []
+
+    for claim_id, claim in claim_map.items():
+        reasons = []
+        linked = [
+            e for e in evidence
+            if clean(e.get("claim_id")) == claim_id
+        ]
+
+        if clean(claim.get("claim_status")).upper() != "SUPPORTED":
+            reasons.append("CLAIM_NOT_MARKED_SUPPORTED")
+
+        if not linked:
+            reasons.append("NO_LINKED_EVIDENCE")
+
+        for item in linked:
+            source_id = clean(item.get("source_id"))
+            source = source_map.get(source_id)
+
+            if not source:
+                reasons.append(f"SOURCE_NOT_FOUND:{source_id}")
+                continue
+
+            if clean(source.get("source_review_status")).upper() != "REVIEWED":
+                reasons.append(f"SOURCE_NOT_REVIEWED:{source_id}")
+
+            if clean(item.get("review_status")).upper() != "REVIEWED":
+                reasons.append(f"EVIDENCE_NOT_REVIEWED:{item.get('evidence_id')}")
+
+            if clean(item.get("evidence_relation")).upper() != "SUPPORTS":
+                reasons.append(f"EVIDENCE_NOT_SUPPORTING:{item.get('evidence_id')}")
+
+            if not clean(item.get("source_locator")):
+                reasons.append(f"SOURCE_LOCATOR_MISSING:{item.get('evidence_id')}")
+
+            if not clean(source.get("url_or_doi")):
+                reasons.append(f"SOURCE_URL_MISSING:{source_id}")
+
+            # Known numerical/category contradiction in this pilot:
+            # source says 12 publications = 10 articles + 2 book chapters.
+            if (
+                source_id == "S03"
+                and "12 articles" in clean(item.get("evidence_summary")).lower()
+                and "10 journal articles" in clean(source.get("notes")).lower()
+                and "2 book chapters" in clean(source.get("notes")).lower()
+            ):
+                reasons.append("PUBLICATION_COUNT_TYPE_MISMATCH")
+
+        claim_results.append({
+            "claim_id": claim_id,
+            "claim_text": clean(claim.get("claim_text")),
+            "status": "HOLD" if reasons else "ELIGIBLE_FOR_DRAFT",
+            "reasons": sorted(set(reasons)),
+            "evidence_ids": [
+                clean(e.get("evidence_id")) for e in linked
+            ],
+            "source_ids": [
+                clean(e.get("source_id")) for e in linked
+            ],
+            "limitations": clean(claim.get("limitations")),
+        })
+
+    return {
+        "audit_version": "1.0",
+        "topic_id": "E1irX9cDX8U",
+        "generated_at": datetime.now().astimezone().isoformat(),
+        "total_claims": len(claim_results),
+        "eligible_claims": sum(
+            x["status"] == "ELIGIBLE_FOR_DRAFT" for x in claim_results
+        ),
+        "held_claims": sum(
+            x["status"] == "HOLD" for x in claim_results
+        ),
+        "overall_status": (
+            "READY_FOR_CONTROLLED_DRAFT"
+            if any(x["status"] == "ELIGIBLE_FOR_DRAFT" for x in claim_results)
+            else "HOLD"
+        ),
+        "claim_results": claim_results,
+        "safety": {
+            "original_research_files_modified": False,
+            "human_decisions_modified": False,
+            "production_approved": False,
+            "youtube_upload_authorized": False,
+        },
+    }
+
+
+def write_outputs(report):
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+
+    report_path = OUTPUT / "research_consistency_report.json"
+    brief_path = OUTPUT / "script_input_brief.md"
+
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    eligible = [
+        x for x in report["claim_results"]
+        if x["status"] == "ELIGIBLE_FOR_DRAFT"
+    ]
+
+    held = [
+        x for x in report["claim_results"]
+        if x["status"] == "HOLD"
+    ]
+
+    lines = [
+        "# Controlled Script Input Brief",
+        "",
+        f"Topic ID: {report['topic_id']}",
+        f"Audit status: {report['overall_status']}",
+        "",
+        "## Eligible factual claims",
+        "",
+    ]
+
+    for item in eligible:
+        lines.extend([
+            f"### {item['claim_id']}",
+            item["claim_text"],
+            f"Evidence IDs: {', '.join(item['evidence_ids'])}",
+            f"Source IDs: {', '.join(item['source_ids'])}",
+            f"Limitations: {item['limitations']}",
+            "",
+        ])
+
+    lines.extend(["## Excluded / held claims", ""])
+
+    for item in held:
+        lines.extend([
+            f"### {item['claim_id']}",
+            f"Reason: {', '.join(item['reasons'])}",
+            item["claim_text"],
+            "",
+        ])
+
+    lines.extend([
+        "## Drafting restrictions",
+        "",
+        "- Use conversational Roman Hinglish.",
+        "- Do not invent statistics, studies, quotations or citations.",
+        "- Preserve every claim's population and context.",
+        "- Do not turn association into causation.",
+        "- Preserve limitations and uncertainty.",
+        "- Do not use held claims as factual statements.",
+        "- Every factual statement must map to an eligible claim ID.",
+        "- This brief does not grant production or upload approval.",
+    ])
+
+    brief_path.write_text("\n".join(lines), encoding="utf-8")
+
+    print("RESEARCH CONSISTENCY AUDIT")
+    print("=" * 55)
+    print("Total claims:", report["total_claims"])
+    print("Eligible:", report["eligible_claims"])
+    print("Held:", report["held_claims"])
+    print("Overall:", report["overall_status"])
+
+    for item in report["claim_results"]:
+        print(
+            item["claim_id"],
+            "|",
+            item["status"],
+            "|",
+            ", ".join(item["reasons"]) or "OK",
+        )
+
+    print()
+    print("REPORT:", report_path)
+    print("BRIEF:", brief_path)
+    print("Original research files: UNCHANGED")
+    print("Production approval: NOT GRANTED")
+
+
+def main():
+    report = audit()
+    write_outputs(report)
+
+
+if __name__ == "__main__":
+    main()
+
+========== FILE: G:\youtube automation\production\script_qa_v1.py ==========
+
+from pathlib import Path
+from datetime import datetime
+import json
+import re
+import argparse
+
+ROOT = Path(__file__).resolve().parent.parent
+
+TOPIC_ID_PATTERN = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+
+def validate_topic_id(topic_id):
+    if not isinstance(topic_id, str) or not TOPIC_ID_PATTERN.fullmatch(topic_id):
+        raise ValueError("Invalid topic ID. Use 1-128 letters, numbers, underscores, or hyphens.")
+    return topic_id
+
+TARGETS = {
+    "long": {"minimum": 900, "maximum": 1200, "wpm": 130},
+    "short": {"minimum": 85, "maximum": 110, "wpm": 130},
+}
+
+
+def read_json(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_text(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+    return path.read_text(encoding="utf-8")
+
+
+def word_count(text):
+    return len(re.findall(r"\b[\w'-]+\b", text))
+
+
+def extract_mapping_ids(text):
+    found = set()
+
+    for line in text.splitlines():
+        if line.strip().lower().startswith("claim mapping:"):
+            found.update(re.findall(r"\bC\d{2}\b", line))
+
+    return found
+
+
+def extract_narration(text):
+    sections = []
+    current_heading = ""
+    current_lines = []
+
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if current_heading and current_lines:
+                if current_heading.upper() not in {
+                    "DRAFT NOTES", "CLAIM MAPPING"
+                }:
+                    sections.extend(current_lines)
+
+            current_heading = line[3:].strip()
+            current_lines = []
+            continue
+
+        if line.strip().startswith("Claim mapping:"):
+            continue
+
+        if current_heading:
+            current_lines.append(line)
+
+    if current_heading and current_heading.upper() not in {
+        "DRAFT NOTES", "CLAIM MAPPING"
+    }:
+        sections.extend(current_lines)
+
+    return "\n".join(sections)
+
+
+def add_check(checks, name, passed, detail, severity="BLOCKER"):
+    checks.append({
+        "name": name,
+        "passed": bool(passed),
+        "severity": severity,
+        "detail": detail,
+    })
+
+
+def check_sections(text, required):
+    headings = {
+        x.strip().upper()
+        for x in re.findall(r"^##\s+(.+?)\s*$", text, re.MULTILINE)
+    }
+    return {x: x in headings for x in required}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Automated script QA for a research topic")
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    args = parser.parse_args()
+    validate_topic_id(args.topic_id)
+    run_dir = ROOT / "production" / "runs" / args.topic_id
+    audit_file = run_dir / "research_consistency_report.json"
+
+    draft_manifests = sorted(
+        (run_dir / "drafts").glob("*/draft_manifest.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+
+    if not draft_manifests:
+        raise FileNotFoundError("No draft manifest found.")
+
+    manifest_path = draft_manifests[0]
+    draft_dir = manifest_path.parent
+    manifest = read_json(manifest_path)
+    research = read_json(audit_file)
+
+    long_text = read_text(draft_dir / manifest["long_script"]["file"])
+    short_text = read_text(draft_dir / manifest["short_script"]["file"])
+
+    eligible = {
+        x["claim_id"] for x in research["claim_results"]
+        if x["status"] == "ELIGIBLE_FOR_DRAFT"
+    }
+    held = {
+        x["claim_id"] for x in research["claim_results"]
+        if x["status"] == "HOLD"
+    }
+
+    checks = []
+
+    add_check(
+        checks, "RESEARCH_GATE",
+        research.get("overall_status") == "READY_FOR_CONTROLLED_DRAFT",
+        research.get("overall_status", "MISSING"),
+    )
+
+    for label, text, target, required in [
+        ("LONG", long_text, TARGETS["long"],
+         ["HOOK", "CONTEXT", "TAKEAWAY"]),
+        ("SHORT", short_text, TARGETS["short"],
+         ["HOOK", "EVIDENCE", "QUALIFICATION", "TAKEAWAY"]),
+    ]:
+        narration = extract_narration(text)
+        words = word_count(narration)
+        mapping = extract_mapping_ids(text)
+
+        in_target = target["minimum"] <= words <= target["maximum"]
+        add_check(
+            checks, f"{label}_WORD_COUNT",
+            True,
+            f"{words} narration words; suggested range {target['minimum']}-{target['maximum']}; "
+            f"{'within range' if in_target else 'outside range (informational only)'}",
+            "INFO",
+        )
+
+        for section, passed in check_sections(text, required).items():
+            add_check(
+                checks, f"{label}_SECTION_{section}",
+                passed, "Present" if passed else "Missing",
+            )
+
+        add_check(
+            checks, f"{label}_CLAIM_MAPPING",
+            bool(mapping) and mapping.issubset(eligible),
+            f"Mapped: {sorted(mapping)}; eligible: {sorted(eligible)}",
+        )
+
+        add_check(
+            checks, f"{label}_HELD_CLAIM_MAPPING",
+            not bool(mapping & held),
+            f"Held claims in explicit mapping: {sorted(mapping & held)}",
+        )
+
+        # Detect literal claim IDs in narration separately.
+        narration_mentions = set(
+            re.findall(r"\bC\d{2}\b", narration)
+        )
+
+        add_check(
+            checks, f"{label}_NARRATION_CLAIM_REFERENCE",
+            not bool(narration_mentions & held),
+            f"Held claim IDs mentioned in narration: {sorted(narration_mentions & held)}",
+        )
+
+    safety = manifest.get("safety", {})
+
+    add_check(
+        checks, "NO_PRODUCTION_APPROVAL",
+        safety.get("production_approved") is False,
+        "Production approval remains disabled.",
+    )
+
+    add_check(
+        checks, "NO_UPLOAD_AUTHORIZATION",
+        safety.get("upload_authorized") is False,
+        "Upload authorization remains disabled.",
+    )
+
+    fact_report_path = draft_dir / "automated_fact_check_v2_report.json"
+    fact_report = read_json(fact_report_path) if fact_report_path.exists() else {}
+
+    report_version_ok = fact_report.get("report_version") == "2.4"
+    report_topic_ok = fact_report.get("topic_id") == args.topic_id
+
+    try:
+        report_draft_ok = (
+            Path(fact_report.get("draft_directory", "")).resolve()
+            == draft_dir.resolve()
+        )
+    except (OSError, TypeError, ValueError):
+        report_draft_ok = False
+
+    report_fresh_ok = (
+        fact_report_path.exists()
+        and fact_report_path.stat().st_mtime >= manifest_path.stat().st_mtime
+    )
+
+    add_check(
+        checks, "FACT_CHECK_REPORT_VERSION",
+        report_version_ok,
+        f"Expected 2.4; found {fact_report.get('report_version', 'MISSING')}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_TOPIC_MATCH",
+        report_topic_ok,
+        f"Expected {args.topic_id}; found {fact_report.get('topic_id', 'MISSING')}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_DRAFT_MATCH",
+        report_draft_ok,
+        f"Report draft directory matches current draft: {report_draft_ok}",
+    )
+
+    add_check(
+        checks, "FACT_CHECK_REPORT_FRESHNESS",
+        report_fresh_ok,
+        f"Report exists and is not older than draft manifest: {report_fresh_ok}",
+    )
+
+    add_check(
+        checks, "AUTOMATED_FACT_CHECK",
+        report_version_ok
+        and report_topic_ok
+        and report_draft_ok
+        and report_fresh_ok
+        and fact_report.get("status") == "PASS",
+        f"v2.4 fact-check status: {fact_report.get('status', 'NOT_RUN')}",
+    )
+
+    blockers = [x for x in checks if not x["passed"] and x["severity"] == "BLOCKER"]
+    warnings = [x for x in checks if not x["passed"] and x["severity"] == "WARNING"]
+    reviews = [x for x in checks if not x["passed"] and x["severity"] == "REVIEW"]
+
+    status = "FAIL" if blockers else "HOLD" if warnings or reviews else "PASS"
+
+    result = {
+        "qa_version": "1.3",
+        "topic_id": args.topic_id,
+        "generated_at": datetime.now().astimezone().isoformat(),
+        "draft_directory": str(draft_dir),
+        "status": status,
+        "long_narration_words": word_count(extract_narration(long_text)),
+        "short_narration_words": word_count(extract_narration(short_text)),
+        "passed_checks": sum(x["passed"] for x in checks),
+        "total_checks": len(checks),
+        "blockers": blockers,
+        "warnings": warnings,
+        "review_items": reviews,
+        "checks": checks,
+        "safety": {
+            "production_approved": False,
+            "render_authorized": False,
+            "upload_authorized": False,
+            "original_drafts_modified": False,
+            "original_research_modified": False,
+        },
+    }
+
+    report_path = draft_dir / "script_qa_report.json"
+    report_path.write_text(
+        json.dumps(result, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    print("SCRIPT QA REPORT v1.3")
+    print("=" * 55)
+    print("Status:", status)
+    print("Checks:", result["passed_checks"], "/", result["total_checks"])
+    print("Long narration words:", result["long_narration_words"])
+    print("Short narration words:", result["short_narration_words"])
+
+    for item in checks:
+        label = "PASS" if item["passed"] else item["severity"]
+        print(f"{label:8} | {item['name']} | {item['detail']}")
+
+    print("\nReport:", report_path)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+if __name__ == "__main__":
+    main()
+
+
+

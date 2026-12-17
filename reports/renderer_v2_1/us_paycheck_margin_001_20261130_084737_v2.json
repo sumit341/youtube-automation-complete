@@ -1,0 +1,376 @@
+{
+  "renderer": "video_renderer_v2_1",
+  "version": "2.1.0",
+  "topic_id": "us_paycheck_margin_001",
+  "created_at": "2026-11-30T08:47:37.677965+05:30",
+  "mode": "PREFLIGHT_DRY_RUN",
+  "status": "PREFLIGHT_PASS_RENDER_NOT_AUTHORIZED",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorized": false,
+  "rendered_outputs": {},
+  "errors": [],
+  "inputs": {
+    "visual_manifest": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\asset_manifest.json",
+    "voice_manifest": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\voiceover_manifest.json",
+    "caption_manifest": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\captions_v1_2_20261129_152220\\caption_package_manifest_v1_2_1.json",
+    "timing_manifest": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\scene_timing_manifest_v1.json",
+    "phase2_report": "G:\\youtube automation\\reports\\phase2_runs\\20261129_150340_post_voiceover_reconciled\\phase2_pipeline_report.json",
+    "phase2_status": "VOICEOVER_PASS_RENDER_PENDING",
+    "phase2_authorization": {
+      "production_approved": false,
+      "render_authorized": false,
+      "upload_authorized": false,
+      "public_upload_authorization": false
+    },
+    "visual_generation_method": "local_procedural_original",
+    "external_media_used": false,
+    "voice_pronunciation_semantic_verification": null,
+    "caption_timing_note": "Estimated chunk-weighted timing; NOT forced word-level alignment",
+    "scenes": {
+      "long": [
+        {
+          "scene_id": "L01",
+          "section": "HOOK",
+          "narration_excerpt": "A bigger paycheck does not always create financial breathing room.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L01.jpg",
+          "sha256": "c73f16004f9114f31e65d5012eb457ae9f7fe83bfa1c06b85681835dbaccc03e",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L02",
+          "section": "CONTEXT",
+          "narration_excerpt": "Thirty-two percent reported higher income, while thirty-five percent reported higher spending.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L02.jpg",
+          "sha256": "b0cc7eb5810a27ef09a6af094bdde882f521033f007b8017ffc7d4f39706f92f",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L03",
+          "section": "PRESSURE",
+          "narration_excerpt": "Fifty-eight percent said price changes made their financial situation worse.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L03.jpg",
+          "sha256": "282e62926ae19b1809effd7de84fd59b753e7f5ffd4ebc3defd094b28ea54224",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L04",
+          "section": "ADJUSTMENT",
+          "narration_excerpt": "Households adjusted their spending and savings in response to higher prices.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L04.jpg",
+          "sha256": "7b433b3ce047daa10e0ae1371f6bff52c87267730a6eb3c162d712752d08ae90",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L05",
+          "section": "ADJUSTMENT",
+          "narration_excerpt": "Some people reduced savings as they adjusted to higher prices.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L05.jpg",
+          "sha256": "216a79533e2924f127227c628af41443abefe024d4ab403a1cc3322db57f5851",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L06",
+          "section": "MONTHLY MARGIN",
+          "narration_excerpt": "A monthly margin creates more room for unexpected expenses and choices.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L06.jpg",
+          "sha256": "a9e2a8f2f7602da4e4d783c9babf5f82369678a0532aa1460204ccd348459245",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L07",
+          "section": "PRACTICAL TEST",
+          "narration_excerpt": "Compare take-home income with recurring spending and the amount remaining.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L07.jpg",
+          "sha256": "d9e0e107441ef2e983fa1103f5e04228345f8b4d044d343a00607f96a82df81b",
+          "width": 1920,
+          "height": 1080
+        },
+        {
+          "scene_id": "L08",
+          "section": "TAKEAWAY",
+          "narration_excerpt": "Measure progress by what remains and the flexibility your money creates.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\LONG_L08.jpg",
+          "sha256": "b791ab504a7f68baeb4e24d53bb2d96d76a77603029eecf90c522fb53ac24713",
+          "width": 1920,
+          "height": 1080
+        }
+      ],
+      "short": [
+        {
+          "scene_id": "S01",
+          "section": "HOOK",
+          "narration_excerpt": "Ever get a raise, but still feel like you have no extra money?",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\SHORT_S01.jpg",
+          "sha256": "2b52cbe13e8a30cfb01a8106e11432b1fa39f7e4bc9314b3b5cfd96ea327ecc1",
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "scene_id": "S02",
+          "section": "EVIDENCE",
+          "narration_excerpt": "Income and spending increases reported in the Federal Reserve survey.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\SHORT_S02.jpg",
+          "sha256": "25aa471f70b886164e70df4a2f2588bf2308091ada7c5f0a1f2e4380b0f6a967",
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "scene_id": "S03",
+          "section": "QUALIFICATION",
+          "narration_excerpt": "Price changes made finances worse for many adults.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\SHORT_S03.jpg",
+          "sha256": "b626cef6bcaf7f07a5154127b0af8469a8b3c3908865707f7e9ad8477b2575cc",
+          "width": 1080,
+          "height": 1920
+        },
+        {
+          "scene_id": "S04",
+          "section": "TAKEAWAY",
+          "narration_excerpt": "Your monthly margin is a better signal than salary alone.",
+          "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\automated_visual_assets_v1_20261120_164051\\assets\\SHORT_S04.jpg",
+          "sha256": "6533f60a86560ea6b002c0132cdd8ee0e06ef75acfc2d8e61a6066209b656efa",
+          "width": 1080,
+          "height": 1920
+        }
+      ]
+    },
+    "audio": {
+      "long": {
+        "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\long_voiceover.mp3",
+        "sha256": "d31bb3c5e51c83aa584df0437b3b5c998b18aeb738cf8c1670dae00892ba3e75",
+        "duration_seconds": 435.12,
+        "sample_rate": "24000",
+        "channels": 1
+      },
+      "short": {
+        "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\voiceover_v1_20261120_170332\\short_voiceover.mp3",
+        "sha256": "2aacf6672f1b4b46441b33808a64f2609ed866a5dbe3d63e2ca89922fa615321",
+        "duration_seconds": 33.888,
+        "sample_rate": "24000",
+        "channels": 1
+      }
+    },
+    "captions": {
+      "long": {
+        "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\captions_v1_2_20261129_152220\\long_captions.srt",
+        "sha256": "1c757eef5044de32c3d04e14a0d7d375e959495b83c96d6c13e8b1684818bbea",
+        "cue_count": 105,
+        "minimum_cue_duration": null
+      },
+      "short": {
+        "path": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\captions_v1_2_20261129_152220\\short_captions_corrected.srt",
+        "sha256": "04058d7bee25b5c9b8b8c46ad48eb9982950b5d8f1280095e7873ad1f6cf6e8b",
+        "cue_count": 9,
+        "minimum_cue_duration": null
+      }
+    },
+    "timing": {
+      "long": {
+        "audio_duration_seconds": 435.12,
+        "scene_count": 8,
+        "transition_seconds": 0.65,
+        "scenes": [
+          {
+            "scene_id": "L01",
+            "anchor": "Imagine getting a raise",
+            "start_seconds": 0.0,
+            "end_seconds": 50.958,
+            "target_duration_seconds": 50.958,
+            "input_clip_duration_seconds": 51.608,
+            "xfade_offset_seconds": null
+          },
+          {
+            "scene_id": "L02",
+            "anchor": "The Federal Reserve's Report on the Economic Well-Being",
+            "start_seconds": 50.958,
+            "end_seconds": 108.64,
+            "target_duration_seconds": 57.682,
+            "input_clip_duration_seconds": 58.332,
+            "xfade_offset_seconds": 50.308
+          },
+          {
+            "scene_id": "L03",
+            "anchor": "The same Federal Reserve report found",
+            "start_seconds": 108.64,
+            "end_seconds": 174.335,
+            "target_duration_seconds": 65.695,
+            "input_clip_duration_seconds": 66.345,
+            "xfade_offset_seconds": 107.99
+          },
+          {
+            "scene_id": "L04",
+            "anchor": "When prices rise, households do not all respond",
+            "start_seconds": 174.335,
+            "end_seconds": 196.334,
+            "target_duration_seconds": 21.999,
+            "input_clip_duration_seconds": 22.649,
+            "xfade_offset_seconds": 173.685
+          },
+          {
+            "scene_id": "L05",
+            "anchor": "Forty-one percent reported reducing savings",
+            "start_seconds": 196.334,
+            "end_seconds": 255.731,
+            "target_duration_seconds": 59.397,
+            "input_clip_duration_seconds": 60.047,
+            "xfade_offset_seconds": 195.684
+          },
+          {
+            "scene_id": "L06",
+            "anchor": "There is a simple measure that can help make this issue more visible",
+            "start_seconds": 255.731,
+            "end_seconds": 340.678,
+            "target_duration_seconds": 84.947,
+            "input_clip_duration_seconds": 85.597,
+            "xfade_offset_seconds": 255.081
+          },
+          {
+            "scene_id": "L07",
+            "anchor": "A useful way to evaluate a raise",
+            "start_seconds": 340.678,
+            "end_seconds": 400.314,
+            "target_duration_seconds": 59.636,
+            "input_clip_duration_seconds": 60.286,
+            "xfade_offset_seconds": 340.028
+          },
+          {
+            "scene_id": "L08",
+            "anchor": "A bigger paycheck can help",
+            "start_seconds": 400.314,
+            "end_seconds": 435.12,
+            "target_duration_seconds": 34.806,
+            "input_clip_duration_seconds": 35.456,
+            "xfade_offset_seconds": 399.664
+          }
+        ],
+        "timeline_duration_seconds": 435.12,
+        "final_input_has_transition_buffer": true
+      },
+      "short": {
+        "audio_duration_seconds": 33.888,
+        "scene_count": 4,
+        "transition_seconds": 0.65,
+        "scenes": [
+          {
+            "scene_id": "S01",
+            "anchor": "Ever get a raise",
+            "start_seconds": 0.0,
+            "end_seconds": 4.841,
+            "target_duration_seconds": 4.841,
+            "input_clip_duration_seconds": 5.491,
+            "xfade_offset_seconds": null
+          },
+          {
+            "scene_id": "S02",
+            "anchor": "The Federal Reserve's 2025 household survey found",
+            "start_seconds": 4.841,
+            "end_seconds": 17.13,
+            "target_duration_seconds": 12.289,
+            "input_clip_duration_seconds": 12.939,
+            "xfade_offset_seconds": 4.191
+          },
+          {
+            "scene_id": "S03",
+            "anchor": "That does not mean every household is struggling",
+            "start_seconds": 17.13,
+            "end_seconds": 25.323,
+            "target_duration_seconds": 8.193,
+            "input_clip_duration_seconds": 8.843,
+            "xfade_offset_seconds": 16.48
+          },
+          {
+            "scene_id": "S04",
+            "anchor": "Track what remains after regular expenses",
+            "start_seconds": 25.323,
+            "end_seconds": 33.89,
+            "target_duration_seconds": 8.567,
+            "input_clip_duration_seconds": 9.217,
+            "xfade_offset_seconds": 24.673
+          }
+        ],
+        "timeline_duration_seconds": 33.89,
+        "final_input_has_transition_buffer": true
+      }
+    }
+  },
+  "plans": {
+    "long": {
+      "scene_count": 8,
+      "audio_duration_seconds": 435.12,
+      "scene_target_durations_seconds": [
+        50.958,
+        57.682,
+        65.695,
+        21.999,
+        59.397,
+        84.947,
+        59.636,
+        34.806
+      ],
+      "scene_input_clip_durations_seconds": [
+        51.608,
+        58.332,
+        66.345,
+        22.649,
+        60.047,
+        85.597,
+        60.286,
+        35.456
+      ],
+      "xfade_offsets_seconds": [
+        50.308,
+        107.99,
+        173.685,
+        195.684,
+        255.081,
+        340.028,
+        399.664
+      ],
+      "transition_seconds": 0.65,
+      "target_resolution": "1920x1080",
+      "target_fps": 30,
+      "caption_file": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\captions_v1_2_20261129_152220\\long_captions.srt",
+      "filtergraph_constructed": true,
+      "filtergraph_sha256": "cf2f684c7062b7cd4edaccaa7f2af1fabebbae11c62bfdeee8837f1adf01edaa",
+      "estimated_output_duration_seconds": 435.12,
+      "timing_precision": "caption_cue_boundary_estimate_not_word_level_alignment"
+    },
+    "short": {
+      "scene_count": 4,
+      "audio_duration_seconds": 33.888,
+      "scene_target_durations_seconds": [
+        4.841,
+        12.289,
+        8.193,
+        8.567
+      ],
+      "scene_input_clip_durations_seconds": [
+        5.491,
+        12.939,
+        8.843,
+        9.217
+      ],
+      "xfade_offsets_seconds": [
+        4.191,
+        16.48,
+        24.673
+      ],
+      "transition_seconds": 0.65,
+      "target_resolution": "1080x1920",
+      "target_fps": 30,
+      "caption_file": "G:\\youtube automation\\production\\runs\\us_paycheck_margin_001\\drafts\\20261120_162717\\captions_v1_2_20261129_152220\\short_captions_corrected.srt",
+      "filtergraph_constructed": true,
+      "filtergraph_sha256": "e910f3683e8509be7ca2c9255b7a756964cf28368965f8f070433e05d35a0bed",
+      "estimated_output_duration_seconds": 33.89,
+      "timing_precision": "caption_cue_boundary_estimate_not_word_level_alignment"
+    }
+  }
+}

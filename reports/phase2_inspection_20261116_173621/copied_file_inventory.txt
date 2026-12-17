@@ -1,0 +1,15 @@
+production\phase2_pipeline_v1.py
+production\draft_generator_v2.py
+production\automated_fact_check_v2.py
+production\script_qa_v1.py
+production\premium_originality_gate_v1.py
+production\premium_originality_gate_v1_1.py
+production\premium_originality_gate_v1_2.py
+production\research_to_script_v1.py
+production\fact_review_v1.py
+production\orchestrator_v1.py
+tests
+config\channel.yaml
+requirements.txt
+requirements-lock.txt
+requirements-dev-lock.txt

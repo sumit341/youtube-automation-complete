@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import hashlib
@@ -8,7 +8,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def load_json(path: Path) -> dict:
@@ -40,6 +40,29 @@ def add(items: list, code: str, detail: str = ""):
     items.append({"code": code, "detail": detail})
 
 
+def count_narration_words(text: str) -> int:
+    sections = []
+    heading = None
+    lines = []
+    for line in text.splitlines():
+        if line.startswith("## "):
+            if heading and heading.upper() not in {"DRAFT NOTES", "CLAIM MAPPING"}:
+                sections.extend(lines)
+            heading = line[3:].strip()
+            lines = []
+            continue
+        value = line.strip()
+        if not heading:
+            continue
+        if value.lower().startswith("claim mapping:") or value.startswith("- "):
+            continue
+        if value:
+            lines.append(value)
+    if heading and heading.upper() not in {"DRAFT NOTES", "CLAIM MAPPING"}:
+        sections.extend(lines)
+    return len(re.findall(r"\b[\w’'-]+\b", " ".join(sections)))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Central automated production readiness gate"
@@ -51,6 +74,8 @@ def main() -> int:
 
     draft = Path(args.draft).resolve()
     topic_id = args.topic_id.strip()
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(topic_id)
     now = datetime.now(timezone.utc).isoformat()
 
     blockers = []
@@ -77,7 +102,7 @@ def main() -> int:
     # Fixed report paths
     fact_path = draft / "automated_fact_check_v2_report.json"
     qa_path = draft / "script_qa_report.json"
-    originality_path = draft / "premium_originality_gate_v1_2_report.json"
+    originality_path = draft / "premium_originality_gate_v1_3_report.json"
 
     long_script = draft / "long_video_script_draft.md"
     short_script = draft / "short_video_script_draft.md"
@@ -87,7 +112,7 @@ def main() -> int:
     try:
         fact = load_json(fact_path)
         valid = (
-            str(fact.get("report_version")) == "2.3"
+            str(fact.get("report_version")) == "2.4"
             and fact.get("status") == "PASS"
             and fact.get("topic_id") == topic_id
             and Path(str(fact.get("draft_directory", ""))).resolve() == draft
@@ -113,7 +138,7 @@ def main() -> int:
             and safety.get("upload_authorized") is False
         )
         valid = (
-            str(qa.get("qa_version")) == "1.2"
+            str(qa.get("qa_version")) == "1.3"
             and qa.get("status") == "PASS"
             and qa.get("topic_id") == topic_id
             and Path(str(qa.get("draft_directory", ""))).resolve() == draft
@@ -134,7 +159,56 @@ def main() -> int:
         if not ok:
             add(blockers, "SCRIPT_FILE_MISSING_OR_EMPTY", str(p))
 
-    # 3. Fact-check and QA freshness
+    # 3. Mandatory long- and short-form completeness gate.
+    completeness_path = draft / "script_completeness_gate_v1_report.json"
+    try:
+        completeness = load_json(completeness_path)
+        draft_manifest = load_json(draft / "draft_manifest.json")
+        long_name = (draft_manifest.get("long_script") or {}).get("file", "")
+        short_name = (draft_manifest.get("short_script") or {}).get("file", "")
+        long_path = (draft / long_name).resolve()
+        short_path = (draft / short_name).resolve()
+        paths_safe = inside(long_path, draft) and inside(short_path, draft)
+        if not paths_safe:
+            raise ValueError("Manifest script path escapes the draft directory.")
+        actual_long_words = count_narration_words(long_path.read_text(encoding="utf-8-sig"))
+        actual_short_words = count_narration_words(short_path.read_text(encoding="utf-8-sig"))
+        long_min = int(completeness.get("minimum_words", 900))
+        long_max = int(completeness.get("maximum_words", 1200))
+        short_min = int(completeness.get("short_minimum_words", 85))
+        short_max = int(completeness.get("short_maximum_words", 110))
+        valid = (
+            completeness.get("gate_version") == "1.1"
+            and completeness.get("video_id") == topic_id
+            and Path(str(completeness.get("draft_directory", ""))).resolve() == draft
+            and completeness.get("status") == "PASS"
+            and long_min <= actual_long_words <= long_max
+            and short_min <= actual_short_words <= short_max
+            and int(completeness.get("word_count", -1)) == actual_long_words
+            and int(completeness.get("short_word_count", -1)) == actual_short_words
+            and completeness_path.stat().st_mtime >= max(
+                long_path.stat().st_mtime, short_path.stat().st_mtime,
+                (draft / "draft_manifest.json").stat().st_mtime,
+            )
+        )
+        check(
+            "script_completeness_v1_1",
+            valid,
+            f"Long={actual_long_words}/{long_min}-{long_max}; "
+            f"Short={actual_short_words}/{short_min}-{short_max}; "
+            f"reported={completeness.get('status')}",
+        )
+        if not valid:
+            add(blockers, "SCRIPT_COMPLETENESS_GATE_NOT_PASS")
+        safety = completeness.get("safety") or {}
+        for key in ("production_approved", "render_authorized", "upload_authorized", "public_upload_authorized"):
+            if safety.get(key) is not False:
+                add(blockers, "COMPLETENESS_SAFETY_FLAG_NOT_LOCKED", key)
+    except Exception as exc:
+        check("script_completeness_v1_1", False, str(exc))
+        add(blockers, "SCRIPT_COMPLETENESS_REPORT_MISSING_OR_INVALID", str(exc))
+
+    # 4. Fact-check and QA freshness
     if fact is not None and fact_path.exists():
         script_times = [
             p.stat().st_mtime for p in (long_script, short_script) if p.exists()
@@ -150,10 +224,10 @@ def main() -> int:
         if not fresh:
             add(blockers, "SCRIPT_QA_REPORT_STALE")
 
-    # 4. Find latest visual package
+    # 5. Find latest visual package
     packages = sorted(
         [
-            p for p in draft.glob("visual_asset_package_*")
+            p for p in draft.glob("automated_visual_assets_v1_*")
             if p.is_dir() and (p / "asset_manifest.json").is_file()
         ],
         key=lambda p: p.name,
@@ -173,11 +247,12 @@ def main() -> int:
 
         try:
             manifest = load_json(manifest_path)
+            manifest_draft = manifest.get("draft_folder") or manifest.get("draft_directory")
+            manifest_package = manifest.get("asset_package_folder") or manifest.get("package_directory")
             identity_ok = (
                 manifest.get("topic_id") == topic_id
-                and Path(str(manifest.get("draft_folder", ""))).resolve() == draft
-                and Path(str(manifest.get("asset_package_folder", ""))).resolve()
-                    == package_dir
+                and Path(str(manifest_draft or "")).resolve() == draft
+                and Path(str(manifest_package or "")).resolve() == package_dir
             )
             check("visual_manifest_identity", identity_ok)
             if not identity_ok:
@@ -190,7 +265,7 @@ def main() -> int:
             count_ok = (
                 isinstance(assets, list)
                 and len(assets) > 0
-                and int(manifest.get("total_tasks", -1)) == len(assets)
+                and int(manifest.get("total_tasks", manifest.get("total_assets", -1))) == len(assets)
             )
             check("visual_manifest_asset_count", count_ok)
             if not count_ok:
@@ -201,7 +276,7 @@ def main() -> int:
         except Exception as exc:
             add(blockers, "VISUAL_MANIFEST_INVALID", str(exc))
 
-    # 5. Validate each visual file independently
+    # 6. Validate each visual file independently
     seen_hashes = {}
     asset_mtimes = []
     asset_fail_count = 0
@@ -245,7 +320,9 @@ def main() -> int:
                         )
 
                     quality = asset.get("quality") or {}
-                    expected_hash = str(quality.get("sha256", "")).lower()
+                    expected_hash = str(
+                        quality.get("sha256") or asset.get("sha256") or ""
+                    ).lower()
                     actual_hash = sha256(asset_path)
 
                     if not expected_hash:
@@ -265,16 +342,29 @@ def main() -> int:
             source_type = str(provenance.get("source_type", "")).lower()
             creator = str(provenance.get("creator", "")).strip()
             prompt_used = str(
-                provenance.get("generation_prompt_used", "")
+                provenance.get("generation_prompt_used")
+                or asset.get("visual_direction", "")
             ).strip()
 
-            if source_type not in ("original", "ai_generated", "licensed"):
+            supported_types = (
+                "original", "ai_generated", "licensed", "local_procedural_original"
+            )
+            if source_type not in supported_types:
                 reasons.append("SOURCE_TYPE_UNKNOWN_OR_UNSUPPORTED")
             if not creator:
                 reasons.append("CREATOR_NOT_DECLARED")
-            if not prompt_used and source_type in ("original", "ai_generated"):
+            if not prompt_used and source_type in (
+                "original", "ai_generated", "local_procedural_original"
+            ):
                 reasons.append("GENERATION_PROMPT_PROVENANCE_MISSING")
-            if provenance.get("rights_confirmation") is not True:
+            rights_confirmed = (
+                provenance.get("rights_confirmation") is True
+                or (
+                    source_type == "local_procedural_original"
+                    and bool(provenance.get("rights_basis"))
+                )
+            )
+            if not rights_confirmed:
                 reasons.append("RIGHTS_NOT_CONFIRMED")
             if provenance.get("commercial_use_confirmed") is not True:
                 reasons.append("COMMERCIAL_USE_NOT_CONFIRMED")
@@ -297,7 +387,7 @@ def main() -> int:
             f"{len(asset_records)} assets; {asset_fail_count} require regeneration"
         )
 
-    # 6. Originality report
+    # 7. Originality report
     originality = None
     try:
         originality = load_json(originality_path)
@@ -311,7 +401,7 @@ def main() -> int:
             add(blockers, "ORIGINALITY_REPORT_TOPIC_MISMATCH")
 
         gate_ok = (
-            originality.get("gate_version") == "1.2.0"
+            originality.get("gate_version") == "1.3.0"
             and originality.get("status") == "PASS_ORIGINALITY_GATE"
             and originality.get("gate_pass") is True
         )
@@ -345,7 +435,7 @@ def main() -> int:
         add(blockers, "ORIGINALITY_REPORT_MISSING_OR_INVALID", str(exc))
         check("premium_originality_gate_v1_2", False, str(exc))
 
-    # 7. Originality report freshness against visual package and assets
+    # 8. Originality report freshness against visual package and assets
     if manifest_path and originality_path.exists():
         source_times = [manifest_path.stat().st_mtime] + asset_mtimes
         fresh = bool(source_times) and originality_path.stat().st_mtime >= max(source_times)
@@ -353,7 +443,7 @@ def main() -> int:
         if not fresh:
             add(blockers, "ORIGINALITY_REPORT_STALE")
 
-    # 8. Check for an actual render implementation.
+    # 9. Check for an actual render implementation.
     # FFmpeg being installed on Windows is not proof of a project render engine.
     render_candidates = []
     production_root = Path("production")
@@ -373,7 +463,7 @@ def main() -> int:
     if not render_engine_present:
         add(blockers, "RENDER_ENGINE_NOT_IMPLEMENTED")
 
-    # 9. Status: fail closed
+    # 10. Status: fail closed
     if rejections:
         status = "REJECTED"
     elif regeneration:

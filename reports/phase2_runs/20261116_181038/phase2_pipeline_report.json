@@ -1,0 +1,119 @@
+{
+  "pipeline_version": "1.1.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881",
+  "started_at": "2026-11-16T18:10:38.794487+05:30",
+  "stages": [
+    {
+      "stage": "gemini_draft_generation",
+      "command": [
+        "G:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "G:\\youtube automation\\production\\gemini_draft_generator_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-16T18:10:38.794487+05:30",
+      "finished_at": "2026-11-16T18:10:44.640392+05:30",
+      "log": "reports\\phase2_runs\\20261116_181038\\logs\\gemini_draft_generation.log"
+    },
+    {
+      "stage": "automated_fact_check",
+      "command": [
+        "G:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "G:\\youtube automation\\production\\automated_fact_check_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-16T18:10:44.643169+05:30",
+      "finished_at": "2026-11-16T18:10:44.885265+05:30",
+      "log": "reports\\phase2_runs\\20261116_181038\\logs\\automated_fact_check.log"
+    },
+    {
+      "stage": "script_qa",
+      "command": [
+        "G:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "G:\\youtube automation\\production\\script_qa_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-16T18:10:44.885265+05:30",
+      "finished_at": "2026-11-16T18:10:45.081837+05:30",
+      "log": "reports\\phase2_runs\\20261116_181038\\logs\\script_qa.log"
+    },
+    {
+      "stage": "visual_generation",
+      "command": [
+        "G:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "G:\\youtube automation\\production\\automated_visual_engine_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-16T18:10:45.095641+05:30",
+      "finished_at": "2026-11-16T18:10:48.509563+05:30",
+      "log": "reports\\phase2_runs\\20261116_181038\\logs\\visual_generation.log"
+    },
+    {
+      "stage": "visual_originality_gate",
+      "command": [
+        "G:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "G:\\youtube automation\\production\\premium_originality_gate_v1_3.py",
+        "--draft",
+        "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881",
+        "--manifest",
+        "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\automated_visual_assets_v1_20261116_181045\\asset_manifest.json",
+        "--runs-root",
+        "G:\\youtube automation\\production\\runs"
+      ],
+      "exit_code": 1,
+      "status": "FAIL",
+      "started_at": "2026-11-16T18:10:48.510595+05:30",
+      "finished_at": "2026-11-16T18:10:49.008475+05:30",
+      "log": "reports\\phase2_runs\\20261116_181038\\logs\\visual_originality_gate.log"
+    }
+  ],
+  "status": "HOLD_VISUAL_ORIGINALITY",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini generates a new topic-specific draft from reviewed evidence; failed QA remains on HOLD.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets and originality checks run after script gates; render and upload remain separately locked."
+  ],
+  "fact_check_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\automated_fact_check_v2_report.json",
+  "script_qa_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\script_qa_report.json",
+  "fact_check_status": "PASS",
+  "script_qa_status": "PASS",
+  "failed_identity_and_safety_checks": [],
+  "visual_manifest": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\automated_visual_assets_v1_20261116_181045\\asset_manifest.json",
+  "visual_originality_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\premium_originality_gate_v1_3_report.json",
+  "visual_originality_status": "HOLD_INSUFFICIENT_EVIDENCE",
+  "visual_asset_count": 10,
+  "failure_queue": [
+    {
+      "stage": "visual_originality_gate",
+      "reason": "ORIGINALITY_GATE_NOT_PASS",
+      "gate_status": "HOLD_INSUFFICIENT_EVIDENCE",
+      "report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\premium_originality_gate_v1_3_report.json"
+    }
+  ],
+  "finished_at": "2026-11-16T18:10:49.020485+05:30"
+}

@@ -1,0 +1,447 @@
+n/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 16808252091270408276,
+        "generation_run_id": "20261119_141701"
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_01",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH01",
+      "section": "3 AM Mind Loop",
+      "claim_ids": [],
+      "visual_direction": "A dark bedroom with a bright 3:14 AM clock and a subtle thought-loop graphic; documentary infographic style.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "82c54265ade8e1f33dd4ad0363e2c250e4b6e239e9a4143b51460d3df840b420",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 990103523812003037,
+        "generation_run_id": "20261119_141701"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_02",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH02",
+      "section": "Overthinking vs Evidence",
+      "claim_ids": [],
+      "visual_direction": "Split composition: restless night scene on one side, clean research data card on the other.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "44fed808295d419d13c3b91c9e158399d338e2281229e83a4352f94b11def0a8",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 1276997412809432554,
+        "generation_run_id": "20261119_141701"
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    }
+  ],
+  "automated_visual_gate": "PASS",
+  "limitations": [
+    "These are original procedural graphics, not photorealistic AI images.",
+    "Automated checks validate dimensions, file integrity and exact duplicates.",
+    "Visual semantic relevance is not independently understood by a vision model.",
+    "No external stock or AI provider was used; this is not a legal opinion on copyright.",
+    "Technical visual pass does not authorize rendering, production or publication."
+  ],
+  "approval": {
+    "automated_technical_gate_pass": true,
+    "production_approved": false,
+    "render_authorized": false,
+    "upload_authorized": false,
+    "public_upload_authorized": false
+  }
+}
+
+--- F:\youtube automation\production\runs\E1irX9cDX8U\drafts\20261116_181044_458881\automated_visual_assets_v1_20261116_181045\asset_manifest.json ---
+{
+  "version": "1.1.0",
+  "topic_id": "E1irX9cDX8U",
+  "created_at": "2026-11-16T18:10:48.433118+05:30",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881",
+  "package_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261116_181044_458881\\automated_visual_assets_v1_20261116_181045",
+  "generation_method": "local_procedural_original",
+  "external_media_used": false,
+  "total_assets": 10,
+  "automated_technical_pass": 10,
+  "rejected": 0,
+  "assets": [
+    {
+      "asset_id": "LONG_L01",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Moody cinematic shot of an alarm clock glowing in a dark bedroom, transitioning to a close-up of a person tossing and turning.",
+      "narration_excerpt": "Picture this: the lights are out, the house is quiet, but your mind is running full speed. For many people dealing with sleep problems, that late-night mental loop isn't just annoying; it is consistently linked to how poorly they sleep.",
+      "asset_path": "assets/LONG_L01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "3d146379d12def577907a358d6df9e87c9446daa7791e3b2b1fb4ff229372e13",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 5396773936868313201
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L02",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L02",
+      "section": "CONTEXT",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Clean data graphics illustrating study sample sizes of 139, 64, and 507 undergraduates, emphasizing observational data boundaries.",
+      "narration_excerpt": "Scientific research into sleep and cognition reveals clear patterns. Across two specific studies involving 139 and 64 participants with sleep problems, researchers found that nighttime sleep-related worry was consistently associated with sleep impairment. Interestingly, broader traits like general daytime rumination or trait worry didn't always show that same direct nighttime link in Study 1. Meanwhile, a broader observational look at 507 undergraduates showed that bedtime repetitive negative thinking moderated the relationship between perceived stress and insomnia severity, with patterns shifting depending on whether participants crossed the",
+      "asset_path": "assets/LONG_L02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "c6875ab16b893f06dcf9f0d462385e8985041d7f1899a0e7502a6d178160f77d",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 12192471202333835311
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L03",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L03",
+      "section": "EMOTIONAL TOLL",
+      "claim_ids": [
+        "C04"
+      ],
+      "visual_direction": "Animated flow charts displaying the meta-analysis metrics: 154 studies, 5,717 participants, highlighting the distinction between mood impacts and causal triggers.",
+      "narration_excerpt": "When sleep disruption happens, the emotional cost is measurable. A massive systematic review and meta-analysis spanning over 50 years of experimental research—covering 154 studies and 5,717 participants—found that experimental sleep loss reliably reduced positive affect and increased anxiety symptoms, while findings for negative affect remained mixed. However, it's vital to note that this evidence shows how sleep loss alters mood and anxiety; it doesn't prove that sleep loss causes nighttime overthinking.",
+      "asset_path": "assets/LONG_L03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "58edaddb6b48f402543c537378bb4805d1f2d36326816ed30523e28dd720cd5c",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 11995539175944097638
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "LONG_L04",
+      "category": "long_scene",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "L04",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C05",
+        "C06"
+      ],
+      "visual_direction": "Calm, professional graphic displaying AASM clinical guidelines and CBT-I trial statistics, ending on an encouraging, serene architectural shot.",
+      "narration_excerpt": "Understanding the science changes how we approach nighttime worry. Major clinical guidelines, such as those from the American Academy of Sleep Medicine, strongly recommend multicomponent cognitive behavioral therapy for insomnia, or CBT-I, for adults with chronic insomnia disorder, while noting that sleep hygiene alone is not recommended as a standalone treatment. Furthermore, a meta-analysis of 15 randomized trials indicates that CBT-I can have moderate-to-large effects on worry, though its effects on general rumination are smaller and less reliable. As the research field develops, focusing on evidence-based psychological tools offers a stru",
+      "asset_path": "assets/LONG_L04.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "82f39356d328280ba46a0e715424830cffa1b77c6a2032477a6f0d923107ac91",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 5871130230463132678
+      },
+      "quality": {
+        "width": 1920,
+        "height": 1080,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S01",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S01",
+      "section": "HOOK",
+      "claim_ids": [
+        "C01"
+      ],
+      "visual_direction": "Fast-paced tight shot of digital numbers flipping past midnight on a bedside clock.",
+      "narration_excerpt": "Why does your brain save all its worrying for the exact moment you try to fall asleep?",
+      "asset_path": "assets/SHORT_S01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "97fbbef5f031b37726afdb8bd4f391ea480a61f8409fb99cc453db5b10bc1fa9",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7672249785339760600
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S02",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S02",
+      "section": "EVIDENCE",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Quick text overlays highlighting study sample sizes and statistical associations.",
+      "narration_excerpt": "Research on individuals with sleep problems shows that nighttime sleep-related worry is consistently associated with sleep impairment. Furthermore, an observational study of 507 undergraduates found that bedtime repetitive negative thinking moderates the relationship between stress and insomnia severity.",
+      "asset_path": "assets/SHORT_S02.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "ade7c64e33505077032c8f0a5da42b86bab7a536e40f3dbd9caedf429d5cc8f1",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 15490778033232614603
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S03",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S03",
+      "section": "QUALIFICATION",
+      "claim_ids": [
+        "C01",
+        "C02"
+      ],
+      "visual_direction": "Subtle disclaimer graphic emphasizing observational study boundaries.",
+      "narration_excerpt": "Remember, these findings are observational and focus on specific groups like those with sleep problems or undergraduates. They don't prove universal causation for everyone.",
+      "asset_path": "assets/SHORT_S03.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "4e9aebf5ac4928425f12140341144e78ed50400c90ccc08501bbc145daee3d2d",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 7636166841363928534
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "SHORT_S04",
+      "category": "short_scene",
+      "format": "vertical",
+      "width": 1080,
+      "height": 1920,
+      "scene_id": "S04",
+      "section": "TAKEAWAY",
+      "claim_ids": [
+        "C05"
+      ],
+      "visual_direction": "Clean, authoritative text card showing the American Academy of Sleep Medicine guideline recommendation.",
+      "narration_excerpt": "For chronic insomnia, organizations like the American Academy of Sleep Medicine strongly recommend multicomponent CBT-I, pointing away from sleep hygiene alone as a standalone fix.",
+      "asset_path": "assets/SHORT_S04.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "e866ca7019d2325c4bfce87cd41c5a6a936a20973301582f6cd01459c4db08d8",
+      "provenance": {
+        "source_type": "local_procedural_original",
+        "creator": "Project-authored local visual renderer",
+        "source_code_reference": "production/automated_visual_engine_v1.py",
+        "rights_basis": "Generated from project-authored Pillow drawing primitives; no external image inputs.",
+        "commercial_use_confirmed": true,
+        "renderer": "project-authored Pillow drawing pipeline",
+        "renderer_version": "1.1.0",
+        "external_images_used": false,
+        "stock_media_used": false,
+        "third_party_fonts_used": false,
+        "generation_seed": 6002950961619105530
+      },
+      "quality": {
+        "width": 1080,
+        "height": 1920,
+        "format": "JPEG",
+        "decode": "PASS",
+        "exact_duplicate": false
+      },
+      "errors": []
+    },
+    {
+      "asset_id": "THUMB_01",
+      "category": "thumbnail",
+      "format": "landscape",
+      "width": 1920,
+      "height": 1080,
+      "scene_id": "TH01",
+      "section": "The 3 AM Mindset",
+      "claim_ids": [],
+      "visual_direction": "A glowing digital clock reading 3:14 AM casting light on an open, restless face in a dark room.",
+      "narration_excerpt": "",
+      "asset_path": "assets/THUMB_01.jpg",
+      "status": "AUTOMATED_TECHNICAL_PASS",
+      "sha256": "de7bb3747b35a77c4b020a4d

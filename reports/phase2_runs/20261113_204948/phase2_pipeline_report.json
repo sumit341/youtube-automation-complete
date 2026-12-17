@@ -1,0 +1,73 @@
+{
+  "pipeline_version": "1.1.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313",
+  "started_at": "2026-11-13T20:49:48.217641+05:30",
+  "stages": [
+    {
+      "stage": "automated_fact_check",
+      "command": [
+        "C:\\Users\\SumitSehgal\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "G:\\youtube automation\\production\\automated_fact_check_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-13T20:49:48.217641+05:30",
+      "finished_at": "2026-11-13T20:49:48.422926+05:30",
+      "log": "reports\\phase2_runs\\20261113_204948\\logs\\automated_fact_check.log"
+    },
+    {
+      "stage": "script_qa",
+      "command": [
+        "C:\\Users\\SumitSehgal\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "G:\\youtube automation\\production\\script_qa_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-13T20:49:48.422926+05:30",
+      "finished_at": "2026-11-13T20:49:48.621893+05:30",
+      "log": "reports\\phase2_runs\\20261113_204948\\logs\\script_qa.log"
+    }
+  ],
+  "status": "HOLD",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "automatic_script_regeneration": false,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "No AI/API regeneration provider is configured; failed scripts are held, not falsely regenerated.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual originality, rendering, and upload are outside this script-gate runner."
+  ],
+  "fact_check_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313\\automated_fact_check_v2_report.json",
+  "script_qa_report": "G:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261106_150313\\script_qa_report.json",
+  "fact_check_status": "PASS",
+  "script_qa_status": "FAIL",
+  "failed_identity_and_safety_checks": [
+    "FACT_REPORT_VERSION_INVALID",
+    "SCRIPT_QA_NOT_PASS_OR_HOLD"
+  ],
+  "failure_queue": [
+    {
+      "reason": "FACT_REPORT_VERSION_INVALID",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    },
+    {
+      "reason": "SCRIPT_QA_NOT_PASS_OR_HOLD",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    }
+  ],
+  "finished_at": "2026-11-13T20:49:48.636921+05:30"
+}

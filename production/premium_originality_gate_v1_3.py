@@ -158,6 +158,19 @@ def collect_other_topic_scripts(runs_root, current_draft, kind):
     return results
 
 
+def classify_script_corpus(previous_scripts, comparisons, jaccard_threshold, sequence_threshold):
+    """Classify project-local script comparison; first script seeds the corpus."""
+    if not previous_scripts:
+        return "BASELINE_SEED_NO_PRIOR_TOPIC_SCRIPTS"
+    if any(
+        item["jaccard_similarity"] >= jaccard_threshold
+        or item["sequence_similarity"] >= sequence_threshold
+        for item in comparisons
+    ):
+        return "HOLD_POSSIBLE_REUSE"
+    return "COMPARISON_CLEAR"
+
+
 def validate_provenance(asset):
     provenance = asset.get("provenance") or {}
 
@@ -547,19 +560,18 @@ def main():
                     f"{previous['topic_id']}"
                 )
 
-        if not previous_scripts:
-            script_holds.append(
-                f"SCRIPT_CORPUS_INSUFFICIENT:{kind}"
-            )
-            status = "HOLD_NO_CROSS_TOPIC_COMPARISON"
-        elif any(
-            item["jaccard_similarity"] >= args.script_jaccard_threshold
-            or item["sequence_similarity"] >= args.script_sequence_threshold
-            for item in comparisons
-        ):
-            status = "HOLD_POSSIBLE_REUSE"
-        else:
-            status = "COMPARISON_CLEAR"
+        status = classify_script_corpus(
+            previous_scripts,
+            comparisons,
+            args.script_jaccard_threshold,
+            args.script_sequence_threshold,
+        )
+        if status == "BASELINE_SEED_NO_PRIOR_TOPIC_SCRIPTS":
+            # No earlier in-project script exists to compare against.
+            # This does not claim global or external originality.
+            warnings.append(f"SCRIPT_CORPUS_BASELINE_SEED:{kind}")
+        elif status == "HOLD_POSSIBLE_REUSE":
+            script_holds.append(f"POSSIBLE_CROSS_TOPIC_SCRIPT_REUSE:{kind}")
 
         script_results.append({
             "kind": kind,
@@ -613,6 +625,10 @@ def main():
         "failed_asset_ids": hard_failures,
         "rights_hold_asset_ids": rights_holds,
         "script_holds": script_holds,
+        "script_corpus_baseline_seed": any(
+            item.get("status") == "BASELINE_SEED_NO_PRIOR_TOPIC_SCRIPTS"
+            for item in script_results
+        ),
         "failure_counts": dict(failure_counts),
         "asset_hold_counts": dict(hold_counts),
         "duplicate_groups": duplicate_groups,
@@ -631,6 +647,7 @@ def main():
             "This is a technical and evidence gate, not a complete semantic originality detector.",
             "Perceptual hash and visual direction matches are warnings only.",
             "Script similarity is a heuristic and requires a growing cross-topic corpus.",
+            "When no earlier project script exists, this first script seeds the project corpus; that does not prove global or external originality.",
             "No provider commercial terms are independently verified by this local gate.",
             "Rights uncertainty results in HOLD, not PASS.",
             "Project-authored local procedural assets require creator, code reference, rights basis, external-input exclusion and commercial-use declaration.",

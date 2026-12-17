@@ -1,0 +1,123 @@
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_152431_389579",
+  "started_at": "2026-11-19T15:24:31.277434+05:30",
+  "stages": [
+    {
+      "stage": "offline_pilot_draft_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\draft_generator_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:24:31.279434+05:30",
+      "finished_at": "2026-11-19T15:24:31.520770+05:30",
+      "log": "reports\\phase2_runs\\20261119_152431_197520\\logs\\offline_pilot_draft_generation.log"
+    },
+    {
+      "stage": "script_completeness_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_completeness_gate_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:24:31.522766+05:30",
+      "finished_at": "2026-11-19T15:24:31.697429+05:30",
+      "log": "reports\\phase2_runs\\20261119_152431_197520\\logs\\script_completeness_gate.log"
+    },
+    {
+      "stage": "automated_fact_check",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\automated_fact_check_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:24:31.697429+05:30",
+      "finished_at": "2026-11-19T15:24:31.839666+05:30",
+      "log": "reports\\phase2_runs\\20261119_152431_197520\\logs\\automated_fact_check.log"
+    },
+    {
+      "stage": "script_qa",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_qa_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:24:31.840666+05:30",
+      "finished_at": "2026-11-19T15:24:31.966948+05:30",
+      "log": "reports\\phase2_runs\\20261119_152431_197520\\logs\\script_qa.log"
+    }
+  ],
+  "status": "HOLD",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "offline_pilot_template_available": true,
+    "edge_tts_requires_explicit_authorization": true,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness attempts only inside one explicitly authorized API run.",
+    "The offline controlled template is pilot-specific and is not a general-purpose generator for new topics.",
+    "Microsoft Edge TTS is an external network service and is skipped unless --execute-edge-tts is supplied.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "script_completeness_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_152431_389579\\script_completeness_gate_v1_report.json",
+  "script_completeness_status": "PASS",
+  "long_script_words": 1070,
+  "short_script_words": 108,
+  "fact_check_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_152431_389579\\automated_fact_check_v2_report.json",
+  "script_qa_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_152431_389579\\script_qa_report.json",
+  "fact_check_status": "FAIL",
+  "script_qa_status": "FAIL",
+  "failed_identity_and_safety_checks": [
+    "FACT_CHECK_NOT_PASS",
+    "FACT_CHECK_HAS_BLOCKERS",
+    "SCRIPT_QA_NOT_PASS",
+    "SCRIPT_QA_CHECKS_INCOMPLETE"
+  ],
+  "failure_queue": [
+    {
+      "reason": "FACT_CHECK_NOT_PASS",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    },
+    {
+      "reason": "FACT_CHECK_HAS_BLOCKERS",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    },
+    {
+      "reason": "SCRIPT_QA_NOT_PASS",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    },
+    {
+      "reason": "SCRIPT_QA_CHECKS_INCOMPLETE",
+      "action": "REVIEW_AND_FIX_THEN_RERUN"
+    }
+  ],
+  "finished_at": "2026-11-19T15:24:31.981110+05:30"
+}

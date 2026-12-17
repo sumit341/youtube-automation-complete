@@ -1,97 +1,48 @@
-
 topics:
+  - title: "The Success Paradox: Why Working Harder Can Keep You Poor"
+    tags: [success, money, psychology]
+    hook: "You're working harder than ever, so why does it feel like you're falling behind?"
+
+  - title: "Why Smart People Stay Broke"
+    tags: [money, psychology]
+    hook: "Intelligence doesn't make you wealthy. Here's what actually does."
+
+  - title: "5 Laws of Power That Still Work Today"
+    tags: [power, psychology]
+    hook: "Power isn't about being loud. The people who have it do something very different."
+
   - title: "Why We Spend Money to Impress People"
     tags: [money, psychology, social comparison]
-    hook: "Kabhi socha hai hum un logon ko impress karne ke liye paise kyun kharch karte hain jo shayad hume notice bhi nahi karte?"
+    hook: "Ever bought something just to impress people who barely notice you?"
 
-  - title: "The Psychology of Rich vs Poor Mindset"
-    tags: [money, psychology, success]
-    hook: "Kya rich aur poor log sach mein alag tarah sochte hain, ya unke opportunities alag hote hain?"
-
-  - title: "Why Comparing Your Life Makes You Unhappy"
-    tags: [psychology, social comparison]
-    hook: "Dusron ki life dekhkar apni life kam kyun lagne lagti hai?"
-
-  - title: "The Hidden Psychology of Lifestyle Inflation"
+  - title: "The Psychology of Lifestyle Inflation"
     tags: [money, psychology]
-    hook: "Income badhne ke baad bhi log financially free kyun nahi ho paate?"
+    hook: "Your income went up, so why are you still not getting ahead?"
 
-  - title: "Why Smart People Make Bad Financial Decisions"
-    tags: [money, psychology]
-    hook: "Intelligent hone ke baad bhi hum paise ke mamle mein galtiyan kyun karte hain?"
-
-  - title: "How Power Changes Human Behaviour"
+  - title: "How Power Changes the Way People Behave"
     tags: [power, psychology]
-    hook: "Jab kisi insaan ke paas power aati hai, toh uska behaviour kaise badalne lagta hai?"
+    hook: "Give someone power and watch what happens to their behavior."
 
   - title: "Why We Buy Things We Don't Need"
     tags: [money, psychology]
-    hook: "Kya tum shopping karte waqt decision khud lete ho, ya tumhara brain tumhe influence karta hai?"
+    hook: "Is that purchase your decision, or did someone design it for you?"
+
+  - title: "Why Comparing Your Life to Others Makes You Unhappy"
+    tags: [psychology, social comparison]
+    hook: "Scroll for ten minutes and your own life suddenly feels smaller. Here's why."
 
   - title: "The Psychology of Procrastination"
     tags: [psychology, success]
-    hook: "Kaam important hone ke bawajood hum use kal par kyun chhod dete hain?"
+    hook: "It's not laziness. Your brain is protecting you from something else."
 
-  - title: "Why Your Friends Influence Your Financial Life"
-    tags: [money, psychology, social comparison]
-    hook: "Tumhare friends tumhare spending habits ko kitna influence karte hain?"
+  - title: "How Billionaires Think About Time Differently"
+    tags: [success, money]
+    hook: "Everyone gets 24 hours. So why do some people get so much more out of them?"
+
+  - title: "The Dark Psychology of Persuasion (How to Spot It)"
+    tags: [power, psychology]
+    hook: "Someone is probably trying to influence your decisions right now."
 
   - title: "The Dark Side of Chasing Success"
     tags: [success, psychology]
-    hook: "Success ke peeche bhaagte-bhaagte log apni khushi kyun kho dete hain?"
-
-  - title: "Why We Fear Being Left Behind"
-    tags: [psychology, social comparison]
-    hook: "Jab dusre log aage badhte hain, toh hume piche reh jaane ka darr kyun lagta hai?"
-
-  - title: "How Social Status Controls Spending"
-    tags: [money, power, psychology]
-    hook: "Kabhi-kabhi hum product nahi, apni social status kharid rahe hote hain."
-
-  - title: "Why Saving Money Feels So Difficult"
-    tags: [money, psychology]
-    hook: "Paise bachana pata hone ke baad bhi saving karna itna difficult kyun lagta hai?"
-
-  - title: "The Psychology of Discipline"
-    tags: [success, psychology]
-    hook: "Kuch log boring routine ko consistently follow kaise kar lete hain?"
-
-  - title: "Why People Follow Powerful Personalities"
-    tags: [power, psychology]
-    hook: "Log powerful personalities ki baat ko bina question kiye kyun maan lete hain?"
-
-  - title: "The Emotional Cost of Financial Insecurity"
-    tags: [money, psychology]
-    hook: "Paise ki tension sirf bank balance nahi, tumhari thinking ko bhi affect karti hai."
-
-  - title: "Why Instant Gratification Ruins Long Term Goals"
-    tags: [success, money, psychology]
-    hook: "Aaj ki chhoti khushi kabhi-kabhi kal ke bade goals ko kaise damage karti hai?"
-
-  - title: "The Psychology Behind Impulse Buying"
-    tags: [money, psychology]
-    hook: "Sale dekhte hi zaroorat ke bina shopping karne ka mann kyun karta hai?"
-
-  - title: "Why Being Busy Doesn't Mean Being Successful"
-    tags: [success, psychology]
-    hook: "Poora din busy rehna aur progress karna ek hi baat nahi hai."
-
-  - title: "How Fear Influences Important Decisions"
-    tags: [psychology, power]
-    hook: "Darr kabhi-kabhi hume woh decisions lene par majboor karta hai jo hum normally nahi lete."
-
-  - title: "Why People Hide Their Financial Problems"
-    tags: [money, psychology, social comparison]
-    hook: "Log financial struggle face karte hue bhi duniya ko successful kyun dikhate hain?"
-
-  - title: "The Psychology of Delayed Gratification"
-    tags: [success, money, psychology]
-    hook: "Aaj ka reward sacrifice karke future ke liye wait karna itna difficult kyun hai?"
-
-  - title: "Why We Trust Confident People"
-    tags: [power, psychology]
-    hook: "Confidence aur competence alag cheezein hain, phir bhi hum confident logon par zyada trust kyun karte hain?"
-
-  - title: "How Money Changes Relationships"
-    tags: [money, psychology, power]
-    hook: "Paise ki wajah se dosti aur relationships mein tension kaise create hoti hai?"
+    hook: "What if the thing you're chasing is the thing holding you back?"

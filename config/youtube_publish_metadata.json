@@ -1,0 +1,41 @@
+{
+  "metadata_version": "1.0",
+  "channel": {
+    "name": "The Success Paradoxs",
+    "url": "https://www.youtube.com/@The_Success_Paradoxs"
+  },
+  "items": [
+    {
+      "id": "long_video",
+      "title": "ADD LONG VIDEO TITLE",
+      "description": "ADD LONG VIDEO DESCRIPTION",
+      "tags": [
+        "psychology",
+        "money",
+        "success"
+      ],
+      "video_path": "ADD_LONG_VIDEO_PATH",
+      "thumbnail_path": "ADD_LONG_THUMBNAIL_PATH",
+      "privacy_status": "private",
+      "category_id": "27",
+      "default_language": "hi",
+      "publish_at": null
+    },
+    {
+      "id": "short_video",
+      "title": "ADD SHORT VIDEO TITLE",
+      "description": "ADD SHORT VIDEO DESCRIPTION",
+      "tags": [
+        "psychology",
+        "money",
+        "shorts"
+      ],
+      "video_path": "ADD_SHORT_VIDEO_PATH",
+      "thumbnail_path": "ADD_SHORT_THUMBNAIL_PATH",
+      "privacy_status": "private",
+      "category_id": "27",
+      "default_language": "hi",
+      "publish_at": null
+    }
+  ]
+}

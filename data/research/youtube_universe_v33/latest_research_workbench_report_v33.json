@@ -1,9 +1,9 @@
 {
   "engine": "YOUTUBE_UNIVERSE_V3.3_RESEARCH_WORKBENCH",
-  "generated_at": "2026-11-06T12:38:22.848639+05:30",
+  "generated_at": "2026-11-18T18:39:22.364171+05:30",
   "audit_records": 100,
   "human_decision_records": 100,
-  "research_decision_records": 1,
+  "research_decision_records": 6,
   "approved_topics": 1,
   "blocked_topics": 99,
   "workspaces_created_or_checked": 1,

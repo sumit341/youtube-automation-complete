@@ -1,0 +1,43 @@
+{
+  "pipeline_version": "1.2.0",
+  "topic_id": "pilot",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\pilot\\drafts\\PENDING_GEMINI",
+  "started_at": "2026-11-19T12:58:40.730798+05:30",
+  "stages": [
+    {
+      "stage": "gemini_draft_generation",
+      "status": "SKIPPED_NO_PAID_GENERATION_CONFIRMATION",
+      "exit_code": null
+    }
+  ],
+  "status": "HOLD_GENERATION_NOT_AUTHORIZED",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness retries only inside one explicitly authorized API run; the separate queue worker is opt-in and is not automatically invoked.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "failure_queue": [
+    {
+      "stage": "gemini_draft_generation",
+      "reason": "EXPLICIT_EXECUTE_GEMINI_FLAG_REQUIRED",
+      "action": "RERUN_WITH_EXECUTE_GEMINI_AFTER_ACCEPTING_PROVIDER_USAGE"
+    }
+  ],
+  "finished_at": "2026-11-19T12:58:40.732797+05:30"
+}

@@ -41,9 +41,9 @@ def seed_for(text, attempt):
     raw = (text + "|" + str(attempt)).encode("utf-8")
     return int(hashlib.sha256(raw).hexdigest()[:16], 16)
 
-def make_artwork(task, output, attempt=0):
+def make_artwork(task, output, attempt=0, run_salt=""):
     width, height = task["width"], task["height"]
-    rng = random.Random(seed_for(task["asset_id"] + task["visual_direction"], attempt))
+    rng = random.Random(seed_for(task["asset_id"] + task["visual_direction"] + "|" + run_salt, attempt))
 
     palettes = [
         ((8, 15, 35), (24, 55, 86), (13, 112, 124)),
@@ -231,6 +231,8 @@ def collect_tasks(creative):
 
 def run(topic):
     validate_topic_id(topic)
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(topic)
     draft = latest_draft(topic)
     creative_path = draft / "creative_package.json"
     creative = json.loads(creative_path.read_text(encoding="utf-8-sig"))
@@ -250,8 +252,10 @@ def run(topic):
         errors = []
 
         # Bounded local regeneration: maximum two attempts.
+        selected_attempt = 0
         for attempt in range(2):
-            make_artwork(task, path, attempt)
+            selected_attempt = attempt
+            make_artwork(task, path, attempt, run_salt=stamp)
             try:
                 with Image.open(path) as im:
                     im.verify()
@@ -287,7 +291,8 @@ def run(topic):
                 "external_images_used": False,
                 "stock_media_used": False,
                 "third_party_fonts_used": False,
-                "generation_seed": seed_for(task["asset_id"] + task["visual_direction"], 0),
+                "generation_seed": seed_for(task["asset_id"] + task["visual_direction"] + "|" + stamp, selected_attempt),
+                "generation_run_id": stamp,
             },
             "quality": {
                 "width": task["width"], "height": task["height"],

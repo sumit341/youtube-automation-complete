@@ -4,36 +4,39 @@ from datetime import datetime
 import csv
 import json
 import re
+import argparse
 
 ROOT = Path(__file__).resolve().parent.parent
 RUN_DIR = ROOT / "production/runs/E1irX9cDX8U"
 WORKSPACE = ROOT / "data/research/youtube_universe_v33/research_workspace_v33/E1irX9cDX8U"
+LANGUAGE = "American English"
+TOPIC_TITLE = "Why Do We Overthink at Night?"
 
 LONG_SECTIONS = [
-    ("HOOK", """Raat ke 11:30 baj rahe hain. Aapne phone side mein rakh diya, light off kar di, aur decide kiya ki ab sona hai. Lekin dimaag abhi bhi active hai. Din mein kisi se hui baat yaad aa rahi hai. Kal ka kaam pending hai. Ek purana decision dobara question ban gaya hai. Aap khud se kehte hain, bas paanch minute sochunga. Lekin wahi thought baar-baar laut aata hai. Kabhi aisa experience hua hai? Is situation ko hum casually overthinking bol dete hain. Lekin psychology aur sleep research is topic ko thoda carefully dekhti hai. Sawal sirf ye nahi ki raat ko thoughts kyun aate hain; sawal ye hai ki repetitive worry aur sleep problems ke beech evidence asal mein kya kehta hai.""", ["C01", "C02"]),
+    ('HOOK', """It is 11:30 at night. You have put your phone away, turned off the lights, and decided it is time to sleep. But your mind is still running. A conversation from earlier keeps replaying. Tomorrow's work is still unfinished. A decision you made weeks ago suddenly feels uncertain. You tell yourself you will think about it for five more minutes, but the same thought keeps returning. Many people casually call this overthinking. Psychology and sleep research look at the issue more carefully. The useful question is not simply why thoughts show up at night. It is what research actually tells us about repetitive worry and sleep problems, and where the evidence stops.""", ['C01', 'C02']),
 
-    ("CONTEXT", """Sabse pehle do cheezon ko alag samajhna zaroori hai. Sochna apne aap mein problem nahi hai. Agar aap kal ki meeting ke liye points arrange kar rahe hain, ya kisi issue ka practical solution plan kar rahe hain, toh thinking useful ho sakti hai. Repetitive negative thinking kuch alag pattern hai: ek hi concern baar-baar mind mein aata hai, lekin har repetition ke saath zaroori nahi ki koi naya solution mile. Worry aksar future ke possible problems se judi hoti hai; rumination mein kisi past event ya feeling par baar-baar sochna shamil ho sakta hai. Dono terms related hain, lekin identical nahi. Isliye research mein worry, rumination aur general repetitive thinking ko ek hi label mein mix karna misleading ho sakta hai. Is video mein hum wahi distinction maintain karenge.""", ["C01", "C02", "C06"]),
+    ('CONTEXT', """Thinking is not automatically a problem. Planning tomorrow's meeting, working through a decision, or identifying a practical next step can be useful. Repetitive negative thinking is a different pattern: the same concern returns again and again without necessarily producing new information or a solution. Worry often focuses on possible future problems. Rumination often involves repeatedly revisiting a past event, feeling, or experience. These ideas are related, but they are not interchangeable. Research may measure worry, rumination, or broader repetitive thinking in different ways. Treating all of them as one identical behavior can distort what a study found. In this video, we will keep those distinctions visible and avoid turning a specific research result into a universal explanation.""", ['C01', 'C02', 'C06']),
 
-    ("STUDY ONE", """Ek primary study ne sleep problems wale logon mein repetitive thinking aur sleep impairment ka relation examine kiya. Is research mein do studies thi: pehli mein 139 participants aur doosri mein 64 participants the. Researchers ne report kiya ki nighttime sleep-related worry ka sleep impairment ke saath consistent association mila. Lekin ek important detail bhi thi: Study 1 mein trait rumination aur trait worry sleep impairment se associated nahi the. Is finding ka matlab ye nahi ki har insaan raat ko din ke comparison mein zyada overthink karta hai. Study ka focus sleep problems wale participants par tha, aur result association dikhata hai, universal rule nahi. Yaani specific context mein bedtime worry relevant ho sakti hai, lekin isse sab logon ke liye ek fixed explanation nahi banaya ja sakta.""", ["C01"]),
+    ('STUDY ONE', """One primary study examined repetitive thinking and sleep impairment among people experiencing sleep problems. The research included two studies: the first had 139 participants, and the second had 64 participants. The researchers reported a consistent association between nighttime sleep-related worry and sleep impairment. There was an important qualification, though. In Study 1, trait rumination and trait worry were not associated with sleep impairment. That detail matters because the result does not show that everyone overthinks more at night than during the day. The participants were studied in a specific sleep-problem context, and the finding describes an association. It does not establish a universal rule or identify one fixed explanation for every person's sleep difficulty.""", ['C01']),
 
-    ("STUDY TWO", """Ek doosri study mein 507 undergraduate students ko include kiya gaya. Researchers ne bedtime repetitive negative thinking, perceived stress aur insomnia severity ke relationship ko examine kiya. Study ke mutabik bedtime repetitive negative thinking ne perceived stress aur insomnia severity ke association ko moderate kiya. Participants insomnia threshold ke upar the ya neeche, iske hisaab se pattern alag tha. Yahan sample ko yaad rakhna zaroori hai: ye undergraduate students the, har age aur background ke log nahi. Ye study stress, bedtime repetitive thinking aur insomnia ke beech relationship examine karti hai. Is tarah ka association apne aap cause prove nahi karta. Ho sakta hai stress, sleep difficulty aur repetitive thinking ek doosre se related hon; study ka result unke relationship ko describe karta hai, simple one-way cause ko prove nahi karta.""", ["C02"]),
+    ('STUDY TWO', """A separate study included 507 undergraduate students. Researchers examined bedtime repetitive negative thinking, perceived stress, and insomnia severity. They reported that bedtime repetitive negative thinking moderated the association between perceived stress and insomnia severity. The pattern differed depending on whether participants were above or below the study's insomnia threshold. The sample is important: these were undergraduate students, not a representative sample of every age group or background. The study describes a relationship among stress, bedtime repetitive thinking, and insomnia severity. An association alone cannot establish a cause-and-effect relationship between the factors. Stress, sleep difficulty, and repetitive thinking may be related, but this result does not establish a simple one-way causal explanation.""", ['C02']),
 
-    ("ILLUSTRATIVE EXAMPLE", """Ek hypothetical example lete hain. Maan lijiye, Riya ko office mein manager ne ek short message bheja: “Kal baat karte hain.” Riya ko exact context nahi pata. Raat ko woh possibilities sochne lagti hai: kya kaam mein mistake hui, kya presentation weak thi, ya koi urgent issue hai? Ye example kisi study ka participant ya documented case nahi hai. Iska purpose sirf repetitive thinking ka pattern samjhana hai. Ek useful question ho sakta hai: “Kya main abhi koi actionable step le sakta hoon, ya bas same possibilities repeat kar raha hoon?” Agar action possible hai, toh use note karke kal ke liye plan banaya ja sakta hai. Agar abhi koi action possible nahi, toh baar-baar mental rehearsal karna zaroori nahi ki answer de. Ye ek reflection prompt hai, treatment ya guaranteed technique nahi.""", ["C01", "C02"]),
+    ('ILLUSTRATIVE EXAMPLE', """Consider a hypothetical example. A manager sends Riya a short message at work: “Let's talk tomorrow.” She does not know what it means. That night, she starts running through possibilities. Did she make a mistake? Was her presentation weak? Is there an urgent problem? Riya is an illustrative character, not a participant in either study and not a documented case. The example simply shows how one uncertain event can become a repeating mental loop. A useful reflection question might be: “Is there a practical step I can take now, or am I repeating the same possibilities?” If an action is available, she could write it down and address it at an appropriate time. If no action is possible tonight, replaying the same scenario may not produce an answer. This is a reflection prompt, not a treatment or a guaranteed technique.""", ['C01', 'C02']),
 
-    ("SLEEP AND EMOTION", """Sleep aur emotion ke connection par ek alag systematic review aur meta-analysis ne 154 studies, 1,338 effect sizes aur 5,717 participants ka evidence examine kiya. Researchers ne experimental sleep loss ke baad positive affect mein reduction aur anxiety symptoms mein increase report kiya. Negative affect ke results mixed the. Is finding ko sahi boundary mein samajhna important hai. Ye research sleep loss ke emotional effects ko examine karti hai; ye prove nahi karti ki sleep loss directly nighttime overthinking cause karta hai. Dono topics related ho sakte hain, lekin ek study ke result ko doosre question ka direct answer nahi banana chahiye. Research ko responsibly explain karne ka matlab hai ki hum wahi claim karein jo study ne actually test kiya, usse aage extrapolate na karein.""", ["C04"]),
+    ('SLEEP AND EMOTION', """A separate systematic review and meta-analysis examined 154 studies, 1,338 effect sizes, and 5,717 participants on sleep and emotion. The researchers reported that experimental sleep loss was associated with reduced positive affect and increased anxiety symptoms. Findings for negative affect were mixed. These results need to stay within their proper boundaries. This research examined emotional effects of sleep loss; it did not examine whether sleep loss leads to nighttime overthinking. The topics may be related, but evidence answering one question should not be presented as a direct answer to another. Responsible research communication means describing what a study actually tested, retaining its limitations, and avoiding conclusions that go beyond its design.""", ['C04']),
 
-    ("TREATMENT EVIDENCE", """Agar kisi adult ko chronic insomnia disorder hai, toh treatment ke liye professional guidance important hai. American Academy of Sleep Medicine multicomponent cognitive behavioral therapy for insomnia, ya CBT-I, ki strong recommendation deti hai. Guideline sleep hygiene ko akela standalone treatment banane ke against conditional recommendation bhi deti hai. Iska matlab basic sleep habits useless hain, aisa nahi; point ye hai ki chronic insomnia ke treatment ko sirf generic sleep tips tak limit nahi karna chahiye. CBT-I ek structured treatment approach hai, aur individual suitability qualified clinician ke saath discuss honi chahiye. Ye video diagnosis nahi karta aur kisi viewer ko personal treatment prescribe nahi kar raha. Agar sleep difficulty persistent hai, daily functioning affect kar rahi hai, ya distress badh raha hai, toh healthcare professional se baat karna sensible step hai.""", ["C05"]),
+    ('TREATMENT EVIDENCE', """For adults with chronic insomnia disorder, professional guidance can be important. The American Academy of Sleep Medicine gives a strong recommendation for multicomponent cognitive behavioral therapy for insomnia, commonly called CBT-I. Its guideline also makes a conditional recommendation against using sleep hygiene as a standalone treatment. That does not mean basic sleep habits are useless. It means chronic insomnia treatment should not be reduced to generic sleep tips alone. CBT-I is a structured treatment approach, and a qualified clinician can help determine whether it is appropriate for an individual. This video does not diagnose anyone or prescribe personal treatment. If sleep difficulty persists, affects daily functioning, or causes significant distress, discussing it with a healthcare professional is a sensible next step.""", ['C05']),
 
-    ("WHAT CBT-I EVIDENCE SAYS", """CBT-I par ek systematic review aur meta-analysis ne 15 randomized controlled trials ko examine kiya. Review mein worry ke liye moderate-to-large effects report hue, jinke Hedges g estimates approximately minus 0.41 se minus 0.71 ke beech the. Rumination ke liye effect chhota tha, approximately minus 0.13, aur reliable nahi maana gaya. Is difference ko ignore nahi karna chahiye. Worry par result dekhkar ye kehna galat hoga ki CBT-I har tarah ki repetitive thinking ko eliminate kar deti hai. Worry aur rumination ke results same strength ke nahi hain. Research ka honest summary ye hai ki CBT-I chronic insomnia ke liye recommended treatment hai, aur available review worry mein benefit suggest karta hai; rumination ke result par certainty kam hai.""", ["C05", "C06"]),
+    ('WHAT CBT-I EVIDENCE SAYS', """A systematic review and meta-analysis of CBT-I examined 15 randomized controlled trials. The review reported moderate-to-large effects for worry, with Hedges' g estimates of approximately minus 0.41 to minus 0.71. The effect for rumination was smaller, approximately minus 0.13, and was not considered reliable. That difference should not be ignored. It would be inaccurate to see the worry result and conclude that CBT-I eliminates every form of repetitive thinking. The findings for worry and rumination were not equally strong. A careful summary is that CBT-I is a recommended treatment for chronic insomnia, and the review suggests benefits for worry; the evidence for reducing rumination was much less certain.""", ['C05', 'C06']),
 
-    ("TAKEAWAY", """Toh jab raat ko thoughts repeat hon, pehla step khud ko judge karna nahi, pattern ko notice karna ho sakta hai. Kya aap kisi specific problem ka next action identify kar rahe hain? Ya bina naye information ke wahi negative possibilities repeat ho rahi hain? Agar koi practical step hai, use short note mein likh sakte hain aur suitable time par address kar sakte hain. Agar problem persistent hai, sleep ko regularly disturb kar rahi hai, ya din ke kaam par effect daal rahi hai, toh professional help consider karein. Har late-night thought ko disorder samajhna bhi sahi nahi, aur chronic sleep difficulty ko sirf willpower ki kami kehna bhi sahi nahi. Research ek nuanced picture deti hai: sleep-related worry kuch sleep-problem groups mein impairment se associated ho sakti hai, lekin har insaan aur har situation ka reason same nahi hota.""", ["C01", "C02", "C05"]),
+    ('TAKEAWAY', """When thoughts keep returning at night, the first step does not have to be judging yourself. It can be noticing the pattern. Are you identifying a specific problem and a next action, or repeating the same negative possibilities without new information? If there is a practical step, you might write it down and return to it at a suitable time. If sleep problems continue, regularly disrupt your rest, or affect your daytime life, consider speaking with a qualified professional. Not every late-night thought is a disorder, and persistent sleep difficulty should not be dismissed as a lack of willpower. The research gives us a nuanced picture: sleep-related worry can be associated with impairment in some groups experiencing sleep problems, but the reason is not necessarily the same for everyone.""", ['C01', 'C02', 'C05'])
 ]
 
 SHORT_SECTIONS = [
-    ("HOOK", "Raat ko bed par jaate hi purani baatein aur kal ki tension yaad aane lagti hai?"),
-    ("EVIDENCE", "Sleep problems wale logon par hui do studies mein nighttime sleep-related worry ka sleep impairment se consistent association mila. Ek alag study mein 507 students ke beech bedtime repetitive negative thinking aur stress-insomnia relationship ka connection dekha gaya."),
-    ("QUALIFICATION", "Lekin ye prove nahi karta ki har insaan raat ko zyada overthink karta hai, ya overthinking hi insomnia ka cause hai."),
-    ("TAKEAWAY", "Agar sleep problem lagataar chal rahi hai, professional help lena better hai. Har repetitive thought ko apni weakness mat samjho."),
+    ('HOOK', """Do your thoughts get louder the moment you get into bed? An old conversation, tomorrow's deadline, or one uncertain decision suddenly starts playing on repeat."""),
+    ('EVIDENCE', """In two studies of people with sleep problems, nighttime sleep-related worry was consistently associated with sleep impairment. A separate study of 507 undergraduates linked bedtime repetitive negative thinking with the stress–insomnia relationship."""),
+    ('QUALIFICATION', """These findings don't show that everyone overthinks more at night or that nighttime thinking produces insomnia. They describe associations in specific samples."""),
+    ('TAKEAWAY', """Notice whether you are finding a next step or replaying the same concern. If sleep problems persist or affect daily life, consider speaking with a healthcare professional.""")
 ]
 
 def read_csv(path):
@@ -43,7 +46,31 @@ def read_csv(path):
 def word_count(text):
     return len(re.findall(r"\b[\w'-]+\b", text))
 
-def main():
+def completeness_gate_result(long_words, short_words):
+    long_pass = 900 <= long_words <= 1200
+    short_pass = 85 <= short_words <= 110
+    return {
+        "status": "PASS" if long_pass and short_pass else "NEEDS_REGENERATION",
+        "long_status": "PASS" if long_pass else "NEEDS_REGENERATION",
+        "short_status": "PASS" if short_pass else "NEEDS_REGENERATION",
+        "word_count": long_words,
+        "minimum_words": 900,
+        "maximum_words": 1200,
+        "short_word_count": short_words,
+        "short_minimum_words": 85,
+        "short_maximum_words": 110,
+    }
+
+
+def main(topic_id="E1irX9cDX8U"):
+    if topic_id != "E1irX9cDX8U":
+        raise ValueError(
+            "This offline editorial template is pilot-specific and only supports E1irX9cDX8U. "
+            "Use an explicitly authorized generation provider or create a reviewed topic template for other IDs."
+        )
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(topic_id)
+
     audit_path = RUN_DIR / "research_consistency_report.json"
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
 
@@ -70,8 +97,8 @@ def main():
     long_lines = [
         "# Long-form documentary script — controlled draft v2",
         "",
-        "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
-        "Language: Conversational Roman Hinglish",
+        f"Topic: {TOPIC_TITLE}",
+        f"Language: {LANGUAGE}",
         "Status: DRAFT ONLY — NOT PRODUCTION APPROVED",
         "",
     ]
@@ -98,7 +125,7 @@ def main():
     short_used = {"C01", "C02"}
     short_lines = [
         "# Short-form script — controlled draft v2", "",
-        "Topic: Raat Ko Overthinking Kyun Hoti Hai?",
+        f"Topic: {TOPIC_TITLE}",
         "Status: DRAFT ONLY — NOT PRODUCTION APPROVED", "",
     ]
 
@@ -112,7 +139,7 @@ def main():
         "- Not production approved.", "",
     ]
 
-    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().astimezone().strftime("%Y%m%d_%H%M%S_%f")
     out = RUN_DIR / "drafts" / timestamp
     out.mkdir(parents=True, exist_ok=False)
 
@@ -141,17 +168,97 @@ def main():
                     "evidence_note": ev["notes"],
                 })
 
+    long_directions = [
+        "Cinematic dark bedroom at night with a glowing digital clock; visual metaphor for a restless mind, no identifiable person.",
+        "Minimal editorial infographic distinguishing useful planning, future-oriented worry and past-focused rumination.",
+        "Research-led data scene showing two study cohorts of 139 and 64 participants, with a clear association-not-causation label.",
+        "Clean academic infographic for 507 undergraduate participants and a stress, bedtime thinking and insomnia relationship diagram.",
+        "Illustrative split-screen of an unread work message and a person writing one actionable note; label as a hypothetical example.",
+        "Evidence chart showing 154 studies, 1,338 effect sizes and 5,717 participants; distinguish positive affect, anxiety and mixed negative-affect results.",
+        "Professional clinical information graphic about the AASM recommendation for multicomponent CBT-I in chronic insomnia.",
+        "Careful comparison chart showing CBT-I worry effect estimates and the smaller, non-reliable rumination estimate.",
+        "Calm sunrise bedroom scene with a short reflection prompt and a non-diagnostic professional-help reminder.",
+    ]
+    long_scenes = []
+    for index, (heading, narration, claim_ids) in enumerate(LONG_SECTIONS, 1):
+        long_scenes.append({
+            "scene_id": f"L{index:02d}",
+            "section": heading,
+            "claim_ids": list(claim_ids),
+            "visual_direction": long_directions[index - 1],
+            "narration_excerpt": narration[:420],
+        })
+
+    short_directions = [
+        "Vertical close-up of a digital bedside clock after midnight in a quiet bedroom.",
+        "Vertical research infographic with study sample sizes 139, 64 and 507; keep association wording explicit.",
+        "Vertical caution card: association is not proof of causation or a universal rule.",
+        "Vertical calm end card with a professional-help reminder for persistent sleep problems.",
+    ]
+    short_scenes = []
+    for index, (heading, narration) in enumerate(SHORT_SECTIONS, 1):
+        claim_ids = (
+            ["C01", "C02"] if heading in ("EVIDENCE", "QUALIFICATION")
+            else []
+        )
+        short_scenes.append({
+            "scene_id": f"S{index:02d}",
+            "section": heading,
+            "claim_ids": claim_ids,
+            "visual_direction": short_directions[index - 1],
+            "narration_excerpt": narration,
+        })
+
+    creative_package = {
+        "topic_id": topic_id,
+        "language": "en-US",
+        "generator": "controlled_editorial_template_v2_offline",
+        "long_video": {
+            "title": f"{TOPIC_TITLE} | What Sleep Research Actually Says",
+            "scenes": long_scenes,
+            "thumbnail_concepts": [
+                {
+                    "concept": "3 AM Mind Loop",
+                    "composition": "A dark bedroom with a bright 3:14 AM clock and a subtle thought-loop graphic; documentary infographic style.",
+                },
+                {
+                    "concept": "Overthinking vs Evidence",
+                    "composition": "Split composition: restless night scene on one side, clean research data card on the other.",
+                },
+            ],
+        },
+        "short_video": {
+            "title": TOPIC_TITLE,
+            "scenes": short_scenes,
+        },
+        "limitations": [
+            "This is a pilot-specific, hand-authored offline editorial template, not a general-purpose AI script generator.",
+            "Visual directions are converted into local procedural still graphics; no photorealistic AI image generation is performed.",
+        ],
+    }
+    creative_path = out / "creative_package.json"
+    creative_path.write_text(
+        json.dumps(creative_package, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    long_words = word_count("\\n".join(x[1] for x in LONG_SECTIONS))
+    short_words = word_count("\\n".join(x[1] for x in SHORT_SECTIONS))
+
     manifest = {
-        "topic_id": "E1irX9cDX8U",
+        "topic_id": topic_id,
+        "language": "en-US",
         "created_at": datetime.now().astimezone().isoformat(),
-        "generator": "controlled_editorial_template_v2",
+        "generator": "controlled_editorial_template_v2_offline",
         "research_audit_status": audit["overall_status"],
+        "creative_package": "creative_package.json",
         "eligible_claim_ids": sorted(eligible),
         "held_claim_ids": sorted(held),
         "long_script": {
             "file": "long_video_script_draft.md",
-            "narration_words": word_count("\n".join(x[1] for x in LONG_SECTIONS)),
+            "narration_words": long_words,
             "claim_ids": sorted(used),
+            "completeness_gate": completeness_gate_result(long_words, short_words),
         },
         "short_script": {
             "file": "short_video_script_draft.md",
@@ -163,6 +270,7 @@ def main():
             "production_approved": False,
             "render_authorized": False,
             "upload_authorized": False,
+            "public_upload_authorized": False,
         },
     }
 
@@ -174,6 +282,7 @@ def main():
     print("CONTROLLED SCRIPT DRAFTS V2 CREATED")
     print("=" * 55)
     print("Output:", out)
+    print("Language: American English")
     print("Long narration words:", manifest["long_script"]["narration_words"])
     print("Long estimated minutes:", round(manifest["long_script"]["narration_words"] / 130, 2))
     print("Short narration words:", manifest["short_script"]["narration_words"])
@@ -181,8 +290,15 @@ def main():
     print("Long claims:", ", ".join(manifest["long_script"]["claim_ids"]))
     print("Short claims:", ", ".join(manifest["short_script"]["claim_ids"]))
     print("Held claims excluded:", ", ".join(sorted(held)))
+    print("Creative package:", creative_path)
+    print("Generation mode: OFFLINE PILOT TEMPLATE — NO API REQUEST")
     print("Production approval: NOT GRANTED")
     print("Upload authorization: NOT GRANTED")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(
+        description="Create the controlled offline script/creative draft for the approved pilot only."
+    )
+    parser.add_argument("--topic-id", default="E1irX9cDX8U")
+    args = parser.parse_args()
+    main(args.topic_id)

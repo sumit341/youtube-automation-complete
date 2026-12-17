@@ -1,0 +1,27 @@
+PHASE 2 DISCOVERED SOURCE AUDIT
+Video ID: E1irX9cDX8U
+
+Discovered records: 19
+Imported source records: 23
+
+DUPLICATE / IMPORT STATUS:
+DOI_DUPLICATE_OF_IMPORTED_SOURCE: 18
+IMPORTED_AS_SEPARATE_SOURCE: 1
+
+ABSTRACT STATUS:
+ABSTRACT_MISSING: 8
+ABSTRACT_PRESENT_NOT_FULL_TEXT_VERIFIED: 11
+
+RELEVANCE FLAGS (KEYWORD TRIAGE ONLY):
+BROAD_SLEEP_OR_PSYCHOLOGY_MATCH: 2
+POSSIBLE_RELEVANCE_REQUIRES_REVIEW: 6
+POSSIBLE_TOPIC_MISMATCH_REVIEW: 2
+STRONG_KEYWORD_MATCH_REQUIRES_CONTENT_REVIEW: 9
+
+IMPORTANT LIMITATIONS:
+- DOI format plausibility is not DOI resolution or publication verification.
+- Keyword relevance is triage, not scientific appraisal.
+- Abstract presence is not full-text verification.
+- No source was marked REVIEWED by this audit.
+- No claim status or research decision was changed.
+- No production or upload authorization was granted.

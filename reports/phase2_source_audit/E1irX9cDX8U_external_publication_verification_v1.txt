@@ -1,0 +1,32 @@
+EXTERNAL PUBLICATION VERIFICATION LEDGER
+Video ID: E1irX9cDX8U
+Records written: 17
+Source IDs checked against discovered_sources.csv: PASS
+
+EDITORIAL TRIAGE COUNTS:
+CBT for insomnia, depression outcomes and repetitive negative thinking: 1
+CBT-I outcomes and sleep-related metacognition; 63% remained above the metacognition cutoff after treatment; no control group/long-term follow-up established here: 1
+Daytime naps and nighttime sleep in insomnia: 1
+Emotion dysregulation, rumination, worry and REM sleep instability: 1
+General and sleep-specific worry in insomnia: 1
+Lived experience of insomnia expressed through poetry: 1
+Mindfulness sleep programme, nocturnal cognitive arousal and sleep effort: 1
+Online CBT-I and mediation by safety behaviours/dysfunctional beliefs: 1
+Presleep cognitive intrusions, subjective sleep and next-day cognition: 1
+REM sleep instability, emotional dysregulation and insomnia pathway: 1
+Repetitive negative thinking and set-shifting ability: 1
+Sleep characteristics and subjective cognition: 1
+Sleep-related attentional bias; evidence described as mixed: 1
+Sleep-related cognitive processes and incident insomnia; worry/safety behaviours associations: 1
+Worry and nocturnal cognitive activity measured over two nights: 1
+Worry and sleep loss; abstract absent from supplied discovery record: 1
+Worry, sleep length and sleep disturbance attributed to worry: 1
+
+IMPORTANT:
+- This is an external publication metadata and editorial triage ledger.
+- It is not a substitute for a formal human source-review decision.
+- All 17 formal source statuses remain DISCOVERED.
+- Research approval remains PENDING.
+- Production authorization remains FALSE.
+- Upload authorization remains FALSE.
+- Existing sources, claims, evidence and decision files were not modified.

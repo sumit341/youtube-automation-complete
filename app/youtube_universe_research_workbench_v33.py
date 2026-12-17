@@ -304,12 +304,18 @@ def build_package(video, decision, folder, analysis, research_decision):
         f"- {item}" for item in analysis["gate_reasons"]
     ]
 
-    research_ready = analysis["research_ready"]
-    approved = research_decision in ("APPROVE", "APPROVE_RESEARCH") and research_ready
-    package_status = (
-        "RESEARCH_APPROVED_FOR_SCRIPT_BRIEF"
-        if approved else "RESEARCH_DRAFT_NOT_READY"
-    )
+    research_ready = bool(analysis["research_ready"])
+    research_approved = research_decision in ("APPROVE", "APPROVE_RESEARCH")
+    approved = research_ready and research_approved
+
+    if approved:
+        package_status = "RESEARCH_APPROVED_FOR_SCRIPT_BRIEF"
+    elif research_ready:
+        package_status = "RESEARCH_READY_AWAITING_HUMAN_APPROVAL"
+    elif research_approved:
+        package_status = "RESEARCH_APPROVAL_RECORDED_BUT_GATE_BLOCKED"
+    else:
+        package_status = "RESEARCH_DRAFT_NOT_READY"
 
     return f"""# Research Package — {title}
 
@@ -320,6 +326,7 @@ def build_package(video, decision, folder, analysis, research_decision):
 - Research decision: `{research_decision or 'PENDING'}`
 - Research gate: `{'PASS' if research_ready else 'BLOCKED'}`
 - Package status: `{package_status}`
+- Production approval: `NOT_GRANTED_BY_WORKBENCH`
 - Generated: `{NOW.isoformat(timespec='seconds')}`
 
 ## Topic and research objective
@@ -480,10 +487,8 @@ def main():
         )
         generated_packages += 1
 
-        gate_pass = (
-            analysis["research_ready"]
-            and research_decision in ("APPROVE", "APPROVE_RESEARCH")
-        )
+        # Evidence readiness and human approval are separate controls.
+        gate_pass = bool(analysis["research_ready"])
 
         queue.append({
             "video_id": video_id,

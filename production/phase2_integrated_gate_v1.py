@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import hashlib
@@ -309,6 +309,8 @@ def main():
 
     script = read_json(script_path)
     topic_id = args.topic_id or script.get("topic_id")
+    from research_approval_guard_v1 import require_research_approval
+    require_research_approval(topic_id)
     if script.get("topic_id") != topic_id:
         raise ValueError("Requested topic ID does not match script report.")
 

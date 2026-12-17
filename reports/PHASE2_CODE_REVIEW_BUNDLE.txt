@@ -1,0 +1,1361 @@
+﻿PHASE 2 CODE REVIEW BUNDLE
+Generated: 2026-11-18 11:12:34
+==============================================
+
+
+========== FILE: .\app\phase2_workbench_v1.py ==========
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import importlib.util
+import json
+import re
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "data" / "research" / "youtube_universe_v33"
+WORKSPACES = BASE / "research_workspace_v33"
+
+SOURCE_FIELDS = [
+    "source_id", "title", "author", "organization", "published_date",
+    "source_type", "url_or_doi", "accessed_date",
+    "source_review_status", "notes"
+]
+
+DISCOVERY_METADATA_FIELDS = [
+    "provider", "provider_id", "abstract",
+    "discovery_query", "discovered_at"
+]
+
+DISCOVERED_REQUIRED = {
+    "source_id", "title", "url_or_doi", "source_review_status"
+}
+
+
+def safe_video_id(value):
+    value = str(value or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value):
+        raise ValueError("Invalid video ID.")
+    return value
+
+
+def read_csv(path):
+    if not path.exists():
+        raise FileNotFoundError(path)
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        return list(reader), list(reader.fieldnames or [])
+
+
+def write_csv_atomic(path, rows, fields):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(path.suffix + ".phase2tmp")
+
+    with temp.open("w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=fields, extrasaction="ignore"
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+    temp.replace(path)
+
+
+def backup_file(path):
+    if not path.exists():
+        return None
+
+    backup_dir = ROOT / "backups" / "phase2_workbench"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    destination = backup_dir / f"{path.stem}_{stamp}{path.suffix}"
+    shutil.copy2(path, destination)
+    return destination
+
+
+def normalize_locator(value):
+    value = str(value or "").strip().lower()
+    value = value.replace("https://doi.org/", "")
+    value = value.replace("http://doi.org/", "")
+    value = value.replace("doi:", "")
+    return value.rstrip("/")
+
+
+def import_discovered(root, video_id):
+    video_id = safe_video_id(video_id)
+    workspace = Path(root) / "data/research/youtube_universe_v33/research_workspace_v33" / video_id
+
+    discovered_path = workspace / "discovered_sources.csv"
+    sources_path = workspace / "sources.csv"
+
+    discovered, discovered_fields = read_csv(discovered_path)
+    missing = DISCOVERED_REQUIRED - set(discovered_fields)
+    if missing:
+        raise ValueError(f"Discovered CSV missing columns: {sorted(missing)}")
+
+    existing, fields = read_csv(sources_path)
+
+    for field in SOURCE_FIELDS + DISCOVERY_METADATA_FIELDS:
+        if field not in fields:
+            fields.append(field)
+
+    discovered_ids = [str(x.get("source_id", "")).strip() for x in discovered]
+    if any(not x for x in discovered_ids):
+        raise ValueError("Discovered file contains blank source IDs.")
+
+    if len(discovered_ids) != len(set(discovered_ids)):
+        raise ValueError("Discovered file contains duplicate source IDs.")
+
+    existing_ids = {
+        str(x.get("source_id", "")).strip()
+        for x in existing
+    }
+    existing_locators = {
+        normalize_locator(x.get("url_or_doi"))
+        for x in existing
+        if normalize_locator(x.get("url_or_doi"))
+    }
+
+    added = 0
+    skipped = 0
+
+    for row in discovered:
+        source_id = str(row.get("source_id", "")).strip()
+        locator = normalize_locator(row.get("url_or_doi"))
+
+        if not str(row.get("title", "")).strip() or not locator:
+            raise ValueError(f"Incomplete discovered source: {source_id}")
+
+        if source_id in existing_ids or locator in existing_locators:
+            skipped += 1
+            continue
+
+        record = {field: "" for field in fields}
+        # Preserve all matching discovery/provenance columns.
+        for field in fields:
+            if field in row:
+                record[field] = str(row.get(field, "") or "").strip()
+
+        # Discovery is never equivalent to source review.
+        record["source_review_status"] = "DISCOVERED"
+        record["notes"] = (
+            "Imported from source discovery. Not independently reviewed. "
+            + str(row.get("notes", "") or "").strip()
+        ).strip()
+
+        existing.append(record)
+        existing_ids.add(source_id)
+        existing_locators.add(locator)
+        added += 1
+
+    if added:
+        backup_file(sources_path)
+        write_csv_atomic(sources_path, existing, fields)
+
+    return {
+        "video_id": video_id,
+        "discovered_rows": len(discovered),
+        "imported": added,
+        "skipped_duplicates": skipped,
+        "source_file": str(sources_path),
+        "review_status": "DISCOVERED",
+        "research_approval": "UNCHANGED",
+        "production_approval": False,
+        "upload_authorized": False,
+    }
+
+
+def review_source(root, video_id, source_id, decision, notes, confirm):
+    video_id = safe_video_id(video_id)
+    source_id = str(source_id or "").strip()
+    decision = str(decision or "").strip().upper()
+    notes = str(notes or "").strip()
+
+    if not source_id:
+        raise ValueError("Source ID is required.")
+
+    if decision not in ("REVIEWED", "REJECTED", "PENDING"):
+        raise ValueError("Decision must be REVIEWED, REJECTED or PENDING.")
+
+    if decision in ("REVIEWED", "REJECTED") and not confirm:
+        raise ValueError("Explicit --confirm is required for this decision.")
+
+    if decision in ("REVIEWED", "REJECTED") and len(notes) < 10:
+        raise ValueError("Provide meaningful reviewer notes (at least 10 characters).")
+
+    workspace = Path(root) / "data/research/youtube_universe_v33/research_workspace_v33" / video_id
+    path = workspace / "sources.csv"
+    rows, fields = read_csv(path)
+
+    matches = [
+        row for row in rows
+        if str(row.get("source_id", "")).strip() == source_id
+    ]
+
+    if len(matches) != 1:
+        raise ValueError(f"Expected one source row; found {len(matches)}.")
+
+    row = matches[0]
+    old_status = str(row.get("source_review_status", "")).strip().upper()
+
+    if old_status == "REVIEWED" and decision != "REVIEWED":
+        raise ValueError("Refusing to downgrade an already reviewed source.")
+
+    if "source_review_status" not in fields:
+        raise ValueError("Source CSV has no review status column.")
+
+    backup_file(path)
+    row["source_review_status"] = decision
+
+    old_notes = str(row.get("notes", "") or "").strip()
+    if notes:
+        row["notes"] = (old_notes + " | REVIEWER: " + notes).strip(" |")
+
+    write_csv_atomic(path, rows, fields)
+
+    return {
+        "video_id": video_id,
+        "source_id": source_id,
+        "previous_status": old_status,
+        "new_status": decision,
+        "reviewer_notes_saved": bool(notes),
+        "research_approval": "UNCHANGED",
+        "production_approval": False,
+        "upload_authorized": False,
+    }
+
+
+def load_gate_module(root):
+    path = Path(root) / "production" / "research_to_script_v2.py"
+    if not path.exists():
+        raise FileNotFoundError(f"Research gate v2 missing: {path}")
+
+    spec = importlib.util.spec_from_file_location("research_gate_v2", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def batch_audit(root):
+    root = Path(root)
+    workspace_root = root / "data/research/youtube_universe_v33/research_workspace_v33"
+    gate = load_gate_module(root)
+
+    results = []
+
+    for workspace in sorted(workspace_root.iterdir()):
+        if not workspace.is_dir():
+            continue
+
+        required = ("sources.csv", "claims.csv", "evidence.csv")
+        if not all((workspace / name).exists() for name in required):
+            continue
+
+        video_id = workspace.name
+
+        try:
+            report = gate.audit(video_id)
+            results.append({
+                "video_id": video_id,
+                "status": report["overall_status"],
+                "research_decision": report["research_decision"],
+                "total_sources": report["total_sources"],
+                "reviewed_sources": report["reviewed_sources"],
+                "total_claims": report["total_claims"],
+                "eligible_claims": report["eligible_claims"],
+                "held_claims": report["held_claims"],
+                "errors": report["errors"],
+            })
+        except Exception as exc:
+            results.append({
+                "video_id": video_id,
+                "status": "ERROR",
+                "error": str(exc),
+            })
+
+    report = {
+        "version": "1.0",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "topics_scanned": len(results),
+        "ready_for_controlled_script_draft": sum(
+            x.get("status") == "READY_FOR_CONTROLLED_SCRIPT_DRAFT"
+            for x in results
+        ),
+        "held_or_error": sum(
+            x.get("status") != "READY_FOR_CONTROLLED_SCRIPT_DRAFT"
+            for x in results
+        ),
+        "production_approved": False,
+        "youtube_upload_authorized": False,
+        "results": results,
+    }
+
+    output_dir = root / "reports" / "phase2"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output = output_dir / "batch_research_gate_latest.json"
+    output.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    return report, output
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Phase 2 research workbench integration"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    imp = sub.add_parser("import-discovered")
+    imp.add_argument("--video-id", required=True)
+
+    review = sub.add_parser("review-source")
+    review.add_argument("--video-id", required=True)
+    review.add_argument("--source-id", required=True)
+    review.add_argument("--decision", required=True)
+    review.add_argument("--notes", required=True)
+    review.add_argument("--confirm", action="store_true")
+
+    batch = sub.add_parser("batch-audit")
+
+    args = parser.parse_args()
+
+    if args.command == "import-discovered":
+        result = import_discovered(ROOT, args.video_id)
+        print(json.dumps(result, indent=2))
+    elif args.command == "review-source":
+        result = review_source(
+            ROOT, args.video_id, args.source_id,
+            args.decision, args.notes, args.confirm
+        )
+        print(json.dumps(result, indent=2))
+    elif args.command == "batch-audit":
+        result, output = batch_audit(ROOT)
+        print(json.dumps(result, indent=2))
+        print("BATCH REPORT:", output)
+
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+========== FILE: .\app\research_source_discovery_v1.py ==========
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import time
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "data" / "research" / "youtube_universe_v33"
+WORKSPACES = BASE / "research_workspace_v33"
+
+FIELDS = [
+    "source_id",
+    "title",
+    "author",
+    "organization",
+    "published_date",
+    "source_type",
+    "url_or_doi",
+    "accessed_date",
+    "source_review_status",
+    "notes",
+    "provider",
+    "provider_id",
+    "abstract",
+    "discovery_query",
+    "discovered_at",
+]
+
+USER_AGENT = "TheSuccessParadoxResearchWorkbench/1.0 (academic source discovery)"
+TIMEOUT_SECONDS = 20
+MAX_RETRIES = 2
+
+
+def clean(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, list):
+        return "; ".join(clean(x) for x in value if clean(x))
+    return str(value).strip()
+
+
+def stable_id(value: str) -> str:
+    digest = hashlib.sha256(value.lower().strip().encode("utf-8")).hexdigest()
+    return "DISC-" + digest[:16].upper()
+
+
+def reconstruct_abstract(index: Any) -> str:
+    if not isinstance(index, dict):
+        return ""
+
+    words = {}
+    for word, positions in index.items():
+        if not isinstance(positions, list):
+            continue
+        for position in positions:
+            if isinstance(position, int):
+                words[position] = word
+
+    return " ".join(words[key] for key in sorted(words))
+
+
+def request_json(url: str) -> dict:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json",
+        },
+    )
+
+    last_error = None
+
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(
+                request,
+                timeout=TIMEOUT_SECONDS,
+            ) as response:
+                payload = response.read().decode("utf-8")
+                return json.loads(payload)
+
+        except Exception as exc:
+            last_error = exc
+            if attempt < MAX_RETRIES:
+                time.sleep(1.5 * (attempt + 1))
+
+    raise RuntimeError(f"Request failed: {last_error}")
+
+
+def normalize_doi(value: Any) -> str:
+    doi = clean(value)
+    doi = doi.replace("https://doi.org/", "")
+    doi = doi.replace("http://doi.org/", "")
+    doi = doi.replace("doi:", "")
+    return doi.strip().lower()
+
+
+def openalex_search(query: str, limit: int) -> list[dict]:
+    params = {
+        "search": query,
+        "per-page": str(limit),
+        "select": (
+            "id,doi,title,publication_year,authorships,"
+            "primary_location,type,open_access,abstract_inverted_index"
+        ),
+    }
+
+    url = (
+        "https://api.openalex.org/works?"
+        + urllib.parse.urlencode(params)
+    )
+
+    payload = request_json(url)
+    results = payload.get("results", [])
+
+    rows = []
+
+    for item in results:
+        authorships = item.get("authorships") or []
+        authors = []
+
+        for author_item in authorships:
+            author = author_item.get("author") or {}
+            name = clean(author.get("display_name"))
+            if name:
+                authors.append(name)
+
+        location = item.get("primary_location") or {}
+        source = location.get("source") or {}
+        doi = normalize_doi(item.get("doi"))
+
+        rows.append({
+            "title": clean(item.get("title")),
+            "author": "; ".join(authors),
+            "organization": clean(source.get("display_name")),
+            "published_date": clean(item.get("publication_year")),
+            "source_type": clean(item.get("type")) or "Academic work",
+            "url_or_doi": (
+                "https://doi.org/" + doi
+                if doi
+                else clean(item.get("id"))
+            ),
+            "abstract": reconstruct_abstract(
+                item.get("abstract_inverted_index")
+            ),
+            "provider": "OpenAlex",
+            "provider_id": clean(item.get("id")),
+            "doi_key": doi,
+        })
+
+    return rows
+
+
+def crossref_search(query: str, limit: int) -> list[dict]:
+    params = {
+        "query": query,
+        "rows": str(limit),
+        "select": (
+            "DOI,title,author,published,container-title,"
+            "type,URL,abstract,publisher"
+        ),
+    }
+
+    url = (
+        "https://api.crossref.org/works?"
+        + urllib.parse.urlencode(params)
+    )
+
+    payload = request_json(url)
+    message = payload.get("message") or {}
+    results = message.get("items") or []
+
+    rows = []
+
+    for item in results:
+        title_list = item.get("title") or []
+        title = clean(title_list[0]) if title_list else ""
+
+        author_names = []
+        for author in item.get("author") or []:
+            given = clean(author.get("given"))
+            family = clean(author.get("family"))
+            name = " ".join(x for x in [given, family] if x)
+            if name:
+                author_names.append(name)
+
+        date_parts = (
+            (item.get("published") or {}).get("date-parts") or [[]]
+        )
+        date = "-".join(str(x) for x in date_parts[0]) if date_parts[0] else ""
+
+        doi = normalize_doi(item.get("DOI"))
+
+        rows.append({
+            "title": title,
+            "author": "; ".join(author_names),
+            "organization": clean(item.get("publisher")),
+            "published_date": date,
+            "source_type": clean(item.get("type")) or "Academic work",
+            "url_or_doi": (
+                "https://doi.org/" + doi
+                if doi
+                else clean(item.get("URL"))
+            ),
+            "abstract": clean(item.get("abstract")),
+            "provider": "Crossref",
+            "provider_id": doi or clean(item.get("URL")),
+            "doi_key": doi,
+        })
+
+    return rows
+
+
+def discover(query: str, limit: int, provider: str) -> tuple[list[dict], list[str]]:
+    rows = []
+    errors = []
+
+    if provider in ("openalex", "both"):
+        try:
+            rows.extend(openalex_search(query, limit))
+        except Exception as exc:
+            errors.append(f"OpenAlex: {exc}")
+
+    if provider in ("crossref", "both"):
+        if rows:
+            time.sleep(1.0)
+
+        try:
+            rows.extend(crossref_search(query, limit))
+        except Exception as exc:
+            errors.append(f"Crossref: {exc}")
+
+    # Prefer DOI as the deduplication key. Fall back to provider ID.
+    unique = {}
+
+    for row in rows:
+        title = clean(row.get("title"))
+        locator = clean(row.get("url_or_doi"))
+
+        if not title or not locator:
+            continue
+
+        key = (
+            "doi:" + row["doi_key"]
+            if row.get("doi_key")
+            else "url:" + locator.lower()
+        )
+
+        if key not in unique:
+            unique[key] = row
+        else:
+            existing = unique[key]
+            for field in ("abstract", "author", "organization"):
+                if not clean(existing.get(field)) and clean(row.get(field)):
+                    existing[field] = row[field]
+
+            existing["provider"] = "; ".join(
+                sorted(set(
+                    existing["provider"].split("; ")
+                    + row["provider"].split("; ")
+                ))
+            )
+
+    return list(unique.values()), errors
+
+
+def save_results(video_id: str, query: str, rows: list[dict]) -> Path:
+    workspace = WORKSPACES / video_id
+    workspace.mkdir(parents=True, exist_ok=True)
+
+    output = workspace / "discovered_sources.csv"
+    existing = []
+
+    if output.exists():
+        with output.open("r", encoding="utf-8-sig", newline="") as handle:
+            existing = list(csv.DictReader(handle))
+
+    existing_keys = {
+        normalize_doi(row.get("url_or_doi"))
+        or clean(row.get("provider_id")).lower()
+        for row in existing
+    }
+
+    now = datetime.now(timezone.utc).isoformat()
+    today = datetime.now(timezone.utc).date().isoformat()
+    added = []
+
+    for row in rows:
+        key = (
+            normalize_doi(row.get("url_or_doi"))
+            or clean(row.get("provider_id")).lower()
+        )
+
+        if not key or key in existing_keys:
+            continue
+
+        added.append({
+            "source_id": stable_id(key),
+            "title": clean(row.get("title")),
+            "author": clean(row.get("author")),
+            "organization": clean(row.get("organization")),
+            "published_date": clean(row.get("published_date")),
+            "source_type": clean(row.get("source_type")),
+            "url_or_doi": clean(row.get("url_or_doi")),
+            "accessed_date": today,
+            "source_review_status": "DISCOVERED",
+            "notes": "Automatically discovered; not independently reviewed.",
+            "provider": clean(row.get("provider")),
+            "provider_id": clean(row.get("provider_id")),
+            "abstract": clean(row.get("abstract")),
+            "discovery_query": query,
+            "discovered_at": now,
+        })
+
+        existing_keys.add(key)
+
+    write_mode = "a" if output.exists() else "w"
+
+    with output.open(
+        write_mode,
+        encoding="utf-8-sig",
+        newline="",
+    ) as handle:
+        writer = csv.DictWriter(handle, fieldnames=FIELDS)
+        if write_mode == "w":
+            writer.writeheader()
+        writer.writerows(added)
+
+    return output
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Discover academic sources without approving or verifying them."
+    )
+    parser.add_argument("--video-id", required=True)
+    parser.add_argument("--query", required=True)
+    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument(
+        "--provider",
+        choices=("openalex", "crossref", "both"),
+        default="both",
+    )
+    args = parser.parse_args()
+
+    video_id = clean(args.video_id)
+    query = clean(args.query)
+
+    if not video_id or not query:
+        parser.error("video-id and query must not be empty")
+
+    if len(video_id) > 128 or len(query) > 500:
+        parser.error("video-id or query exceeds the allowed length")
+
+    if not 1 <= args.limit <= 25:
+        parser.error("--limit must be between 1 and 25")
+
+    rows, errors = discover(query, args.limit, args.provider)
+    output = save_results(video_id, query, rows)
+
+    print("=" * 60)
+    print("ACADEMIC SOURCE DISCOVERY")
+    print("=" * 60)
+    print("Video ID:", video_id)
+    print("Query:", query)
+    print("Providers:", args.provider)
+    print("Results discovered:", len(rows))
+    print("Output:", output)
+    print("Review status: DISCOVERED — NOT VERIFIED")
+    print("Research approval: NOT GRANTED")
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+    if errors:
+        print("\nPROVIDER ERRORS:")
+        for error in errors:
+            print("-", error)
+
+    return 0 if rows else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+========== FILE: .\production\research_to_script_v2.py ==========
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import urlparse
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE = ROOT / "data" / "research" / "youtube_universe_v33"
+WORKSPACES = BASE / "research_workspace_v33"
+DECISIONS_FILE = BASE / "research_review_decisions_v33.csv"
+
+REQUIRED_FIELDS = {
+    "sources": {
+        "source_id", "title", "url_or_doi", "source_review_status"
+    },
+    "claims": {
+        "claim_id", "claim_text", "claim_status"
+    },
+    "evidence": {
+        "evidence_id", "claim_id", "source_id",
+        "evidence_relation", "evidence_summary",
+        "source_locator", "review_status"
+    },
+    "decisions": {
+        "video_id", "research_decision"
+    },
+}
+
+
+def clean(value):
+    return str(value or "").strip()
+
+
+def read_csv(path, required):
+    if not path.exists():
+        raise FileNotFoundError(f"Required file missing: {path}")
+
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = set(reader.fieldnames or [])
+
+        missing = required - fields
+        if missing:
+            raise ValueError(
+                f"Invalid CSV schema in {path.name}; missing: {sorted(missing)}"
+            )
+
+        return list(reader)
+
+
+def duplicate_ids(rows, field):
+    values = [clean(row.get(field)) for row in rows]
+    duplicates = sorted({
+        value for value in values
+        if value and values.count(value) > 1
+    })
+    blanks = sum(not value for value in values)
+    return duplicates, blanks
+
+
+def valid_locator(value):
+    value = clean(value)
+    if not value:
+        return False
+
+    if value.lower().startswith("doi:"):
+        return len(value[4:].strip()) > 5
+
+    parsed = urlparse(value)
+    return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+
+
+def decision_for(video_id):
+    rows = read_csv(DECISIONS_FILE, REQUIRED_FIELDS["decisions"])
+    matches = [
+        row for row in rows
+        if clean(row.get("video_id")) == video_id
+    ]
+
+    if len(matches) != 1:
+        return "HOLD", (
+            f"EXPECTED_EXACTLY_ONE_RESEARCH_DECISION_FOUND_{len(matches)}"
+        )
+
+    decision = clean(matches[0].get("research_decision")).upper()
+
+    if decision not in ("APPROVE", "APPROVE_RESEARCH"):
+        return "HOLD", f"RESEARCH_DECISION_NOT_APPROVED:{decision or 'EMPTY'}"
+
+    return "APPROVED", ""
+
+
+def audit(video_id):
+    workspace = WORKSPACES / video_id
+
+    sources = read_csv(
+        workspace / "sources.csv", REQUIRED_FIELDS["sources"]
+    )
+    claims = read_csv(
+        workspace / "claims.csv", REQUIRED_FIELDS["claims"]
+    )
+    evidence = read_csv(
+        workspace / "evidence.csv", REQUIRED_FIELDS["evidence"]
+    )
+
+    errors = []
+    claim_results = []
+
+    if not sources:
+        errors.append("NO_SOURCES")
+    if not claims:
+        errors.append("NO_CLAIMS")
+    if not evidence:
+        errors.append("NO_EVIDENCE")
+
+    for rows, field, label in (
+        (sources, "source_id", "SOURCE"),
+        (claims, "claim_id", "CLAIM"),
+        (evidence, "evidence_id", "EVIDENCE"),
+    ):
+        duplicates, blanks = duplicate_ids(rows, field)
+
+        if duplicates:
+            errors.append(f"DUPLICATE_{label}_IDS:{','.join(duplicates)}")
+        if blanks:
+            errors.append(f"BLANK_{label}_IDS:{blanks}")
+
+    source_map = {
+        clean(row.get("source_id")): row for row in sources
+        if clean(row.get("source_id"))
+    }
+    claim_map = {
+        clean(row.get("claim_id")): row for row in claims
+        if clean(row.get("claim_id"))
+    }
+
+    reviewed_sources = 0
+
+    for source in sources:
+        source_id = clean(source.get("source_id"))
+        status = clean(source.get("source_review_status")).upper()
+        locator = clean(source.get("url_or_doi"))
+
+        if status == "REVIEWED":
+            reviewed_sources += 1
+            if not valid_locator(locator):
+                errors.append(f"REVIEWED_SOURCE_INVALID_LOCATOR:{source_id}")
+
+        elif status not in (
+            "DISCOVERED", "PENDING", "NOT_REVIEWED", "REJECTED", ""
+        ):
+            errors.append(f"INVALID_SOURCE_STATUS:{source_id}:{status}")
+
+    if reviewed_sources == 0:
+        errors.append("NO_REVIEWED_SOURCES")
+
+    evidence_by_claim = {}
+
+    for item in evidence:
+        evidence_id = clean(item.get("evidence_id"))
+        claim_id = clean(item.get("claim_id"))
+        source_id = clean(item.get("source_id"))
+        relation = clean(item.get("evidence_relation")).upper()
+        review_status = clean(item.get("review_status")).upper()
+
+        if claim_id not in claim_map:
+            errors.append(f"EVIDENCE_CLAIM_NOT_FOUND:{evidence_id}")
+
+        if source_id not in source_map:
+            errors.append(f"EVIDENCE_SOURCE_NOT_FOUND:{evidence_id}")
+        else:
+            linked_source = source_map[source_id]
+            if clean(linked_source.get("source_review_status")).upper() == "REJECTED":
+                errors.append(f"EVIDENCE_SOURCE_REJECTED:{evidence_id}:{source_id}")
+
+        if relation not in ("SUPPORTS", "CONTRADICTS", "MIXED", "CONTEXT"):
+            errors.append(f"INVALID_EVIDENCE_RELATION:{evidence_id}:{relation}")
+
+        if review_status not in ("REVIEWED", "PENDING", "NOT_REVIEWED", ""):
+            errors.append(f"INVALID_EVIDENCE_STATUS:{evidence_id}:{review_status}")
+
+        if not clean(item.get("evidence_summary")):
+            errors.append(f"EVIDENCE_SUMMARY_MISSING:{evidence_id}")
+
+        if review_status == "REVIEWED":
+            if not valid_locator(item.get("source_locator")):
+                errors.append(f"REVIEWED_EVIDENCE_LOCATOR_INVALID:{evidence_id}")
+
+            source = source_map.get(source_id)
+            if source and clean(source.get("source_review_status")).upper() != "REVIEWED":
+                errors.append(f"REVIEWED_EVIDENCE_SOURCE_NOT_REVIEWED:{evidence_id}")
+
+        if claim_id:
+            evidence_by_claim.setdefault(claim_id, []).append(item)
+
+    for claim_id, claim in claim_map.items():
+        reasons = []
+        linked = evidence_by_claim.get(claim_id, [])
+        status = clean(claim.get("claim_status")).upper()
+
+        if not clean(claim.get("claim_text")):
+            reasons.append("CLAIM_TEXT_MISSING")
+
+        if status != "SUPPORTED":
+            reasons.append(f"CLAIM_NOT_SUPPORTED:{status or 'EMPTY'}")
+
+        if not linked:
+            reasons.append("NO_LINKED_EVIDENCE")
+
+        supporting_reviewed = []
+
+        for item in linked:
+            evidence_id = clean(item.get("evidence_id"))
+            source_id = clean(item.get("source_id"))
+            relation = clean(item.get("evidence_relation")).upper()
+            review_status = clean(item.get("review_status")).upper()
+            source = source_map.get(source_id)
+
+            if review_status != "REVIEWED":
+                reasons.append(f"EVIDENCE_NOT_REVIEWED:{evidence_id}")
+
+            if relation in ("CONTRADICTS", "MIXED") and review_status == "REVIEWED":
+                reasons.append(f"REVIEWED_CONFLICT:{evidence_id}")
+
+            if (
+                relation == "SUPPORTS"
+                and review_status == "REVIEWED"
+                and source
+                and clean(source.get("source_review_status")).upper() == "REVIEWED"
+                and valid_locator(item.get("source_locator"))
+            ):
+                supporting_reviewed.append(evidence_id)
+
+        if not supporting_reviewed:
+            reasons.append("NO_VALID_REVIEWED_SUPPORTING_EVIDENCE")
+
+        claim_results.append({
+            "claim_id": claim_id,
+            "claim_text": clean(claim.get("claim_text")),
+            "status": "ELIGIBLE_FOR_CONTROLLED_DRAFT" if not reasons else "HOLD",
+            "reasons": sorted(set(reasons)),
+            "supporting_evidence_ids": supporting_reviewed,
+            "limitations": clean(claim.get("limitations")),
+        })
+
+    approved, decision_error = decision_for(video_id)
+    if decision_error:
+        errors.append(decision_error)
+
+    held_claims = sum(
+        item["status"] == "HOLD" for item in claim_results
+    )
+
+    ready = (
+        approved == "APPROVED"
+        and not errors
+        and bool(claim_results)
+        and held_claims == 0
+    )
+
+    return {
+        "audit_version": "2.0",
+        "video_id": video_id,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "research_decision": approved,
+        "total_sources": len(sources),
+        "reviewed_sources": reviewed_sources,
+        "total_claims": len(claim_results),
+        "eligible_claims": len(claim_results) - held_claims,
+        "held_claims": held_claims,
+        "overall_status": (
+            "READY_FOR_CONTROLLED_SCRIPT_DRAFT" if ready else "HOLD"
+        ),
+        "errors": sorted(set(errors)),
+        "claim_results": claim_results,
+        "safety": {
+            "original_research_files_modified": False,
+            "human_decisions_modified": False,
+            "production_approved": False,
+            "youtube_upload_authorized": False,
+        },
+    }
+
+
+def write_report(report):
+    video_id = report["video_id"]
+    output = ROOT / "production" / "runs" / video_id
+    output.mkdir(parents=True, exist_ok=True)
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    report_path = output / f"research_gate_v2_{stamp}.json"
+    brief_path = output / f"script_input_brief_v2_{stamp}.md"
+
+    report_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    lines = [
+        "# Research Gate v2",
+        "",
+        f"Video ID: {video_id}",
+        f"Gate status: {report['overall_status']}",
+        f"Research decision: {report['research_decision']}",
+        "",
+    ]
+
+    if report["overall_status"] == "READY_FOR_CONTROLLED_SCRIPT_DRAFT":
+        lines.extend(["## Eligible factual claims", ""])
+        for item in report["claim_results"]:
+            lines.extend([
+                f"### {item['claim_id']}",
+                item["claim_text"],
+                "Evidence IDs: " + ", ".join(item["supporting_evidence_ids"]),
+                "Limitations: " + item["limitations"],
+                "",
+            ])
+    else:
+        lines.extend([
+            "## Script generation blocked",
+            "",
+            "Research approval or evidence validation has not passed.",
+            "No factual claims are authorized for script drafting by this brief.",
+            "",
+        ])
+
+    lines.extend([
+        "## Gate errors",
+        "",
+        *[f"- {error}" for error in report["errors"]],
+        "",
+        "## Claim-level results",
+        "",
+    ])
+
+    for item in report["claim_results"]:
+        lines.append(
+            f"- {item['claim_id']}: {item['status']} — "
+            + (", ".join(item["reasons"]) or "OK")
+        )
+
+    lines.extend([
+        "",
+        "## Safety",
+        "",
+        "- This report does not grant production approval.",
+        "- Public upload always requires separate explicit authorization.",
+        "- Original research data and human decisions were not modified.",
+    ])
+
+    brief_path.write_text("\n".join(lines), encoding="utf-8")
+
+    print("=" * 60)
+    print("RESEARCH-TO-SCRIPT GATE v2")
+    print("=" * 60)
+    print("Video ID:", video_id)
+    print("Sources:", report["total_sources"])
+    print("Reviewed sources:", report["reviewed_sources"])
+    print("Claims:", report["total_claims"])
+    print("Eligible claims:", report["eligible_claims"])
+    print("Held claims:", report["held_claims"])
+    print("Research decision:", report["research_decision"])
+    print("Overall:", report["overall_status"])
+    print("Report:", report_path)
+    print("Brief:", brief_path)
+    print("Production approval: NOT GRANTED")
+    print("Upload authorization: NOT GRANTED")
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--video-id", required=True)
+    args = parser.parse_args()
+
+    video_id = clean(args.video_id)
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", video_id):
+        parser.error("Invalid video ID.")
+
+    report = audit(video_id)
+    write_report(report)
+
+    return 0 if report["overall_status"] == "READY_FOR_CONTROLLED_SCRIPT_DRAFT" else 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+========== FILE: .\tests\test_phase2_workbench.py ==========
+import csv
+import tempfile
+import unittest
+from pathlib import Path
+
+from app.phase2_workbench_v1 import (
+    import_discovered,
+    review_source,
+)
+
+
+class Phase2WorkbenchTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.video_id = "VIDEO123"
+        self.workspace = (
+            self.root / "data/research/youtube_universe_v33/"
+            "research_workspace_v33" / self.video_id
+        )
+        self.workspace.mkdir(parents=True)
+
+        self.source_fields = [
+            "source_id", "title", "author", "organization",
+            "published_date", "source_type", "url_or_doi",
+            "accessed_date", "source_review_status", "notes"
+        ]
+        self.discovered_fields = self.source_fields + [
+            "provider", "provider_id", "abstract",
+            "discovery_query", "discovered_at"
+        ]
+
+        self.write_csv(
+            self.workspace / "sources.csv",
+            self.source_fields,
+            [{
+                "source_id": "S01",
+                "title": "Existing reviewed source",
+                "url_or_doi": "https://doi.org/10.1000/existing",
+                "source_review_status": "REVIEWED",
+                "notes": "Original record",
+            }],
+        )
+
+        self.write_csv(
+            self.workspace / "discovered_sources.csv",
+            self.discovered_fields,
+            [{
+                "source_id": "DISC-123",
+                "title": "New discovered paper",
+                "url_or_doi": "https://doi.org/10.1000/new",
+                "source_review_status": "DISCOVERED",
+                "notes": "Not reviewed",
+                "provider": "OpenAlex",
+                "provider_id": "https://openalex.org/W123",
+                "abstract": "An abstract retained for later source review.",
+                "discovery_query": "sleep and repetitive thinking",
+                "discovered_at": "2026-11-18T00:00:00+00:00",
+            }],
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def write_csv(self, path, fields, rows):
+        with path.open("w", encoding="utf-8-sig", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+
+    def read_rows(self, path):
+        with path.open("r", encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def test_import_keeps_discovered_status(self):
+        result = import_discovered(self.root, self.video_id)
+        rows = self.read_rows(self.workspace / "sources.csv")
+        imported = [x for x in rows if x["source_id"] == "DISC-123"]
+
+        self.assertEqual(result["imported"], 1)
+        self.assertEqual(len(imported), 1)
+        self.assertEqual(imported[0]["source_review_status"], "DISCOVERED")
+        self.assertEqual(imported[0]["provider"], "OpenAlex")
+        self.assertEqual(imported[0]["provider_id"], "https://openalex.org/W123")
+        self.assertIn("abstract retained", imported[0]["abstract"])
+        self.assertEqual(
+            imported[0]["discovery_query"],
+            "sleep and repetitive thinking",
+        )
+        self.assertTrue(imported[0]["discovered_at"])
+
+    def test_import_does_not_overwrite_existing_reviewed_source(self):
+        import_discovered(self.root, self.video_id)
+        rows = self.read_rows(self.workspace / "sources.csv")
+        original = [x for x in rows if x["source_id"] == "S01"][0]
+
+        self.assertEqual(original["source_review_status"], "REVIEWED")
+        self.assertEqual(original["notes"], "Original record")
+
+    def test_duplicate_discovered_ids_are_rejected(self):
+        path = self.workspace / "discovered_sources.csv"
+        rows = self.read_rows(path)
+        rows.append(dict(rows[0]))
+        self.write_csv(path, self.discovered_fields, rows)
+
+        with self.assertRaises(ValueError):
+            import_discovered(self.root, self.video_id)
+
+    def test_review_requires_explicit_confirmation(self):
+        import_discovered(self.root, self.video_id)
+
+        with self.assertRaises(ValueError):
+            review_source(
+                self.root, self.video_id, "DISC-123",
+                "REVIEWED", "Checked source and abstract", False
+            )
+
+    def test_review_requires_notes(self):
+        import_discovered(self.root, self.video_id)
+
+        with self.assertRaises(ValueError):
+            review_source(
+                self.root, self.video_id, "DISC-123",
+                "REVIEWED", "short", True
+            )
+
+    def test_confirmed_review_is_backed_up_and_recorded(self):
+        import_discovered(self.root, self.video_id)
+
+        result = review_source(
+            self.root, self.video_id, "DISC-123",
+            "REVIEWED", "Title and abstract independently checked.", True
+        )
+
+        rows = self.read_rows(self.workspace / "sources.csv")
+        reviewed = [x for x in rows if x["source_id"] == "DISC-123"][0]
+
+        self.assertEqual(result["new_status"], "REVIEWED")
+        self.assertEqual(reviewed["source_review_status"], "REVIEWED")
+        self.assertIn("independently checked", reviewed["notes"])
+
+    def test_invalid_video_id_is_rejected(self):
+        with self.assertRaises(ValueError):
+            import_discovered(self.root, "../outside")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+========== FILE: .\config\channel.yaml ==========
+channel:
+  name: "The Success Paradox"
+  youtube_url: "https://www.youtube.com/@TheSuccessParadox"   # update if you chose a different handle
+
+content:
+  niche:
+    - human psychology
+    - money
+    - power
+    - success
+
+  language: "English"
+  script_language: "American English"
+  style: "Calm, authoritative documentary narration"
+
+  audience: "US viewers interested in psychology, money, power and self-improvement"
+
+  formats:
+    - long_video
+    - short_video
+
+  long_video:
+    aspect_ratio: "16:9"
+
+  short_video:
+    target_seconds: 45
+    aspect_ratio: "9:16"
+
+research:
+  enabled: true
+  language: "English"
+  region: "US"
+  topics_per_run: 20
+
+  keywords:
+    - human psychology
+    - psychology of money
+    - rich vs poor mindset
+    - social comparison
+    - power dynamics
+    - 48 laws of power
+    - success habits
+    - financial behavior
+    - lifestyle inflation
+    - decision making
+    - dark psychology awareness
+
+production:
+  voice_language: "en-US"
+  visual_style: "Cinematic documentary"
+  captions: true
+  background_music: true
+
+publishing:
+  youtube: false
+  instagram: false
+  facebook: false
+  require_human_approval: true
+  default_privacy: "private"
+
+budget:
+  monthly_target_inr: 0
+  monthly_target_usd: 0
+
+========== ACTIVE CODE DURATION REFERENCES ==========
+
+========== GIT STATUS SUMMARY ==========
+Total entries: 406
+Modified: 28
+Untracked: 378

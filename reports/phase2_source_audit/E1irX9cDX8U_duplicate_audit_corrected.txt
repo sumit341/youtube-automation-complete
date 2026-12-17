@@ -1,0 +1,15 @@
+CORRECTED PHASE 2 DUPLICATE AUDIT
+Video ID: E1irX9cDX8U
+Original baseline sources: 6
+Discovered records: 19
+Imported source records: 23
+
+CLASSIFICATION COUNTS:
+DUPLICATE_OF_ORIGINAL_SOURCE: 2
+IMPORTED_EXPECTED_NOT_A_DUPLICATE: 17
+
+This audit compares discovered DOI values against only original S01-S06
+and separately checks duplicates within the discovered set.
+Already-imported records are not automatically classified as duplicates.
+DOI matching is a duplicate signal, not publication authenticity verification.
+No source status, claim status, research decision, or production permission changed.

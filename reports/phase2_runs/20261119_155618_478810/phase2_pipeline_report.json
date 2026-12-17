@@ -1,0 +1,72 @@
+{
+  "pipeline_version": "1.3.0",
+  "topic_id": "E1irX9cDX8U",
+  "draft_directory": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_155618_634642",
+  "started_at": "2026-11-19T15:56:18.550968+05:30",
+  "stages": [
+    {
+      "stage": "offline_pilot_draft_generation",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\draft_generator_v2.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 0,
+      "status": "PASS",
+      "started_at": "2026-11-19T15:56:18.553508+05:30",
+      "finished_at": "2026-11-19T15:56:18.762762+05:30",
+      "log": "reports\\phase2_runs\\20261119_155618_478810\\logs\\offline_pilot_draft_generation.log"
+    },
+    {
+      "stage": "script_completeness_gate",
+      "command": [
+        "F:\\youtube automation\\.venv\\Scripts\\python.exe",
+        "F:\\youtube automation\\production\\script_completeness_gate_v1.py",
+        "--topic-id",
+        "E1irX9cDX8U"
+      ],
+      "exit_code": 2,
+      "status": "FAIL",
+      "started_at": "2026-11-19T15:56:18.764800+05:30",
+      "finished_at": "2026-11-19T15:56:18.948601+05:30",
+      "log": "reports\\phase2_runs\\20261119_155618_478810\\logs\\script_completeness_gate.log"
+    }
+  ],
+  "status": "HOLD_SCRIPT_COMPLETENESS",
+  "production_approved": false,
+  "render_authorized": false,
+  "upload_authorized": false,
+  "public_upload_authorization": false,
+  "capabilities": {
+    "deterministic_fact_traceability": true,
+    "script_quality_checks": true,
+    "gemini_topic_based_draft_generation": true,
+    "automatic_script_regeneration": false,
+    "offline_pilot_template_available": true,
+    "edge_tts_requires_explicit_authorization": true,
+    "bounded_generation_retries_within_authorized_request": true,
+    "semantic_truth_verification": false,
+    "independent_source_appraisal": false
+  },
+  "limitations": [
+    "A deterministic PASS does not independently prove scientific truth.",
+    "Gemini performs up to three completeness attempts only inside one explicitly authorized API run.",
+    "The offline controlled template is pilot-specific and is not a general-purpose generator for new topics.",
+    "Microsoft Edge TTS is an external network service and is skipped unless --execute-edge-tts is supplied.",
+    "Source authenticity and semantic appraisal require independent verification.",
+    "Visual assets, originality and voiceover run after script gates; rendering requires --authorize-render and upload remains disabled."
+  ],
+  "research_decision_status": "APPROVED",
+  "research_decision_detail": "APPROVE",
+  "script_completeness_report": "F:\\youtube automation\\production\\runs\\E1irX9cDX8U\\drafts\\20261119_155618_634642\\script_completeness_gate_v1_report.json",
+  "script_completeness_status": "NEEDS_REGENERATION",
+  "failure_queue": [
+    {
+      "stage": "script_completeness_gate",
+      "reason": "SHORT_SCRIPT_WORD_COUNT_111_OUTSIDE_85_110",
+      "log": "reports\\phase2_runs\\20261119_155618_478810\\logs\\script_completeness_gate.log"
+    }
+  ],
+  "finished_at": "2026-11-19T15:56:18.956108+05:30"
+}
