@@ -1,0 +1,49 @@
+version: 1
+
+default_profile: hinglish
+
+profiles:
+  hi:
+    display_name: Hindi
+    language_code: hi
+    locale: hi-IN
+    script: Devanagari
+    narration_style: natural_documentary
+    research_language: Hindi
+    research_region: IN
+    voice_provider: edge-tts
+    voice_language: hi-IN
+    voice_id: hi-IN-MadhurNeural
+    readiness: VOICE_SMOKE_TESTED_ONLY
+    production_ready: false
+    notes: "Standalone voice smoke test passed; integrated project voiceover is not yet validated."
+
+  hinglish:
+    display_name: Hinglish
+    language_code: hi
+    locale: hi-IN
+    script: Roman
+    narration_style: conversational_code_switching
+    research_language: Hindi and English
+    research_region: IN
+    voice_provider: edge-tts
+    voice_language: hi-IN
+    voice_id: hi-IN-MadhurNeural
+    readiness: ROMAN_HINGLISH_NOT_VALIDATED
+    production_ready: false
+    notes: "Roman Hindi and English code-switching pronunciation requires separate validation."
+
+  en:
+    display_name: English
+    language_code: en
+    locale: en-US
+    script: Latin
+    narration_style: natural_documentary
+    research_language: English
+    research_region: US
+    voice_provider: edge-tts
+    voice_language: en-US
+    voice_id: en-US-AndrewNeural
+    readiness: EXISTING_PILOT_ONLY
+    production_ready: false
+    notes: "Existing English pilot configuration; general multilingual production is not validated."
